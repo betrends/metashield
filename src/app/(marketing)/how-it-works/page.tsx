@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const protectionSteps = [
   {
     title: "Pick a package",
-    description: "Watch, Elite or Business, from ₦10,000/month. Account recovery is included.",
+    description: "Watch, Elite or Business, from ₦10,000/month (≈ $7). Account recovery is included.",
     icon: "📦",
     color: "bg-blue-100 text-blue-700",
   },

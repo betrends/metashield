@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { getPlan, hasFreeFirstMonth, isPlanId, type PlanId } from "@/lib/portal/billing";
+import { getPlan, hasFreeFirstMonth, isPlanId, type PlanId, usdOf } from "@/lib/portal/billing";
 import { FREE_MONTH_USED_MESSAGE, packageWhatsAppUrl, startPackage, startPackageCheckout } from "@/lib/portal/start-package";
 import { PackagesGrid } from "@/components/PackagesGrid";
 import Link from "next/link";
@@ -324,7 +324,7 @@ export default function BillingPage() {
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-2xl font-semibold text-ink-900">{activePlan.name}</span>
                 <span className="text-sm text-ink-500">
-                  {activePlan.price} {activePlan.priceSuffix}
+                  {activePlan.price} {activePlan.priceSuffix} · ≈ {usdOf(activePlan.priceKobo)}
                 </span>
               </div>
               {inFreeMonth ? (

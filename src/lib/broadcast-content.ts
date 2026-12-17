@@ -57,7 +57,7 @@ export const FREE_MONTH_BROADCAST_CONTENT: BroadcastContent = {
   headline: "{name}, if your Instagram got suspended tonight, could you get it back?",
   intro: "",
   message:
-    "**MetaShield protects your accounts before something goes wrong.**\n\n{compare}\n\nPackages start from **₦10,000 a month**, and account recovery is included at no extra cost.",
+    "**MetaShield protects your accounts before something goes wrong.**\n\n{compare}\n\nPackages start from **₦10,000 a month** (about $7), and account recovery is included at no extra cost.",
   showComparison: true,
   showIncluded: false,
   showPackages: false,

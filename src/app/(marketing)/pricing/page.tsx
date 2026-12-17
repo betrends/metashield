@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("Pricing"),
     description:
-      t("MetaShield packages from ₦10,000/month include account recovery at no extra cost. Assessment is always free; one-off recovery pricing is based on account size."),
+      t("MetaShield packages from ₦10,000/month (≈ $7) include account recovery at no extra cost. Assessment is always free; one-off recovery pricing is based on account size."),
   };
 }
 
@@ -56,7 +56,7 @@ export default async function PricingPage() {
             <div className="space-y-3">
               {[
                 { label: "Account Assessment", price: "Free", icon: "🔍", color: "bg-green-50 border-green-200", priceColor: "text-green-700" },
-                { label: "MetaShield packages (recovery included)", price: "From ₦10,000/mo", icon: "🛡️", color: "bg-brand-50 border-brand-200", priceColor: "text-brand-700" },
+                { label: "MetaShield packages (recovery included)", price: "From ₦10,000/mo (≈ $7)", icon: "🛡️", color: "bg-brand-50 border-brand-200", priceColor: "text-brand-700" },
                 { label: "One-off recovery (no package)", price: "From ₦100,000", icon: "📊", color: "bg-purple-50 border-purple-200", priceColor: "text-purple-700" },
                 { label: "Business / Complex Cases", price: "Custom quote", icon: "🏢", color: "bg-ink-50 border-ink-200", priceColor: "text-ink-700" },
               ].map((item) => (

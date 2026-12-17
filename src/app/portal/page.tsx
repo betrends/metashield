@@ -297,7 +297,7 @@ export default function PortalOverviewPage() {
               <p className="text-sm font-semibold text-ink-900">Protect your accounts</p>
               <p className="mt-1 text-sm text-ink-600">
                 Monthly checks, your protection checklist, and account recovery at no extra cost if anything happens.
-                From ₦10,000/month.
+                From ₦10,000/month (≈ $7).
               </p>
               <span className="mt-3 inline-flex rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">
                 Choose a package
