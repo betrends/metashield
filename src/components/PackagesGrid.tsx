@@ -11,7 +11,7 @@
 // who ask their device for reduced motion (globals.css, "Package cards").
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PACKAGES_DISCLAIMER, hasBonusMonth, hasFreeFirstMonth, plans, type Plan } from "@/lib/portal/billing";
+import { PACKAGES_DISCLAIMER, hasBonusMonth, hasFreeFirstMonth, plans, type Plan, usdOf, USD_NOTE } from "@/lib/portal/billing";
 import { FREE_MONTH_USED_MESSAGE, packageWhatsAppUrl, startPackage, startPackageCheckout } from "@/lib/portal/start-package";
 
 // currentStatus "trial": the client is in their free first month.
@@ -204,6 +204,10 @@ export function PackagesGrid(props: Props) {
                 <span className={`text-4xl font-extrabold tracking-tight  ${dark ? "text-white" : "text-ink-900"}`}>{plan.price}</span>
                 <span className={`whitespace-nowrap text-sm font-medium ${dark ? "text-brand-200" : "text-ink-500"}`}>{periodLabel[plan.period]}</span>
               </div>
+              <p className={`mt-1 text-sm font-semibold ${dark ? "text-brand-100" : "text-ink-600"}`}>
+                ≈ {usdOf(plan.priceKobo)}
+                <span className="font-medium opacity-80"> {plan.period === "lifetime" ? "one-time" : periodLabel[plan.period]}</span>
+              </p>
               {offerFree ? (
                 <p className={`mt-1 text-xs font-semibold ${dark ? "text-emerald-200" : "text-emerald-700"}`}>₦0 today · no card needed · then {plan.price}/month</p>
               ) : offerBonus ? (
@@ -315,7 +319,8 @@ export function PackagesGrid(props: Props) {
         <p className="text-xs text-ink-400">Swipe to see all {plans.length} packages</p>
       </div>
 
-      <p className="mx-auto mt-8 max-w-3xl rounded-2xl border border-brand-100 bg-brand-50/60 px-5 py-4 text-center text-xs leading-relaxed text-ink-600">
+      <p className="mx-auto mt-6 max-w-3xl text-center text-xs text-ink-500">{USD_NOTE}</p>
+      <p className="mx-auto mt-4 max-w-3xl rounded-2xl border border-brand-100 bg-brand-50/60 px-5 py-4 text-center text-xs leading-relaxed text-ink-600">
         <strong className="text-ink-900">Important:</strong> {PACKAGES_DISCLAIMER.replace(/^Important: /, "")}
       </p>
     </div>

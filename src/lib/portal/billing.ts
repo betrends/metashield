@@ -198,6 +198,19 @@ export function addOneMonth(iso: string): string {
   return d.toISOString();
 }
 
+// ── Dollar prices ──────────────────────────────────────────────────────
+// Shown next to the Naira price for clients abroad. Clients are always
+// charged in Naira; a foreign card is converted by the client's bank.
+// Update NGN_PER_USD when the rate moves (official rate ≈ ₦1,396/$1 on
+// 11 Dec 2026). Amounts are rounded to whole dollars.
+export const NGN_PER_USD = 1400;
+export function usdOf(kobo: number): string {
+  return `$${Math.round(kobo / 100 / NGN_PER_USD).toLocaleString("en-US")}`;
+}
+// "₦10,000/month (≈ $7)" — the cheapest package, for "from …" lines.
+export const FROM_PRICE_USD = usdOf(10_000_00);
+export const USD_NOTE = "Dollar prices are approximate. You're charged in Naira, and your bank converts it at its own rate.";
+
 // Monthly value of a package, for revenue figures (Lifetime counts as 0
 // recurring revenue — it's a one-off payment).
 export function monthlyValueKobo(plan: Plan): number {

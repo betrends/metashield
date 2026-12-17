@@ -1022,7 +1022,7 @@ export function protectionFollowupEmail(opts: {
       </tr>
       <tr><td style="height:8px;"></td></tr>`;
   return wrapper(`
-    ${preheader("One subscription. Account recovery at no extra cost — from ₦10,000/month.")}
+    ${preheader("One subscription. Account recovery at no extra cost — from ₦10,000/month (≈ $7).")}
     ${urgencyHero(
       opts.final ? "Last reminder" : risky ? "⚠️ Risk found on your account" : "🛡️ Account recovery at no extra cost",
       opts.final || risky ? "#dc2626" : "#7c3aed",
@@ -1055,18 +1055,18 @@ export function protectionFollowupEmail(opts: {
     )}
     <p style="margin:0 0 10px;color:${TEXT_DARK};font-size:15px;font-weight:800;">Pick your package — recovery included in every one:</p>
     <table cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 14px;">
-      ${pkg("Watch", "₦10,000/mo", "Instagram + Facebook")}
-      ${pkg("Elite", "₦15,000/mo", "2 Instagram + Facebook + Meta ad account")}
-      ${pkg("Business", "₦25,000/mo", "Up to 3 Instagram + 3 Facebook + 3 Meta ad accounts")}
-      ${pkg("Annual Plan", "₦120,000/yr", "2 Instagram + 2 Facebook")}
-      ${pkg("Lifetime Plan", "₦500,000 once", "Instagram + Facebook + Meta ad account", "No renewals")}
+      ${pkg("Watch", "₦10,000/mo · ≈ $7", "Instagram + Facebook")}
+      ${pkg("Elite", "₦15,000/mo · ≈ $11", "2 Instagram + Facebook + Meta ad account")}
+      ${pkg("Business", "₦25,000/mo · ≈ $18", "Up to 3 Instagram + 3 Facebook + 3 Meta ad accounts")}
+      ${pkg("Annual Plan", "₦120,000/yr · ≈ $86", "2 Instagram + 2 Facebook")}
+      ${pkg("Lifetime Plan", "₦500,000 once · ≈ $357", "Instagram + Facebook + Meta ad account", "No renewals")}
     </table>
     ${bigButton("Get recovery at no extra cost →", `${PORTAL_URL}/pricing#packages`)}
     <p style="margin:0 0 16px;color:${TEXT_DARK};font-size:14px;line-height:1.7;">
       <strong>P.S.</strong> ${
         opts.final
           ? "This is the last email about your account check. Protection only works if it's in place <em>before</em> something goes wrong."
-          : "Protection only works if it's in place <em>before</em> something goes wrong. From ₦10,000/month, recovery is covered — no extra cost."
+          : "Protection only works if it's in place <em>before</em> something goes wrong. From ₦10,000/month (about $7), recovery is covered — no extra cost."
       }
     </p>
     <p style="margin:0;color:${TEXT_LIGHT};font-size:12px;line-height:1.6;">
@@ -1191,11 +1191,11 @@ export function broadcastEmail(opts: {
       c.showPackages
         ? `<p style="margin:0 0 10px;color:${TEXT_DARK};font-size:15px;font-weight:800;">Pick your package:</p>
     <table cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 14px;">
-      ${row("Watch", "₦10,000/mo", "Instagram + Facebook", c.freeMonthTags ? "2 weeks free" : "")}
-      ${row("Elite", "₦15,000/mo", "2 Instagram + Facebook + Meta ad account", c.freeMonthTags ? "2 weeks free" : "Recommended")}
-      ${row("Business", "₦25,000/mo", "Up to 3 Instagram + 3 Facebook + 3 Meta ad accounts", c.freeMonthTags ? "2 weeks free" : "")}
-      ${row("Annual Plan", "₦120,000/yr", "2 Instagram + 2 Facebook", c.freeMonthTags ? "+2 weeks free" : "")}
-      ${row("Lifetime Plan", "₦500,000 once", "Instagram + Facebook + Meta ad account", "No renewals")}
+      ${row("Watch", "₦10,000/mo · ≈ $7", "Instagram + Facebook", c.freeMonthTags ? "2 weeks free" : "")}
+      ${row("Elite", "₦15,000/mo · ≈ $11", "2 Instagram + Facebook + Meta ad account", c.freeMonthTags ? "2 weeks free" : "Recommended")}
+      ${row("Business", "₦25,000/mo · ≈ $18", "Up to 3 Instagram + 3 Facebook + 3 Meta ad accounts", c.freeMonthTags ? "2 weeks free" : "")}
+      ${row("Annual Plan", "₦120,000/yr · ≈ $86", "2 Instagram + 2 Facebook", c.freeMonthTags ? "+2 weeks free" : "")}
+      ${row("Lifetime Plan", "₦500,000 once · ≈ $357", "Instagram + Facebook + Meta ad account", "No renewals")}
     </table>`
         : ""
     }
@@ -1234,7 +1234,7 @@ export function broadcastText(opts: { name: string; unsubscribeUrl: string; cont
   if (c.showPackages) {
     const free = c.freeMonthTags ? " — 2 weeks free" : "";
     parts.push(
-      `Packages:\n- Watch: ₦10,000/month (Instagram + Facebook)${free}\n- Elite: ₦15,000/month (2 Instagram + Facebook + Meta ad account)${free}\n- Business: ₦25,000/month (up to 3 Instagram + 3 Facebook + 3 Meta ad accounts)${free}\n- Annual Plan: ₦120,000/year (2 Instagram + 2 Facebook)${c.freeMonthTags ? " — +2 weeks free" : ""}\n- Lifetime Plan: ₦500,000 once (Instagram + Facebook + Meta ad account)`
+      `Packages:\n- Watch: ₦10,000/month (≈ $7) (Instagram + Facebook)${free}\n- Elite: ₦15,000/month (≈ $11) (2 Instagram + Facebook + Meta ad account)${free}\n- Business: ₦25,000/month (≈ $18) (up to 3 Instagram + 3 Facebook + 3 Meta ad accounts)${free}\n- Annual Plan: ₦120,000/year (≈ $86) (2 Instagram + 2 Facebook)${c.freeMonthTags ? " — +2 weeks free" : ""}\n- Lifetime Plan: ₦500,000 once (≈ $357) (Instagram + Facebook + Meta ad account)`
     );
   }
   if (c.buttonText) parts.push(`${c.buttonText.replace(/\s*→\s*$/, "")}: ${broadcastButtonHref(c, PORTAL_URL)}`);

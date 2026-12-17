@@ -610,7 +610,7 @@ export function HealthCheckWizard() {
                   className="mt-4 w-full"
                 >{t("Get Account Protection Now")}</ButtonLink>
               )}
-              <p className="mt-2 text-xs text-ink-400">{t("From ₦10,000/month · recovery included")}</p>
+              <p className="mt-2 text-xs text-ink-400">{t("From ₦10,000/month (≈ $7) · recovery included")}</p>
             </div>
           ) : (
             <div className="mx-auto mt-6 max-w-sm overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 p-6 text-center shadow-lg">
