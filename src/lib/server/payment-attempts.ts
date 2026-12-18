@@ -4,7 +4,7 @@
 // there yet, payments carry on as normal.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getPlan, isPlanId, usdOf } from "@/lib/portal/billing";
+import { getPlan, isPlanId, usdOf, type PlanId } from "@/lib/portal/billing";
 import { paymentNotCompletedEmail } from "@/lib/email-templates";
 import { senderFrom } from "@/lib/server/sender";
 import { contact } from "@/lib/site-config";
@@ -59,20 +59,43 @@ export async function notifyPaymentNotCompleted(
   const { data: owner } = await admin.auth.admin.getUserById(claimed.user_id as string);
   const to = owner?.user?.email;
   if (!to || !isPlanId(claimed.plan_id)) return false;
-  const plan = getPlan(claimed.plan_id);
+  return sendPaymentNotCompletedEmail({
+    to,
+    name: (owner.user?.user_metadata?.full_name as string | undefined) || "",
+    planId: claimed.plan_id,
+    kind,
+    siteUrl,
+  });
+}
+
+// Builds and sends the "payment not completed" email. Also used by the
+// admin sample sender, so the sample is exactly what clients get.
+export async function sendPaymentNotCompletedEmail(opts: {
+  to: string;
+  name: string;
+  planId: PlanId;
+  kind: "failed" | "abandoned";
+  siteUrl: string;
+  subjectPrefix?: string;
+}): Promise<boolean> {
+  const resendKey = process.env.RESEND_API_KEY;
+  if (!resendKey) return false;
+  const plan = getPlan(opts.planId);
   const suffix = plan.period === "lifetime" ? " one-time" : plan.priceSuffix ?? "";
+  const subject =
+    opts.kind === "failed" ? `Your ${plan.name} payment didn't go through` : `You didn't finish your ${plan.name} payment`;
   try {
     const { Resend } = await import("resend");
     await new Resend(resendKey).emails.send({
       from: senderFrom(),
-      to,
-      subject: kind === "failed" ? `Your ${plan.name} payment didn't go through` : `You didn't finish your ${plan.name} payment`,
+      to: opts.to,
+      subject: `${opts.subjectPrefix ?? ""}${subject}`,
       html: paymentNotCompletedEmail({
-        name: (owner.user?.user_metadata?.full_name as string | undefined) || "",
+        name: opts.name,
         planName: plan.name,
         price: `${plan.price}${suffix} (≈ ${usdOf(plan.priceKobo)})`,
-        kind,
-        retryUrl: `${siteUrl}/portal/billing?plan=${plan.id}`,
+        kind: opts.kind,
+        retryUrl: `${opts.siteUrl}/portal/billing?plan=${plan.id}`,
         whatsappUrl: `${contact.inquiriesWhatsapp}?text=${encodeURIComponent(`Hello MetaShield, my payment for ${plan.name} isn't going through.`)}`,
       }),
     });
