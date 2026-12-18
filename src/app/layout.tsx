@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     template: `%s | ${brandName}`,
   },
   description: t(
-    "Professional support for disabled, restricted, suspended and compromised social media and advertising accounts — with proactive account health assessments to identify risks before they become major problems.",
+    "Monthly protection for your Instagram, Facebook and Meta ad accounts: security checks, help with warnings and settings, and account recovery at no extra cost.",
   ),
   // Links shared on WhatsApp and social media show metashield.online.
   metadataBase: new URL("https://metashield.online"),
