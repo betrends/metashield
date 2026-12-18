@@ -27,6 +27,7 @@ import { coveredAccountIds } from "@/lib/portal/account-limits";
 import { CHECKLIST_TOTAL, fetchChecklistDone, healthWithChecklist, setChecklistStep } from "@/lib/portal/checklist";
 import type { InstagramStep } from "@/lib/instagram-links";
 import { displayHandle, profileUrl } from "@/lib/portal/profile-links";
+import { accountStatus } from "@/lib/portal/account-status";
 
 function healthColor(score: number) {
   if (score >= 70) return { bar: "bg-risk-low", text: "text-risk-low" };
@@ -360,6 +361,7 @@ export default function PortalOverviewPage() {
           <div className="mt-4 space-y-3">
             {accounts.map((account) => {
               const isCovered = covered.has(account.id);
+              const st = accountStatus(account, isCovered);
               const p = account.platform.toLowerCase();
               return (
                 <Card key={account.id} className="flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-5">
@@ -383,12 +385,11 @@ export default function PortalOverviewPage() {
                     </p>
                   </div>
                   <span
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 max-sm:px-2 max-sm:text-[11px] ${
-                      isCovered ? "bg-risk-low-bg text-risk-low ring-risk-low/30" : "bg-risk-medium-bg text-risk-medium ring-risk-medium/30"
-                    }`}
+                    title={st.hint ?? undefined}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 max-sm:px-2 max-sm:text-[11px] ${st.cls}`}
                   >
                     <span aria-hidden="true" className="max-sm:hidden">◆</span>
-                    {isCovered ? "Protected" : "Not covered"}
+                    {st.label}
                   </span>
                   <div className="hidden w-40 text-sm md:block">
                     <p className="font-medium text-ink-800">Health {healthWithChecklist(account.health, doneCount)}/100</p>
@@ -403,6 +404,24 @@ export default function PortalOverviewPage() {
                 </Card>
               );
             })}
+            {accounts.some((a) => a.verification === "pending" || a.verification === "rejected") ? (
+              <div className="space-y-1.5 px-1 pt-1">
+                {accounts.some((a) => a.verification === "pending") ? (
+                  <p className="text-xs text-ink-500">
+                    <span className="font-semibold text-brand-700">Checking:</span> we&apos;re confirming the account is active. It&apos;s protected as soon as we confirm, usually within a day.
+                  </p>
+                ) : null}
+                {accounts.some((a) => a.verification === "rejected") ? (
+                  <p className="text-xs text-ink-500">
+                    <span className="font-semibold text-risk-high">Not active:</span> we couldn&apos;t find the account active, so it isn&apos;t covered.{" "}
+                    <a href={recoveryWhatsappUrl("my account")} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline">
+                      Message us on WhatsApp
+                    </a>{" "}
+                    for a one-off recovery.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         )}
       </div>

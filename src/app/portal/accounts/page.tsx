@@ -13,6 +13,7 @@ import { coveredAccountIds } from "@/lib/portal/account-limits";
 import { AccountAllowance } from "@/components/portal/AccountAllowance";
 import { fetchChecklistDone, healthWithChecklist } from "@/lib/portal/checklist";
 import { displayHandle } from "@/lib/portal/profile-links";
+import { accountStatus } from "@/lib/portal/account-status";
 
 export default function PortalAccountsPage() {
   const [accounts, setAccounts] = useState<PortalAccount[] | "loading">("loading");
@@ -100,11 +101,14 @@ export default function PortalAccountsPage() {
 
                 <div className="mt-4 flex items-center justify-between border-t border-ink-100 pt-3 text-xs">
                   <span className="text-ink-400">Package</span>
-                  {covered.has(account.id) ? (
-                    <span className="font-semibold text-risk-low">Covered</span>
-                  ) : (
-                    <span className="font-semibold text-risk-medium">Not covered — upgrade</span>
-                  )}
+                  {(() => {
+                    const st = accountStatus(account, covered.has(account.id));
+                    return (
+                      <span className={`rounded-full px-2 py-0.5 font-semibold ring-1 ${st.cls}`}>
+                        {st.key === "not_covered" ? "Not covered — upgrade" : st.label}
+                      </span>
+                    );
+                  })()}
                 </div>
 
                 <p className="mt-3 text-center text-xs font-semibold text-brand-700">

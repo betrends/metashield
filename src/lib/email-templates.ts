@@ -783,6 +783,48 @@ export function paymentNotCompletedEmail(opts: {
   `);
 }
 
+// The team checked an account a client added: live (now protected), or
+// not found active (deactivated, disabled or doesn't exist).
+export function accountCheckEmail(opts: {
+  name: string;
+  handle: string;
+  platform: string;
+  verified: boolean;
+  reason?: string;
+  portalUrl: string;
+  whatsappUrl: string;
+}) {
+  const { name, handle, platform, reason } = escapeOpts({
+    name: opts.name,
+    handle: opts.handle,
+    platform: opts.platform,
+    reason: opts.reason ?? "",
+  });
+  const hi = `Hi ${firstNameOf(name) || "there"},`;
+  if (opts.verified) {
+    return wrapper(`
+      <div style="margin-bottom:8px;">${statusBadge("Protected", "#15803d", "#e7f8ee")}</div>
+      <h1 style="margin:16px 0 8px;color:${BRAND_DARK};font-size:22px;font-weight:700;line-height:1.3;">${handle} is now protected</h1>
+      <p style="margin:0 0 20px;color:${TEXT_MID};font-size:15px;line-height:1.7;">
+        ${hi} we've checked your ${platform} account and it's active, so it's now protected by your MetaShield package. Keep it safe by finishing your protection checklist.
+      </p>
+      ${ctaButton("Open my dashboard", escapeHtml(opts.portalUrl))}
+    `);
+  }
+  return wrapper(`
+    <div style="margin-bottom:8px;">${statusBadge("Couldn't verify", "#b42318", "#fdecea")}</div>
+    <h1 style="margin:16px 0 8px;color:${BRAND_DARK};font-size:22px;font-weight:700;line-height:1.3;">We couldn't verify ${handle}</h1>
+    <p style="margin:0 0 16px;color:${TEXT_MID};font-size:15px;line-height:1.7;">
+      ${hi} we checked the ${platform} account you added, but it doesn't look active${reason ? ` (${reason.toLowerCase()})` : ""}. Packages protect active accounts, so this one isn't covered.
+    </p>
+    <p style="margin:0 0 20px;color:${TEXT_MID};font-size:15px;line-height:1.7;">
+      If the username was wrong, remove it and add the right one in your dashboard. If your account has been disabled or taken over, message us on WhatsApp and we'll help with a one-off recovery.
+    </p>
+    ${ctaButton("Message us on WhatsApp", escapeHtml(opts.whatsappUrl))}
+    <p style="margin:16px 0 0;color:${TEXT_LIGHT};font-size:12px;">Or open your dashboard: ${escapeHtml(opts.portalUrl)}</p>
+  `);
+}
+
 // An automatic renewal charge on the client's saved card didn't go through.
 export function autopayFailedEmail(opts: {
   name: string;

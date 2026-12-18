@@ -123,7 +123,7 @@ export default function BillingPage() {
             .then((added) => {
               setConfirmation(
                 added.length
-                  ? `Payment received — your ${data.planName} package is active, and ${added.join(", ")} ${added.length > 1 ? "are" : "is"} now protected.`
+                  ? `Payment received — your ${data.planName} package is active. We've added ${added.join(", ")} and we're checking ${added.length > 1 ? "they're" : "it's"} active — protected as soon as we confirm, usually within a day.`
                   : `Payment received — your ${data.planName} package is active.`,
               );
               return load();
