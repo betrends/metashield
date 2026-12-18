@@ -577,7 +577,7 @@ export function HealthCheckWizard() {
           ) : null}
           {createdAccountId ? (
             <p className="mx-auto mt-6 max-w-sm rounded-xl border border-risk-low/30 bg-risk-low-bg px-4 py-3 text-center text-sm text-ink-800">
-              {t("Saved and protected in My Accounts.")}{" "}
+              {t("Added to My Accounts — we're checking it's active, then it's protected.")}{" "}
               <Link href={`/portal/accounts/${createdAccountId}`} className="font-semibold text-risk-low underline underline-offset-2">
                 {t("View this account")}
               </Link>

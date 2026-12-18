@@ -11,6 +11,7 @@ import { BrandLoader } from "@/components/BrandLoader";
 import { CHECKLIST_TOTAL, fetchChecklistDone, healthWithChecklist } from "@/lib/portal/checklist";
 import { fetchSubscription } from "@/lib/portal/subscriptions";
 import { displayHandle, profileUrl } from "@/lib/portal/profile-links";
+import { accountStatus } from "@/lib/portal/account-status";
 
 export default function PortalAccountDetailPage() {
   const params = useParams<{ id: string }>();
@@ -81,6 +82,21 @@ export default function PortalAccountDetailPage() {
         </div>
         <RiskBadge level={account.level} />
       </div>
+
+      {account.verification === "pending" || account.verification === "rejected" ? (
+        (() => {
+          const st = accountStatus(account, false);
+          return (
+            <div
+              className={`mt-5 rounded-2xl px-5 py-4 text-sm ring-1 ${
+                st.key === "checking" ? "bg-brand-50 text-ink-700 ring-brand-200" : "bg-risk-high-bg text-ink-700 ring-risk-high/30"
+              }`}
+            >
+              <span className={`font-semibold ${st.key === "checking" ? "text-brand-700" : "text-risk-high"}`}>{st.label}.</span> {st.hint}
+            </div>
+          );
+        })()
+      ) : null}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         {/* Overall score */}

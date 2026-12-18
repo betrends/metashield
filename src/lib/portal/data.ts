@@ -32,7 +32,12 @@ export type PortalAccount = {
   protectionActive: boolean;
   categories?: { label: string; level: RiskLevel }[];
   createdAt: string;
+  // The team's check that the account is live (migration 025).
+  verification: AccountVerification;
+  verificationNote: string | null;
 };
+
+export type AccountVerification = "pending" | "verified" | "rejected";
 
 export type PortalCase = {
   id: string;
@@ -129,6 +134,8 @@ type AccountRow = {
   protection_active: boolean;
   categories: { label: string; level: RiskLevel }[] | null;
   created_at: string;
+  verification?: AccountVerification | null;
+  verification_note?: string | null;
 };
 
 function mapAccount(row: AccountRow): PortalAccount {
@@ -141,6 +148,9 @@ function mapAccount(row: AccountRow): PortalAccount {
     protectionActive: row.protection_active,
     categories: row.categories ?? undefined,
     createdAt: row.created_at,
+    // Before migration 025 there's no column: treat as verified.
+    verification: row.verification ?? "verified",
+    verificationNote: row.verification_note ?? null,
   };
 }
 

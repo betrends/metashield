@@ -12,7 +12,8 @@ type Row = {
   url: string | null;
   health: number;
   addedAt: string;
-  status: "protected" | "not_covered" | "no_package";
+  status: "protected" | "not_covered" | "no_package" | "waiting" | "rejected";
+  note: string | null;
   packageName: string | null;
   trial: boolean;
   renewsOn: string | null;
@@ -25,7 +26,11 @@ const STATUS: Record<Row["status"], { label: string; cls: string }> = {
   protected: { label: "Protected", cls: "bg-risk-low-bg text-risk-low ring-risk-low/30" },
   not_covered: { label: "Not covered", cls: "bg-risk-medium-bg text-risk-medium ring-risk-medium/30" },
   no_package: { label: "No package", cls: "bg-ink-100 text-ink-500 ring-ink-200" },
+  waiting: { label: "Waiting for check", cls: "bg-brand-50 text-brand-700 ring-brand-200" },
+  rejected: { label: "Not active", cls: "bg-risk-high-bg text-risk-high ring-risk-high/30" },
 };
+
+const REJECT_REASONS = ["Deactivated or disabled", "Account not found", "Wrong username", "Other"];
 
 const kindOf = (platform: string) => {
   const p = platform.toLowerCase();
@@ -38,9 +43,13 @@ export default function AdminProtectedAccountsPage() {
   const [filter, setFilter] = useState<Filter>("instagram");
   const [onlyProtected, setOnlyProtected] = useState(true);
   const [q, setQ] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [rejecting, setRejecting] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    fetch("/api/admin/protected-accounts")
+    fetch("/api/admin/protected-accounts", { cache: "no-store" })
       .then(async (res) => {
         if (res.status === 403) return setRows("unauthorized");
         if (!res.ok) return setRows("error");
@@ -48,7 +57,26 @@ export default function AdminProtectedAccountsPage() {
         setRows(data.accounts ?? []);
       })
       .catch(() => setRows("error"));
-  }, []);
+  }, [reloadKey]);
+
+  async function check(id: string, action: "verify" | "reject", reason?: string) {
+    setActionError(null);
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/admin/protected-accounts/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, reason }),
+      });
+      if (!res.ok) throw new Error();
+      setRejecting(null);
+      setReloadKey((k) => k + 1);
+    } catch {
+      setActionError("Couldn't save that. If you just updated the site, run the account check SQL in Supabase first.");
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   const list = useMemo(() => (Array.isArray(rows) ? rows : []), [rows]);
   const count = (kind: Filter) =>
@@ -79,7 +107,7 @@ export default function AdminProtectedAccountsPage() {
         {[
           { label: "Instagram protected", value: count("instagram") },
           { label: "Facebook protected", value: count("facebook") },
-          { label: "Not covered by a package", value: list.filter((r) => r.status !== "protected").length },
+          { label: "Waiting for check", value: list.filter((r) => r.status === "waiting").length },
         ].map((s) => (
           <div key={s.label} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
             <p className="text-sm text-ink-500">{s.label}</p>
@@ -87,6 +115,79 @@ export default function AdminProtectedAccountsPage() {
           </div>
         ))}
       </div>
+
+      {/* Waiting for check */}
+      {list.some((r) => r.status === "waiting") ? (
+        <div className="mt-6 rounded-2xl border border-brand-200 bg-brand-50/60 p-5">
+          <h2 className="text-base font-semibold text-ink-900">
+            Waiting for check ({list.filter((r) => r.status === "waiting").length})
+          </h2>
+          <p className="mt-0.5 text-sm text-ink-600">
+            Open each account. If the profile is live, verify it. If it&apos;s deactivated, disabled or doesn&apos;t exist,
+            reject it — the client is told by email either way.
+          </p>
+          <div className="mt-4 space-y-2">
+            {list
+              .filter((r) => r.status === "waiting")
+              .map((r) => (
+                <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-ink-100 bg-white px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    {r.url ? (
+                      <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink-900 hover:text-brand-600">
+                        {displayHandle(r.platform, r.handle)} <span aria-hidden="true">↗</span>
+                      </a>
+                    ) : (
+                      <span className="font-semibold text-ink-900">{r.handle}</span>
+                    )}
+                    <p className="text-xs text-ink-500">
+                      {r.platform} · {r.client.name || r.client.email} · added{" "}
+                      {new Date(r.addedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                      {r.url ? null : " · no link: search the name on " + r.platform}
+                    </p>
+                  </div>
+                  {rejecting === r.id ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {REJECT_REASONS.map((reason) => (
+                        <button
+                          key={reason}
+                          type="button"
+                          disabled={busyId === r.id}
+                          onClick={() => check(r.id, "reject", reason)}
+                          className="rounded-lg border border-risk-high/40 px-3 py-1.5 text-xs font-semibold text-risk-high hover:bg-risk-high-bg disabled:opacity-60"
+                        >
+                          {reason}
+                        </button>
+                      ))}
+                      <button type="button" onClick={() => setRejecting(null)} className="text-xs font-semibold text-ink-500 hover:text-ink-900">
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={busyId === r.id}
+                        onClick={() => check(r.id, "verify")}
+                        className="rounded-lg bg-risk-low px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                      >
+                        {busyId === r.id ? "Saving…" : "Verify — it's live"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === r.id}
+                        onClick={() => setRejecting(r.id)}
+                        className="rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-700 hover:border-risk-high hover:text-risk-high disabled:opacity-60"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+          </div>
+          {actionError ? <p className="mt-2 text-sm text-risk-high">{actionError}</p> : null}
+        </div>
+      ) : null}
 
       {/* Filters */}
       <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -189,6 +290,17 @@ export default function AdminProtectedAccountsPage() {
                     </td>
                     <td className="px-5 py-3.5">
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span>
+                      {r.status === "rejected" && r.note ? <p className="mt-1 text-xs text-ink-400">{r.note}</p> : null}
+                      {r.status === "rejected" ? (
+                        <button
+                          type="button"
+                          disabled={busyId === r.id}
+                          onClick={() => check(r.id, "verify")}
+                          className="mt-1 block text-xs font-semibold text-brand-700 hover:text-brand-800"
+                        >
+                          Verify instead
+                        </button>
+                      ) : null}
                     </td>
                     <td className="px-5 py-3.5 text-ink-600">{r.health}/100</td>
                     <td className="px-5 py-3.5 text-ink-500">
