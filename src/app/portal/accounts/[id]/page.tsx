@@ -10,6 +10,7 @@ import { fetchAccount, type PortalAccount } from "@/lib/portal/data";
 import { BrandLoader } from "@/components/BrandLoader";
 import { CHECKLIST_TOTAL, fetchChecklistDone, healthWithChecklist } from "@/lib/portal/checklist";
 import { fetchSubscription } from "@/lib/portal/subscriptions";
+import { displayHandle, profileUrl } from "@/lib/portal/profile-links";
 
 export default function PortalAccountDetailPage() {
   const params = useParams<{ id: string }>();
@@ -63,8 +64,20 @@ export default function PortalAccountDetailPage() {
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">{account.handle}</h1>
-          <p className="mt-1 text-sm text-ink-500">{account.platform}</p>
+          <h1 className="text-2xl font-semibold text-ink-900">{displayHandle(account.platform, account.handle)}</h1>
+          <p className="mt-1 text-sm text-ink-500">
+            {account.platform}
+            {profileUrl(account.platform, account.handle) ? (
+              <a
+                href={profileUrl(account.platform, account.handle) as string}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-3 font-semibold text-brand-700 hover:text-brand-800"
+              >
+                Open on {account.platform.toLowerCase().includes("instagram") ? "Instagram" : "Facebook"} ↗
+              </a>
+            ) : null}
+          </p>
         </div>
         <RiskBadge level={account.level} />
       </div>

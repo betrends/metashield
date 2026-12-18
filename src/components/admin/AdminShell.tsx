@@ -10,6 +10,7 @@ const adminNavItems = [
   { label: "Dashboard", href: "/admin", icon: "grid" },
   { label: "Recovery Requests", href: "/admin/cases", icon: "folder" },
   { label: "Clients", href: "/admin/clients", icon: "users" },
+  { label: "Protected accounts", href: "/admin/protected", icon: "shield" },
   { label: "Documents", href: "/admin/documents", icon: "doc" },
   { label: "Agents", href: "/admin/agents", icon: "headset" },
   { label: "Agent View", href: "/admin/agent-dashboard", icon: "grid" },
@@ -33,6 +34,13 @@ const agentNavItems = [
 function NavIcon({ name }: { name: string }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none" } as const;
   switch (name) {
+    case "shield":
+      return (
+        <svg {...common}>
+          <path d="M12 3 5 6v5.5c0 4.4 2.9 7.8 7 9 4.1-1.2 7-4.6 7-9V6l-7-3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="m9 12 2.2 2.2L15.5 10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
     case "grid":
       return (
         <svg {...common}>
