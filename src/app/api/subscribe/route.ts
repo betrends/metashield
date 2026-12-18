@@ -8,9 +8,10 @@
 // (the page falls back to WhatsApp) · 401 sign in first · 200 checkoutUrl.
 
 import { NextResponse } from "next/server";
-import { createClient as createServerClient } from "@/lib/supabase/server";
+import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { cardPaymentsEnabled, getPlan, isPlanId } from "@/lib/portal/billing";
 import { newPaystackReference, paystack, paystackEnabled, paystackInterval } from "@/lib/server/paystack";
+import { recordPaymentAttempt } from "@/lib/server/payment-attempts";
 
 function generateRef(): string {
   return `ms-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -68,6 +69,8 @@ export async function POST(request: Request) {
       console.error("Paystack initialize failed:", init.message);
       return NextResponse.json({ error: "paystack_error", detail: init.message }, { status: 502 });
     }
+    // Remembered so a payment that fails or isn't finished gets one email.
+    await recordPaymentAttempt(createAdminClient(), { reference, userId: user.id, planId: plan.id, amountKobo: plan.priceKobo });
     return NextResponse.json({ checkoutUrl: init.data.authorization_url, reference });
   }
 

@@ -11,6 +11,7 @@ import { getPlan, isPlanId } from "@/lib/portal/billing";
 import { activatePaidPackage } from "@/lib/server/activate-package";
 import { isPaystackReference, metadataOf, verifyPaystackTransaction } from "@/lib/server/paystack";
 import { setupAutoRenew } from "@/lib/server/paystack-autopay";
+import { notifyPaymentNotCompleted } from "@/lib/server/payment-attempts";
 
 export async function POST(request: Request) {
   const supabase = await createServerClient();
@@ -40,6 +41,11 @@ export async function POST(request: Request) {
     const tx = res.data;
     if (!res.status || !tx || tx.status !== "success") {
       console.error("Paystack verify failed:", res.message, tx?.status);
+      // Declined: tell the client how to fix it (once per checkout).
+      if (tx?.status === "failed") {
+        const site = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
+        await notifyPaymentNotCompleted(createAdminClient(), reference, "failed", site);
+      }
       return NextResponse.json({ error: "payment_not_successful", detail: res.message }, { status: 400 });
     }
     const md = metadataOf(tx);

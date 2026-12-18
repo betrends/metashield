@@ -727,6 +727,62 @@ export function packageRenewalEmail(opts: {
   `);
 }
 
+// Why a card payment usually fails, and what to do — shared by the
+// checkout and renewal emails.
+function paymentHelpBlock() {
+  return `
+    <div style="margin:0 0 20px;padding:18px 20px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;">
+      <p style="margin:0 0 10px;color:${TEXT_DARK};font-size:14px;font-weight:700;">The usual reasons, and quick fixes</p>
+      <table cellpadding="0" cellspacing="0" width="100%" style="font-size:14px;line-height:1.55;color:${TEXT_MID};">
+        <tr><td style="padding:0 10px 8px 0;vertical-align:top;">•</td><td style="padding:0 0 8px;"><strong style="color:${TEXT_DARK};">Not enough money on the card</strong> — top up, or use another card.</td></tr>
+        <tr><td style="padding:0 10px 8px 0;vertical-align:top;">•</td><td style="padding:0 0 8px;"><strong style="color:${TEXT_DARK};">Online payments are switched off</strong> — turn on online (and international, for cards outside Nigeria) payments in your bank app.</td></tr>
+        <tr><td style="padding:0 10px 8px 0;vertical-align:top;">•</td><td style="padding:0 0 8px;"><strong style="color:${TEXT_DARK};">The bank declined it, or the OTP didn't arrive</strong> — try again in a few minutes, or use a different card.</td></tr>
+        <tr><td style="padding:0 10px 0 0;vertical-align:top;">•</td><td><strong style="color:${TEXT_DARK};">The card has expired</strong> — use your new card.</td></tr>
+      </table>
+    </div>`;
+}
+
+// A checkout payment for a package wasn't completed: the card was declined
+// (failed) or the client left before finishing (abandoned).
+export function paymentNotCompletedEmail(opts: {
+  name: string;
+  planName: string;
+  price: string; // "₦10,000/month (≈ $7)"
+  kind: "failed" | "abandoned";
+  retryUrl: string;
+  whatsappUrl: string;
+}) {
+  const { name, planName, price } = escapeOpts({ name: opts.name, planName: opts.planName, price: opts.price });
+  const retryUrl = escapeHtml(opts.retryUrl);
+  const whatsappUrl = escapeHtml(opts.whatsappUrl);
+  const hi = `Hi ${firstNameOf(name) || "there"},`;
+  const failed = opts.kind === "failed";
+  return wrapper(`
+    <div style="margin-bottom:8px;">${statusBadge(failed ? "Payment didn't go through" : "Payment not finished", "#b42318", "#fdecea")}</div>
+    <h1 style="margin:16px 0 8px;color:${BRAND_DARK};font-size:22px;font-weight:700;line-height:1.3;">
+      ${failed ? `Your ${planName} payment didn't go through` : `Your ${planName} package is waiting`}
+    </h1>
+    <p style="margin:0 0 16px;color:${TEXT_MID};font-size:15px;line-height:1.7;">
+      ${hi} ${
+        failed
+          ? "we couldn't complete your payment, so your package isn't active yet and your accounts aren't protected."
+          : "you started paying for your package but didn't finish, so it isn't active yet and your accounts aren't protected."
+      }
+    </p>
+    <p style="margin:0 0 20px;color:${TEXT_DARK};font-size:15px;"><strong>${planName}</strong> · ${price}</p>
+    ${failed ? paymentHelpBlock() : ""}
+    ${ctaButton(failed ? "Try again" : "Finish my payment", retryUrl)}
+    <p style="margin:18px 0 0;color:${TEXT_MID};font-size:14px;line-height:1.6;">
+      ${failed ? "Still not working?" : "Having trouble paying?"} <a href="${whatsappUrl}" style="color:#7c3aed;font-weight:600;">Message us on WhatsApp</a> and we'll sort it out with you.
+    </p>
+    ${
+      failed
+        ? `<p style="margin:14px 0 0;color:${TEXT_LIGHT};font-size:12px;line-height:1.6;">If money left your account for a payment that didn't go through, your bank normally returns it automatically within a few working days.</p>`
+        : ""
+    }
+  `);
+}
+
 // An automatic renewal charge on the client's saved card didn't go through.
 export function autopayFailedEmail(opts: {
   name: string;
@@ -735,6 +791,7 @@ export function autopayFailedEmail(opts: {
   priceSuffix: string;
   updateCardUrl: string; // Paystack's page for changing the card
   packagesUrl: string;
+  whatsappUrl?: string;
 }) {
   const { name, planName, price, priceSuffix } = escapeOpts({
     name: opts.name,
@@ -744,18 +801,20 @@ export function autopayFailedEmail(opts: {
   });
   const updateCardUrl = escapeHtml(opts.updateCardUrl);
   const packagesUrl = escapeHtml(opts.packagesUrl);
+  const whatsappUrl = escapeHtml(opts.whatsappUrl ?? contact.inquiriesWhatsapp);
   return wrapper(`
     <div style="margin-bottom:8px;">${statusBadge("Payment didn't go through", "#b42318", "#fdecea")}</div>
     <h1 style="margin:16px 0 8px;color:${BRAND_DARK};font-size:22px;font-weight:700;line-height:1.3;">
       We couldn't renew your ${planName} package
     </h1>
     <p style="margin:0 0 16px;color:${TEXT_MID};font-size:15px;line-height:1.7;">
-      Hi ${firstNameOf(name) || "there"}, we tried to charge your card for this month's protection, but the payment didn't go through. This can happen when a card has expired, has a low balance or was blocked by the bank.
+      Hi ${firstNameOf(name) || "there"}, we tried to charge your card for your next period of protection, but the payment didn't go through. Update your card or pay again before your package ends, so your accounts stay protected.
     </p>
     <p style="margin:0 0 20px;color:${TEXT_DARK};font-size:15px;"><strong>${planName}</strong> · ${price}${priceSuffix ? ` ${priceSuffix}` : ""}</p>
+    ${paymentHelpBlock()}
     ${ctaButton("Update my card", updateCardUrl)}
-    <p style="margin:16px 0 0;color:${TEXT_LIGHT};font-size:12px;line-height:1.6;">
-      You can also pay from your Packages page: ${packagesUrl}. Questions? Reply to this email.
+    <p style="margin:18px 0 0;color:${TEXT_MID};font-size:14px;line-height:1.6;">
+      Or pay from your <a href="${packagesUrl}" style="color:#7c3aed;font-weight:600;">Packages page</a>. Need help? <a href="${whatsappUrl}" style="color:#7c3aed;font-weight:600;">Message us on WhatsApp</a>.
     </p>
   `);
 }

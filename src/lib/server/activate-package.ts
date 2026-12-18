@@ -9,6 +9,7 @@ import { addFreeTrial, hasBonusMonth, planEndsOn, type Plan } from "@/lib/portal
 import { subscriptionWelcomeEmail } from "@/lib/email-templates";
 import { sendProtectionChecklist, startsNewProtection } from "@/lib/server/protection-checklist";
 import { withSenderName } from "@/lib/server/sender";
+import { markPaymentAttempt } from "@/lib/server/payment-attempts";
 
 type Existing = { id: string; plan_id: string; status: string; renews_on: string | null } | null;
 
@@ -108,6 +109,7 @@ export async function activatePaidPackage(
     status: "paid",
     paystack_reference: reference,
   });
+  await markPaymentAttempt(admin, reference, "paid");
   if (invoiceError) {
     // The plan is active; only the history row is missing.
     console.error("Subscription activated but invoice insert failed:", invoiceError, { reference });
