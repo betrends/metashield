@@ -12,6 +12,7 @@ import { fetchSubscription, type ClientSubscription } from "@/lib/portal/subscri
 import { coveredAccountIds } from "@/lib/portal/account-limits";
 import { AccountAllowance } from "@/components/portal/AccountAllowance";
 import { fetchChecklistDone, healthWithChecklist } from "@/lib/portal/checklist";
+import { displayHandle } from "@/lib/portal/profile-links";
 
 export default function PortalAccountsPage() {
   const [accounts, setAccounts] = useState<PortalAccount[] | "loading">("loading");
@@ -87,7 +88,7 @@ export default function PortalAccountsPage() {
               <Card className="h-full transition-shadow hover:shadow-md">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-ink-900">{account.handle}</p>
+                    <p className="text-sm font-semibold text-ink-900">{displayHandle(account.platform, account.handle)}</p>
                     <p className="mt-0.5 text-xs text-ink-400">{account.platform}</p>
                   </div>
                   <RiskBadge level={account.level} />

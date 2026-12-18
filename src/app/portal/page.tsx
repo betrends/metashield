@@ -26,6 +26,7 @@ import { CHECKLIST_DO } from "@/lib/protection-steps";
 import { coveredAccountIds } from "@/lib/portal/account-limits";
 import { CHECKLIST_TOTAL, fetchChecklistDone, healthWithChecklist, setChecklistStep } from "@/lib/portal/checklist";
 import type { InstagramStep } from "@/lib/instagram-links";
+import { displayHandle, profileUrl } from "@/lib/portal/profile-links";
 
 function healthColor(score: number) {
   if (score >= 70) return { bar: "bg-risk-low", text: "text-risk-low" };
@@ -367,7 +368,19 @@ export default function PortalOverviewPage() {
                     <p className="text-[15px] font-semibold text-ink-900">
                       {p.includes("instagram") ? "Instagram" : p.includes("facebook") ? "Facebook" : account.platform}
                     </p>
-                    <p className="truncate text-sm text-ink-500">{account.handle}</p>
+                    <p className="truncate text-sm text-ink-500">
+                      {displayHandle(account.platform, account.handle)}
+                      {profileUrl(account.platform, account.handle) ? (
+                        <a
+                          href={profileUrl(account.platform, account.handle) as string}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-2 font-semibold text-brand-700 hover:text-brand-800"
+                        >
+                          Open ↗
+                        </a>
+                      ) : null}
+                    </p>
                   </div>
                   <span
                     className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 max-sm:px-2 max-sm:text-[11px] ${
