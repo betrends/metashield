@@ -12,6 +12,10 @@
 //  3. Package renewal reminders — an email 3 days before a package's end
 //     date and one the morning after it ends, each with a "Renew now" button
 //     straight to card payment. Once per package period (package_reminders).
+//  4. Unfinished card payments — checkouts started in the last 2 days that
+//     weren't paid (declined, or the page was closed): ask Paystack what
+//     happened and email the client once with a "Try again" button
+//     (payment_attempts, migration 026). Skips anyone who paid since.
 
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
@@ -32,6 +36,8 @@ import { PAYMENT_COLUMNS, pickPaymentRecord, summarizePayment } from "@/lib/port
 import { postCaseMessage } from "@/lib/server/case-events";
 import { unsubscribeUrl } from "@/lib/server/unsubscribe";
 import { senderFrom } from "@/lib/server/sender";
+import { paystackEnabled, verifyPaystackTransaction } from "@/lib/server/paystack";
+import { markPaymentAttempt, notifyPaymentNotCompleted } from "@/lib/server/payment-attempts";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +52,7 @@ export async function GET(request: Request) {
     overdueReminders: 0,
     followups: { sent: 0, skipped: 0, failed: 0 },
     renewals: { sent: 0, skipped: 0, failed: 0 },
+    unfinishedPayments: { emailed: 0, paid: 0, pending: 0 },
   };
 
   // ── 1. Overdue balances ────────────────────────────────────────────
@@ -316,6 +323,35 @@ export async function GET(request: Request) {
       console.error("[cron] renewal email failed:", err);
       await mark("failed", String(err).slice(0, 500));
       result.renewals.failed++;
+    }
+  }
+
+  // ── 4. Unfinished card payments ────────────────────────────────────
+  if (paystackEnabled()) {
+    const site = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
+    const { data: attempts, error: attemptsError } = await admin
+      .from("payment_attempts")
+      .select("reference")
+      .in("status", ["started", "failed", "abandoned"])
+      .is("notified_at", null)
+      .gte("created_at", new Date(Date.now() - 2 * DAY).toISOString())
+      .lte("created_at", new Date(Date.now() - 30 * 60 * 1000).toISOString())
+      .order("created_at", { ascending: true })
+      .limit(50);
+    if (attemptsError) console.error("[cron] payment attempts query failed (table missing?):", attemptsError.message);
+    for (const a of attempts ?? []) {
+      const res = await verifyPaystackTransaction(a.reference as string);
+      const status = res.data?.status;
+      if (status === "success") {
+        // Paid; Paystack's notification switches the package on.
+        await markPaymentAttempt(admin, a.reference as string, "paid");
+        result.unfinishedPayments.paid++;
+      } else if (status === "failed" || status === "abandoned" || (res.status === false && /not found/i.test(res.message ?? ""))) {
+        const sent = await notifyPaymentNotCompleted(admin, a.reference as string, status === "failed" ? "failed" : "abandoned", site);
+        if (sent) result.unfinishedPayments.emailed++;
+      } else {
+        result.unfinishedPayments.pending++; // still in progress — look again tomorrow
+      }
     }
   }
 
