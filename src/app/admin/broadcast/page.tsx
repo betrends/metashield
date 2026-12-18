@@ -11,6 +11,8 @@ import {
   BROADCAST_LIMITS,
   BROADCAST_LINKS,
   DEFAULT_BROADCAST_CONTENT,
+  AUTOPAY_BROADCAST_CONTENT,
+  AUTOPAY_SUBJECT,
   FREE_MONTH_BROADCAST_CONTENT,
   FREE_MONTH_SUBJECT,
   type BroadcastContent,
@@ -19,7 +21,7 @@ import {
 
 const DRAFT_KEY = "ms-broadcast-draft-v1";
 
-type ClientAudience = "all" | "no_package" | "with_package" | "none";
+type ClientAudience = "all" | "no_package" | "with_package" | "no_autopay" | "none";
 type HistoryRow = {
   id: string;
   subject: string;
@@ -44,6 +46,11 @@ const clientOptions: { value: ClientAudience; label: string; hint: string }[] = 
   { value: "all", label: "All registered clients", hint: "Everyone with a MetaShield account" },
   { value: "with_package", label: "Only protection clients", hint: "Clients with an active MetaShield package" },
   { value: "no_package", label: "Only recovery clients (no package)", hint: "Leaves out clients who already have a package" },
+  {
+    value: "no_autopay",
+    label: "Package, but automatic payment off",
+    hint: "Monthly or Annual clients whose package won't renew by itself (e.g. paid before automatic payment, or by transfer)",
+  },
   { value: "none", label: "No registered clients", hint: "" },
 ];
 
@@ -53,6 +60,7 @@ function audienceLabel(a: HistoryRow["audience"]) {
   if (a?.clients === "all") parts.push("All clients");
   if (a?.clients === "no_package") parts.push("Recovery clients (no package)");
   if (a?.clients === "with_package") parts.push("Protection clients");
+  if (a?.clients === "no_autopay") parts.push("Automatic payment off");
   if (a?.leads) parts.push("Form leads");
   if (a?.extraCount) parts.push(`${a.extraCount} extra email${a.extraCount === 1 ? "" : "s"}`);
   return parts.join(" + ") || "—";
@@ -166,6 +174,14 @@ export default function AdminBroadcastPage() {
     setContent(FREE_MONTH_BROADCAST_CONTENT);
     subjectTouched.current = true;
     setSubject(FREE_MONTH_SUBJECT);
+  }
+
+  function loadAutopayEmail() {
+    setContent(AUTOPAY_BROADCAST_CONTENT);
+    subjectTouched.current = true;
+    setSubject(AUTOPAY_SUBJECT);
+    setClients("no_autopay");
+    setLeads(false); // only clients with a package
   }
 
   function resetEmail() {
@@ -453,7 +469,7 @@ export default function AdminBroadcastPage() {
                     checked={clients === o.value}
                     onChange={() => {
                       setClients(o.value);
-                      if (o.value === "with_package") setLeads(false); // form leads aren't protection clients
+                      if (o.value === "with_package" || o.value === "no_autopay") setLeads(false); // form leads aren't protection clients
                     }}
                   />
                   <span>
@@ -548,6 +564,13 @@ export default function AdminBroadcastPage() {
                 className="rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
               >
                 🛡️ Use the protection email
+              </button>
+              <button
+                type="button"
+                onClick={loadAutopayEmail}
+                className="rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+              >
+                🔁 Use the automatic payment email
               </button>
             </div>
             <p className="mt-2 text-xs text-ink-500">
