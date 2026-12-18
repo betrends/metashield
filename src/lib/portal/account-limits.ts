@@ -58,7 +58,12 @@ export function limitFor(kind: AccountKind, sub: SubscriptionLike): number {
   return kind === "other" ? 0 : limitsFor(sub)[kind];
 }
 
-type AccountLike = { id: string; platform: string; createdAt?: string };
+type AccountLike = { id: string; platform: string; createdAt?: string; verification?: string | null };
+
+// Only accounts the team has checked are live count as protected; rejected
+// ones (deactivated or not found) don't use up a slot.
+const isVerified = (a: AccountLike) => !a.verification || a.verification === "verified";
+const isRejected = (a: AccountLike) => a.verification === "rejected";
 
 // Which saved accounts the package covers: for each kind, the oldest ones
 // up to the limit. Anything beyond is kept but shown as "Not covered".
@@ -70,6 +75,7 @@ export function coveredAccountIds(accounts: AccountLike[], sub: SubscriptionLike
     (a, b) => new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime()
   );
   for (const a of oldestFirst) {
+    if (!isVerified(a)) continue;
     const kind = accountKind(a.platform);
     if (kind === "other") continue;
     if (used[kind] < limits[kind]) {
@@ -104,7 +110,7 @@ export function canAddAccount(platform: string, accounts: AccountLike[], sub: Su
       message: `Your score is saved in your check history. ${planName} doesn't cover ${kind === "other" ? "this platform" : `${KIND_LABEL[kind]} accounts`} — upgrade your package to protect it.`,
     };
   }
-  const have = accounts.filter((a) => accountKind(a.platform) === kind).length;
+  const have = accounts.filter((a) => accountKind(a.platform) === kind && !isRejected(a)).length;
   if (have >= limit) {
     return {
       ok: false,

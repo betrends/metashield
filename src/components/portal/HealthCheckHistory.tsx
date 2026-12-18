@@ -17,7 +17,7 @@ export function HealthCheckHistory({
   limit,
 }: {
   checks: PortalHealthCheck[];
-  accounts?: { id: string; handle: string; platform: string }[];
+  accounts?: { id: string; handle: string; platform: string; verification?: string | null }[];
   hasPackage: boolean;
   onProtected: () => void;
   limit?: number;
@@ -58,11 +58,16 @@ export function HealthCheckHistory({
         {shown.map((check) => {
           // Already protected: linked to this check, or the same account.
           const norm = (h: string) => h.trim().replace(/^@/, "").toLowerCase();
-          const protectedId =
-            check.accountId ??
-            accounts.find((a) => norm(a.handle) === norm(check.handle) && a.platform.toLowerCase() === check.platform.toLowerCase())
-              ?.id ??
-            null;
+          const match =
+            accounts.find((a) => a.id === check.accountId) ??
+            accounts.find((a) => norm(a.handle) === norm(check.handle) && a.platform.toLowerCase() === check.platform.toLowerCase());
+          const protectedId = check.accountId ?? match?.id ?? null;
+          const added =
+            match?.verification === "pending"
+              ? { label: "Checking", cls: "bg-brand-50 text-brand-700 ring-brand-200" }
+              : match?.verification === "rejected"
+                ? { label: "Not active", cls: "bg-risk-high-bg text-risk-high ring-risk-high/30" }
+                : { label: "Protected", cls: "bg-risk-low-bg text-risk-low ring-risk-low/30" };
           const color =
             check.health >= 70 ? "text-risk-low" : check.health >= 50 ? "text-risk-medium" : "text-risk-high";
           return (
@@ -83,9 +88,9 @@ export function HealthCheckHistory({
               {protectedId ? (
                 <Link
                   href={`/portal/accounts/${protectedId}`}
-                  className="shrink-0 rounded-full bg-risk-low-bg px-2.5 py-1 text-xs font-semibold text-risk-low ring-1 ring-risk-low/30"
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${added.cls}`}
                 >
-                  Protected
+                  {added.label}
                 </Link>
               ) : hasPackage ? (
                 <button
