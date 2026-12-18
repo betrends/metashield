@@ -2,8 +2,8 @@
 export const layout: Record<string, string> = {
   "Account Recovery Services & Advanced Protection":
     "Services de récupération de comptes et protection avancée",
-  "Professional support for disabled, restricted, suspended and compromised social media and advertising accounts — with proactive account health assessments to identify risks before they become major problems.":
-    "Assistance professionnelle pour les comptes de réseaux sociaux et publicitaires désactivés, restreints, suspendus ou compromis — avec des bilans de santé proactifs pour repérer les risques avant qu'ils ne deviennent de vrais problèmes.",
+  "Monthly protection for your Instagram, Facebook and Meta ad accounts: security checks, help with warnings and settings, and account recovery at no extra cost.":
+    "Une protection mensuelle pour vos comptes Instagram, Facebook et publicitaires Meta : contrôles de sécurité, aide face aux avertissements et aux réglages, et récupération de compte sans frais supplémentaires.",
   "by BetheTrendsNG": "par BetheTrendsNG",
   "Log In": "Connexion",
   "Sign Up": "Inscription",
