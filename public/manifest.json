@@ -1,11 +1,11 @@
 {
   "name": "MetaShield",
   "short_name": "MetaShield",
-  "description": "Digital account recovery and protection — recover disabled accounts, check your risk score, and manage your cases from one place.",
+  "description": "Monthly protection for your Instagram, Facebook and Meta ad accounts, with account recovery at no extra cost.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#7c3aed",
+  "theme_color": "#14275f",
   "orientation": "portrait-primary",
   "categories": ["business", "productivity", "utilities"],
   "lang": "en",

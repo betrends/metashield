@@ -21,6 +21,7 @@ import { fetchSubscription } from "@/lib/portal/subscriptions";
 import { canAddAccount } from "@/lib/portal/account-limits";
 import { getPlan } from "@/lib/portal/billing";
 import { useStepHistory } from "@/lib/use-step-history";
+import { useRouter } from "next/navigation";
 
 const platforms = [
   { value: "instagram", label: "Instagram" },
@@ -109,6 +110,7 @@ export function HealthCheckWizard() {
   // Each step is a browser-history entry: the phone's Back button goes to
   // the previous question instead of leaving the page.
   const stepNav = useStepHistory(step, setStep, stepLabels.length - 1);
+  const router = useRouter();
   const [platform, setPlatform] = useState("");
   const [accountUsername, setAccountUsername] = useState("");
   const [accountType, setAccountType] = useState("");
@@ -127,14 +129,12 @@ export function HealthCheckWizard() {
   const [contactInfo, setContactInfo] = useState({ name: "", email: "", phone: "" });
   const [result, setResult] = useState<HealthCheckResult | null>(null);
   const [submittingResult, setSubmittingResult] = useState(false);
-  // Set only when this wizard runs inside the portal for an
-  // already-signed-in user — the result then saves straight to their real
-  // account instead of the anonymous localStorage + "sign up to see it"
-  // hand-off.
-  const [createdAccountId, setCreatedAccountId] = useState<string | null>(null);
   // Signed in, but this result can't be kept (no package, or the package's
   // account limit is reached): show the score once and say why.
   const [signedIn, setSignedIn] = useState(false);
+  // Signed in with a package: they've already paid for protection, so the
+  // result never asks them to get it again.
+  const [hasPackage, setHasPackage] = useState(false);
   const [notSavedNote, setNotSavedNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -230,6 +230,7 @@ export function HealthCheckWizard() {
           };
           const saved = await saveHealthCheck(checkInput);
           const [sub, existing] = await Promise.all([fetchSubscription(), fetchAccounts()]);
+          setHasPackage(!!sub);
           const check = canAddAccount(platformLabel, existing, sub, sub ? getPlan(sub.planId).name : undefined);
           if (check.ok) {
             const protectedResult = await protectHealthCheck({ ...checkInput, id: saved?.id ?? null });
@@ -246,7 +247,10 @@ export function HealthCheckWizard() {
       setSignedIn(isSignedIn);
 
       if (signedInAccountId) {
-        setCreatedAccountId(signedInAccountId);
+        // Added under their package: they've already paid for protection,
+        // so straight to the dashboard, which celebrates the new account.
+        router.push(`/portal?added=${encodeURIComponent(signedInAccountId)}`);
+        return;
       } else if (isSignedIn) {
         // Signed in but not saved — nothing to keep in this browser either.
       } else {
@@ -296,6 +300,7 @@ export function HealthCheckWizard() {
   }
 
   function handleRestart() {
+    setHasPackage(false);
     stepNav.restart();
     setPlatform("");
     setAccountUsername("");
@@ -314,7 +319,6 @@ export function HealthCheckWizard() {
     setFiles([]);
     setContactInfo({ name: "", email: "", phone: "" });
     setResult(null);
-    setCreatedAccountId(null);
     setNotSavedNote(null);
   }
 
@@ -573,19 +577,20 @@ export function HealthCheckWizard() {
           {notSavedNote ? (
             <p className="mx-auto mt-6 max-w-sm rounded-xl border border-risk-medium/30 bg-risk-medium-bg px-4 py-3 text-center text-sm text-ink-800">
               {t(notSavedNote)}
-            </p>
-          ) : null}
-          {createdAccountId ? (
-            <p className="mx-auto mt-6 max-w-sm rounded-xl border border-risk-low/30 bg-risk-low-bg px-4 py-3 text-center text-sm text-ink-800">
-              {t("Added to My Accounts — we're checking it's active, then it's protected.")}{" "}
-              <Link href={`/portal/accounts/${createdAccountId}`} className="font-semibold text-risk-low underline underline-offset-2">
-                {t("View this account")}
-              </Link>
+              {hasPackage ? (
+                <>
+                  {" "}
+                  <Link href="/portal/billing" className="font-semibold text-brand-700 underline underline-offset-2">
+                    {t("Compare packages")}
+                  </Link>
+                </>
+              ) : null}
             </p>
           ) : null}
 
-          {/* Account Protection CTA — urgent below 50, standard above */}
-          {result.overall < 50 ? (
+          {/* Account Protection CTA — only for people without a package
+              (urgent below 50, standard above) */}
+          {hasPackage ? null : result.overall < 50 ? (
             <div className="mx-auto mt-6 max-w-sm overflow-hidden rounded-2xl border-2 border-risk-high bg-white p-6 text-center shadow-lg">
               <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-risk-high-bg text-risk-high">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">

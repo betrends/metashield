@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmergencyModal } from "@/components/portal/EmergencyModal";
 import { HealthCheckHistory } from "@/components/portal/HealthCheckHistory";
+import { AccountAddedCelebration } from "@/components/portal/AccountAddedCelebration";
 import { supportChannels } from "@/components/portal/ContactSupportMenu";
 import {
   autoProtectFromHistory,
@@ -85,6 +86,17 @@ export default function PortalOverviewPage() {
   const [checklistError, setChecklistError] = useState<string | null>(null);
   const [healthChecks, setHealthChecks] = useState<PortalHealthCheck[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
+  // Just added an account under their package (the add-account form sends
+  // them here with ?added=<id>): celebrate it once, then tidy the address.
+  const [addedId, setAddedId] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("added");
+    if (!id) return;
+    // Reading the address bar is only possible after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAddedId(id);
+    window.history.replaceState(null, "", "/portal");
+  }, []);
 
   async function toggleStep(step: InstagramStep) {
     const done = !checklistDone.has(step);
@@ -205,33 +217,35 @@ export default function PortalOverviewPage() {
       </div>
 
       {/* Summary: protected accounts, plan, status */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
         <Link href="/portal/accounts" className="group">
-          <Card className="flex h-full items-center gap-4 p-4 transition-colors group-hover:border-brand-300 sm:p-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+          <Card className="flex h-full flex-col items-start gap-1 p-3 transition-colors group-hover:border-brand-300 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+            <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 sm:flex text-brand-700 ring-1 ring-brand-100">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="12" cy="8" r="3.4" stroke="currentColor" strokeWidth="1.7" />
                 <path d="M5 20c1-3.6 4-5.2 7-5.2s6 1.6 7 5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
               </svg>
             </span>
-            <div>
-              <p className="text-sm font-medium text-ink-600">Protected accounts</p>
-              <p className="mt-0.5 text-3xl font-semibold text-ink-900">{covered.size}</p>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-ink-600 sm:text-sm">
+                Protected<span className="hidden sm:inline"> accounts</span>
+              </p>
+              <p className="mt-0.5 text-2xl font-semibold text-ink-900 sm:text-3xl">{covered.size}</p>
             </div>
           </Card>
         </Link>
         <Link href="/portal/billing" className="group">
-          <Card className="flex h-full items-center gap-4 p-4 transition-colors group-hover:border-brand-300 sm:p-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+          <Card className="flex h-full flex-col items-start gap-1 p-3 transition-colors group-hover:border-brand-300 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+            <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 sm:flex text-brand-700 ring-1 ring-brand-100">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="m12 3 8.5 4.5L12 12 3.5 7.5 12 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
                 <path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
               </svg>
             </span>
-            <div>
-              <p className="text-sm font-medium text-ink-600">Plan</p>
-              <p className="mt-0.5 text-xl font-semibold text-ink-900">{isProtected ? planShort : "None yet"}</p>
-              <p className="text-xs text-ink-500">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-ink-600 sm:text-sm">Plan</p>
+              <p className="mt-0.5 truncate text-base font-semibold text-ink-900 sm:text-xl">{isProtected ? planShort : "None yet"}</p>
+              <p className="text-[11px] leading-snug text-ink-500 sm:text-xs">
                 {isProtected
                   ? inFreeMonth
                     ? `Free trial${renewDate ? ` · ends ${renewDate}` : ""}`
@@ -243,17 +257,17 @@ export default function PortalOverviewPage() {
             </div>
           </Card>
         </Link>
-        <Card className="flex h-full items-center gap-4 p-4 sm:p-5">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+        <Card className="flex h-full flex-col items-start gap-1 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+          <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 sm:flex text-brand-700 ring-1 ring-brand-100">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
               <path d="m8.5 12.2 2.4 2.4 4.6-4.9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <div>
-            <p className="text-sm font-medium text-ink-600">Status</p>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-ink-600 sm:text-sm">Status</p>
             <span
-              className={`mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${
+              className={`mt-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold leading-tight ring-1 sm:gap-1.5 sm:rounded-full sm:px-2.5 sm:py-1 sm:text-xs ${
                 isPaid
                   ? "bg-risk-low-bg text-risk-low ring-risk-low/30"
                   : inFreeMonth
@@ -261,7 +275,7 @@ export default function PortalOverviewPage() {
                     : "bg-ink-100 text-ink-600 ring-ink-200"
               }`}
             >
-              <span aria-hidden="true">◆</span>
+              <span aria-hidden="true" className={isPaid ? "" : "hidden sm:inline"}>◆</span>
               {isPaid ? "Active" : inFreeMonth ? "Free trial" : "Not protected"}
             </span>
           </div>
@@ -272,7 +286,7 @@ export default function PortalOverviewPage() {
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Link href="/portal/accounts" className="group">
           <Card className="h-full p-5 transition-colors group-hover:border-brand-300">
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <p className="text-sm font-medium text-ink-600">Account health</p>
               <p className="text-xs text-ink-500">
                 {!hasScore
@@ -309,7 +323,7 @@ export default function PortalOverviewPage() {
         ) : (
         <a href="#checklist" className="group">
           <Card className="h-full p-5 transition-colors group-hover:border-brand-300">
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <p className="text-sm font-medium text-ink-600">Protection checklist</p>
               <p className="text-xs text-brand-700">
                 {doneCount === CHECKLIST_TOTAL ? "All done — well protected" : "Each step raises your health →"}
@@ -543,7 +557,7 @@ export default function PortalOverviewPage() {
           {CHECKLIST_DO.map((step, i) => {
             const done = checklistDone.has(step.ig);
             return (
-            <div key={step.ig} className={`flex flex-col gap-3 px-5 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${done ? "bg-risk-low-bg/40" : ""}`}>
+            <div key={step.ig} className={`flex flex-col gap-3 px-4 py-4 transition-colors sm:px-5 sm:flex-row sm:items-center sm:justify-between ${done ? "bg-risk-low-bg/40" : ""}`}>
               <div className="flex items-start gap-3">
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white transition-colors ${done ? "bg-risk-low" : "bg-brand-600"}`}
@@ -563,13 +577,13 @@ export default function PortalOverviewPage() {
                   <p className="mt-0.5 text-xs text-ink-500">{step.how}</p>
                 </div>
               </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-center">
+              <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:self-center">
                 {!done ? (
                   <a
                     href={`/go/instagram?step=${step.ig}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full border border-brand-200 px-3.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+                    className="rounded-full border border-brand-200 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 sm:px-3.5"
                   >
                     Open Instagram app
                   </a>
@@ -579,7 +593,7 @@ export default function PortalOverviewPage() {
                   onClick={() => toggleStep(step.ig)}
                   disabled={savingStep === step.ig}
                   aria-pressed={done}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60 sm:px-3.5 ${
                     done
                       ? "bg-risk-low text-white hover:bg-risk-low/90"
                       : "bg-brand-600 text-white hover:opacity-90"
@@ -598,6 +612,18 @@ export default function PortalOverviewPage() {
 
 
       {emergencyOpen && <EmergencyModal onClose={() => setEmergencyOpen(false)} />}
+      {(() => {
+        const added = addedId ? accounts.find((a) => a.id === addedId) : undefined;
+        return added ? (
+          <AccountAddedCelebration
+            handle={displayHandle(added.platform, added.handle)}
+            platform={added.platform}
+            accountId={added.id}
+            riskyScore={added.health < 50}
+            onClose={() => setAddedId(null)}
+          />
+        ) : null;
+      })()}
     </div>
   );
 }
