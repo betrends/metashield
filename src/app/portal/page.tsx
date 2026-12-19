@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmergencyModal } from "@/components/portal/EmergencyModal";
 import { HealthCheckHistory } from "@/components/portal/HealthCheckHistory";
+import { MonthlyChecksCard } from "@/components/portal/MonthlyChecksCard";
 import { supportChannels } from "@/components/portal/ContactSupportMenu";
 import {
   autoProtectFromHistory,
@@ -267,6 +268,9 @@ export default function PortalOverviewPage() {
           </div>
         </Card>
       </div>
+
+      {/* Monthly compliance check + team check booking (protected accounts only) */}
+      {isProtected ? <MonthlyChecksCard /> : null}
 
       {/* Health + checklist progress */}
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
