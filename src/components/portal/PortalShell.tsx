@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { brandName } from "@/lib/site-config";
 import { createClient } from "@/lib/supabase/client";
 import { AskAIBar } from "@/components/portal/AskAIBar";
+import { BackLink } from "@/components/BackLink";
 import { ContactSupportMenu } from "@/components/portal/ContactSupportMenu";
 import { EmergencyModal } from "@/components/portal/EmergencyModal";
 import { fetchSubscription } from "@/lib/portal/subscriptions";
@@ -156,6 +157,15 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<PortalSession | null | "loading">("loading");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
+  // Opened from the home-screen icon: the phone hides the browser bar, so
+  // there's no address bar or refresh button. Show our own refresh.
+  const [standalone, setStandalone] = useState(false);
+  useEffect(() => {
+    const nav = navigator as Navigator & { standalone?: boolean };
+    // Only knowable in the browser, after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStandalone(window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true);
+  }, []);
   const [hasEmergency, setHasEmergency] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -419,7 +429,20 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile top bar */}
       <div className="flex items-center justify-between border-b border-ink-100 bg-white px-4 py-3 lg:hidden">
-        <Link href="/portal" className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1">
+        {/* Back arrow on every page except the dashboard */}
+        {pathname !== "/portal" ? (
+          <BackLink
+            fallback={pathname.split("/").slice(0, -1).join("/") || "/portal"}
+            className="-ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-700 hover:bg-ink-50"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="sr-only">Back</span>
+          </BackLink>
+        ) : null}
+        <Link href="/portal" className="flex min-w-0 items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path
@@ -435,8 +458,22 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               />
             </svg>
           </span>
-          <span className="text-sm font-semibold text-ink-900">{brandName} Portal</span>
+          <span className="truncate text-sm font-semibold text-ink-900">{brandName} Portal</span>
         </Link>
+        </div>
+        <div className="flex items-center gap-1">
+        {standalone ? (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            aria-label="Refresh"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-600 hover:bg-ink-50"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        ) : null}
         <button
           onClick={() => setMobileNavOpen((v) => !v)}
           aria-label="Toggle menu"
@@ -452,6 +489,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             </svg>
           )}
         </button>
+        </div>
       </div>
 
       {/* Mobile sidebar backdrop */}
@@ -554,7 +592,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         {/* Main content */}
-        <main className="min-w-0 flex-1 px-4 py-8 pb-32 sm:px-8 sm:py-10 sm:pb-36">
+        <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-8 sm:py-10 sm:pb-36">
           {children}
         </main>
       </div>

@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#7c3aed",
+  themeColor: "#14275f",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -55,9 +55,10 @@ export async function generateMetadata(): Promise<Metadata> {
     images: ["/og-image.png"],
   },
   manifest: "/manifest.json",
+  // Opened from the home-screen icon, the site stays in the normal browser
+  // (address bar, search, refresh) instead of a full-screen app.
   appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
+    capable: false,
     title: brandName,
   },
   icons: {
