@@ -4,7 +4,7 @@ import { recoveryWhatsappUrl } from "@/lib/site-config";
 // page (form + defaults) and the server (checks every field before it goes
 // into an email).
 
-export type BroadcastLink = "packages" | "health_check" | "eligibility" | "sign_up" | "custom";
+export type BroadcastLink = "packages" | "billing" | "health_check" | "eligibility" | "sign_up" | "custom";
 
 export type BroadcastContent = {
   label: string; // small coloured tag above the headline (optional)
@@ -69,8 +69,30 @@ export const FREE_MONTH_BROADCAST_CONTENT: BroadcastContent = {
   ps: "Protection only works if it's in place before something goes wrong.",
 };
 
+// Ready-made email: clients whose package doesn't renew by itself yet
+// (sent to the "automatic payment off" audience).
+export const AUTOPAY_SUBJECT = "Switch on automatic payment for your MetaShield package";
+
+export const AUTOPAY_BROADCAST_CONTENT: BroadcastContent = {
+  label: "MetaShield · Your package",
+  headline: "{name}, keep your protection running without lifting a finger.",
+  intro: "",
+  message:
+    "Your MetaShield package is active, but it doesn't renew by itself yet. If it runs out, your accounts stop being protected until you pay again.\n\n**Switching on automatic payment takes one step:** open your Packages page and tap **Renew**. You pay by card, and the new period is **added on top of the days you have left**, so you lose nothing.\n\nAfter that, your card is charged automatically when your package is due. You can turn it off any time from the same page.",
+  showComparison: false,
+  showIncluded: false,
+  showPackages: false,
+  freeMonthTags: false,
+  lightLook: true,
+  buttonText: "Switch on automatic payment",
+  buttonLink: "billing",
+  customLink: "",
+  ps: "Rather pay another way, or have a question? Message us on WhatsApp: 0816 191 4010.",
+};
+
 export const BROADCAST_LINKS: { value: BroadcastLink; label: string; path: string }[] = [
   { value: "packages", label: "Packages page", path: "/pricing#packages" },
+  { value: "billing", label: "Their Packages page (signed in)", path: "/portal/billing" },
   { value: "health_check", label: "Free account health check", path: "/check-my-account" },
   // Kept as "eligibility" so older saved emails still work; recovery is on WhatsApp now.
   { value: "eligibility", label: "Recovery on WhatsApp", path: "/recovery-eligibility" },

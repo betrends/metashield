@@ -3,8 +3,9 @@
 //
 //  - Registered clients: everyone with a MetaShield account (profiles),
 //    except staff (the admin and agents). Optionally only those without an
-//    active package (recovery clients), or only those with one (protection
-//    clients).
+//    active package (recovery clients), only those with one (protection
+//    clients), or only those whose package doesn't renew automatically yet
+//    (no_autopay: Monthly or Annual, no automatic card payment on).
 //  - Form leads: people who ticked "email me" on the account health check
 //    or the recovery eligibility check.
 //  - Extra emails: addresses the admin pastes in (people who aren't on the
@@ -13,10 +14,10 @@
 // Everyone who unsubscribed is left out, and each address appears once.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isPlanId } from "@/lib/portal/billing";
+import { getPlan, isPlanId } from "@/lib/portal/billing";
 import { withSenderName } from "@/lib/server/sender";
 
-export type ClientAudience = "all" | "no_package" | "with_package" | "none";
+export type ClientAudience = "all" | "no_package" | "with_package" | "no_autopay" | "none";
 export type Audience = { clients: ClientAudience; leads: boolean; extra: string[] };
 export type Recipient = { email: string; name: string; kind: "client" | "lead" | "contact" };
 
@@ -43,7 +44,7 @@ export function parseExtraEmails(input: unknown): { valid: string[]; invalid: st
 
 export function parseAudience(input: { clients?: unknown; leads?: unknown; extra?: unknown }): Audience | null {
   const clients = input.clients;
-  if (clients !== "all" && clients !== "no_package" && clients !== "with_package" && clients !== "none") return null;
+  if (clients !== "all" && clients !== "no_package" && clients !== "with_package" && clients !== "no_autopay" && clients !== "none") return null;
   const leads = input.leads === true || input.leads === "1" || input.leads === "true";
   const extra = parseExtraEmails(input.extra).valid;
   if (clients === "none" && !leads && extra.length === 0) return null;
@@ -100,10 +101,26 @@ export async function buildRecipients(admin: SupabaseClient, audience: Audience)
   // package" email as a lead).
   const packagedEmails = new Set(profiles.filter((p) => withPackage.has(p.id)).map((p) => norm(p.email)));
 
+  // Packages that end and could renew automatically (not Lifetime), where
+  // automatic card payment isn't on.
+  let noAutopay = new Set<string>();
+  if (audience.clients === "no_autopay") {
+    const autopay = await readAll<{ user_id: string }>((a, b) =>
+      admin.from("paystack_billing").select("user_id").eq("auto_renew", true).range(a, b)
+    );
+    const autopayOn = new Set(autopay.map((x) => x.user_id));
+    noAutopay = new Set(
+      subs
+        .filter((s) => withPackage.has(s.user_id) && isPlanId(s.plan_id) && getPlan(s.plan_id).period !== "lifetime" && !autopayOn.has(s.user_id))
+        .map((s) => s.user_id)
+    );
+  }
+
   if (audience.clients !== "none") {
     for (const p of profiles) {
       if (audience.clients === "no_package" && withPackage.has(p.id)) continue;
       if (audience.clients === "with_package" && !withPackage.has(p.id)) continue;
+      if (audience.clients === "no_autopay" && !noAutopay.has(p.id)) continue;
       add(norm(p.email), String(p.full_name ?? "").trim(), "client");
     }
   }

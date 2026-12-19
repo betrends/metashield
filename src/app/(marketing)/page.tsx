@@ -10,6 +10,7 @@ import { caseStudies } from "@/lib/content/case-studies";
 import { servicesNav, recoveryWhatsappUrl } from "@/lib/site-config";
 import dynamic from "next/dynamic";
 import { NoExtraCostBanner } from "@/components/NoExtraCostBanner";
+import { ProtectedCount } from "@/components/ProtectedCount";
 
 const Testimonials = dynamic(() => import("@/components/Testimonials").then(m => m.Testimonials));
 const CountUp = dynamic(() => import("@/components/CountUp").then(m => m.CountUp));
@@ -424,8 +425,9 @@ export default async function Home() {
                 </ButtonLink>
                 <ButtonLink href={recoveryWhatsappUrl()} target="_blank" variant="outline" size="lg" className="w-full sm:w-auto">{t("Start recovery")}</ButtonLink>
               </div>
+              <ProtectedCount />
 
-              <div className="mt-12">
+              <div className="mt-7">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">{t("Supported Platforms")}</p>
                 </div>
