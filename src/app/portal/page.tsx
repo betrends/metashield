@@ -598,7 +598,7 @@ export default function PortalOverviewPage() {
               <>
                 {" "}
                 <Link href="/portal/cases" className="font-semibold text-brand-700 underline">
-                  View past cases ({cases.length})
+                  View cases ({cases.length})
                 </Link>
               </>
             ) : null}
