@@ -4,8 +4,14 @@
 import type { NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
-export function proxy(request: NextRequest) {
-  return updateSession(request);
+export async function proxy(request: NextRequest) {
+  const response = await updateSession(request);
+  // The site is also reachable on *.vercel.app (Paystack's webhook uses it).
+  // Tell search engines not to list that copy, so Google only shows
+  // metashield.online instead of splitting the site across two addresses.
+  const host = (request.headers.get("host") ?? "").toLowerCase();
+  if (host.endsWith(".vercel.app")) response.headers.set("X-Robots-Tag", "noindex");
+  return response;
 }
 
 export const config = {
