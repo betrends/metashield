@@ -439,10 +439,37 @@ export default function PortalOverviewPage() {
         </div>
       ) : null}
 
+      {/* Recovery — handled on WhatsApp */}
+      <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-green-800">Locked out of an account?</p>
+          <p className="mt-0.5 text-sm text-ink-700">
+            Recovery is handled on WhatsApp.{" "}
+            {isPaid ? "Your package covers it for your registered accounts." : "With a paid package, there's no recovery fee."}
+            {cases.length > 0 ? (
+              <>
+                {" "}
+                <Link href="/portal/cases" className="font-semibold text-brand-700 underline">
+                  View cases ({cases.length})
+                </Link>
+              </>
+            ) : null}
+          </p>
+        </div>
+        <a
+          href={recoveryWhatsappUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 rounded-full bg-[#25D366] px-4 py-2 text-center text-sm font-bold text-white hover:bg-[#1fb957]"
+        >
+          Start recovery
+        </a>
+      </div>
+
       {/* Need help? */}
       <div className="mt-8">
         <h2 className="text-base font-semibold text-ink-900">Need help?</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className={`mt-4 grid gap-4 ${isPaid ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           {/* Messages */}
           <Link href="/portal/messages" className="group">
             <Card className="h-full p-5 transition-colors group-hover:border-brand-200">
@@ -457,7 +484,7 @@ export default function PortalOverviewPage() {
             </Card>
           </Link>
 
-          {/* Emergency */}
+          {/* Emergency: subscribed clients only */}
           {isPaid ? (
             <button type="button" onClick={() => setEmergencyOpen(true)} className="group text-left">
               <Card className="h-full border-risk-high/30 bg-risk-high-bg/40 p-5 transition-colors group-hover:border-risk-high/60">
@@ -472,25 +499,7 @@ export default function PortalOverviewPage() {
                 <p className="mt-3 text-xs font-semibold text-risk-high">Get help now →</p>
               </Card>
             </button>
-          ) : (
-            <a href={recoveryWhatsappUrl()} target="_blank" rel="noopener noreferrer" className="group">
-              <Card className="h-full border-risk-high/30 bg-risk-high-bg/40 p-5 transition-colors group-hover:border-risk-high/60">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-risk-high text-white">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                    <path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                </span>
-                <p className="mt-3 text-sm font-semibold text-ink-900">Emergency</p>
-                <p className="mt-0.5 text-xs text-ink-600">
-                  {inFreeMonth
-                    ? "Locked out? Message us on WhatsApp. Free recovery starts after your first payment."
-                    : "Locked out? Message us on WhatsApp and we'll handle your recovery."}
-                </p>
-                <p className="mt-3 text-xs font-semibold text-risk-high">Start recovery →</p>
-              </Card>
-            </a>
-          )}
+          ) : null}
 
           {/* Contact support */}
           <Card className="h-full p-5">
@@ -587,32 +596,6 @@ export default function PortalOverviewPage() {
       </div>
       ) : null}
 
-      {/* Recovery — handled on WhatsApp */}
-      <div className="mt-10 flex flex-col gap-3 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold text-green-800">Locked out of an account?</p>
-          <p className="mt-0.5 text-sm text-ink-700">
-            Recovery is handled on WhatsApp.{" "}
-            {isPaid ? "Your package covers it for your registered accounts." : "With a paid package, there's no recovery fee."}
-            {cases.length > 0 ? (
-              <>
-                {" "}
-                <Link href="/portal/cases" className="font-semibold text-brand-700 underline">
-                  View cases ({cases.length})
-                </Link>
-              </>
-            ) : null}
-          </p>
-        </div>
-        <a
-          href={recoveryWhatsappUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shrink-0 rounded-full bg-[#25D366] px-4 py-2 text-center text-sm font-bold text-white hover:bg-[#1fb957]"
-        >
-          Start recovery
-        </a>
-      </div>
 
       {emergencyOpen && <EmergencyModal onClose={() => setEmergencyOpen(false)} />}
     </div>
