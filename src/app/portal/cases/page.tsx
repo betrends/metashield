@@ -26,9 +26,9 @@ export default function PortalCasesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">Past cases</h1>
+      <h1 className="text-2xl font-semibold text-ink-900">Cases</h1>
       <p className="mt-1 text-sm text-ink-500">
-        Your recovery cases from before, kept for your records.{" "}
+        Your recovery cases, kept for your records.{" "}
         <Link href="/portal/documents" className="font-semibold text-brand-700 hover:text-brand-800">
           Your documents →
         </Link>

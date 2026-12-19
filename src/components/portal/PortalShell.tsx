@@ -9,10 +9,12 @@ import { createClient } from "@/lib/supabase/client";
 import { AskAIBar } from "@/components/portal/AskAIBar";
 import { ContactSupportMenu } from "@/components/portal/ContactSupportMenu";
 import { EmergencyModal } from "@/components/portal/EmergencyModal";
+import { fetchSubscription } from "@/lib/portal/subscriptions";
 import { BrandLoader } from "@/components/BrandLoader";
 
 type PortalSession = { id: string; name: string; email: string };
-// Any package (current or an older plan) includes the emergency button.
+// Any paid package (current or an older plan) that hasn't ended includes the
+// emergency button. Clients without one don't see it.
 const EMERGENCY_PLANS = ["watch", "elite", "biz", "annual", "lifetime", "basic", "professional", "business", "one_time"];
 
 const seenKey = (userId: string) => `metashield:notifications-seen:${userId}`;
@@ -32,14 +34,14 @@ function markNotificationsSeen(userId: string) {
 }
 
 // Protection first. Recovery is handled on WhatsApp, so old recovery cases
-// sit under "Past cases" (read-only); their documents open from each case.
+// sit under "Cases" (read-only); their documents open from each case.
 const navItems = [
   { label: "Overview", href: "/portal", icon: "grid" },
   { label: "My Accounts", href: "/portal/accounts", icon: "user" },
   { label: "Messages", href: "/portal/messages", icon: "chat" },
   { label: "Packages", href: "/portal/billing", icon: "card" },
   { label: "AI Assistant", href: "/portal/assistant", icon: "sparkles" },
-  { label: "Past cases", href: "/portal/cases", icon: "folder" },
+  { label: "Cases", href: "/portal/cases", icon: "folder" },
 ];
 
 function NavIcon({ name }: { name: string }) {
@@ -203,19 +205,21 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoginPage, pathname]);
 
-  // Check if this user has an emergency-eligible subscription
+  // Emergency is for subscribed clients only: a paid package that hasn't
+  // ended (fetchSubscription returns nothing once renews_on has passed).
   useEffect(() => {
     if (isLoginPage || session === "loading" || session === null) return;
-    createClient()
-      .from("subscriptions")
-      .select("plan_id")
-      .eq("status", "active")
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data && EMERGENCY_PLANS.includes(data.plan_id)) {
-          setHasEmergency(true);
-        }
+    let cancelled = false;
+    fetchSubscription()
+      .then((sub) => {
+        if (!cancelled) setHasEmergency(!!sub && sub.status === "active" && EMERGENCY_PLANS.includes(sub.planId));
+      })
+      .catch(() => {
+        if (!cancelled) setHasEmergency(false);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [session, isLoginPage]);
 
   // Fetch unread messages and count with real-time + polling
