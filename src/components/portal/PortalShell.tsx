@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { brandName } from "@/lib/site-config";
 import { createClient } from "@/lib/supabase/client";
 import { AskAIBar } from "@/components/portal/AskAIBar";
+import { BackLink } from "@/components/BackLink";
 import { ContactSupportMenu } from "@/components/portal/ContactSupportMenu";
 import { EmergencyModal } from "@/components/portal/EmergencyModal";
 import { fetchSubscription } from "@/lib/portal/subscriptions";
@@ -428,7 +429,20 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile top bar */}
       <div className="flex items-center justify-between border-b border-ink-100 bg-white px-4 py-3 lg:hidden">
-        <Link href="/portal" className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1">
+        {/* Back arrow on every page except the dashboard */}
+        {pathname !== "/portal" ? (
+          <BackLink
+            fallback={pathname.split("/").slice(0, -1).join("/") || "/portal"}
+            className="-ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-700 hover:bg-ink-50"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="sr-only">Back</span>
+          </BackLink>
+        ) : null}
+        <Link href="/portal" className="flex min-w-0 items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path
@@ -444,8 +458,9 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               />
             </svg>
           </span>
-          <span className="text-sm font-semibold text-ink-900">{brandName} Portal</span>
+          <span className="truncate text-sm font-semibold text-ink-900">{brandName} Portal</span>
         </Link>
+        </div>
         <div className="flex items-center gap-1">
         {standalone ? (
           <button

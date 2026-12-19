@@ -3,7 +3,7 @@
   "short_name": "MetaShield",
   "description": "Monthly protection for your Instagram, Facebook and Meta ad accounts, with account recovery at no extra cost.",
   "start_url": "/",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#ffffff",
   "theme_color": "#14275f",
   "orientation": "portrait-primary",
