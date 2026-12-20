@@ -4,11 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
-import { EmergencyModal } from "@/components/portal/EmergencyModal";
 import { HealthCheckHistory } from "@/components/portal/HealthCheckHistory";
 import { ProtectionCelebration } from "@/components/portal/ProtectionCelebration";
 import { HealthRing } from "@/components/portal/HealthRing";
-import { supportChannels } from "@/components/portal/ContactSupportMenu";
 import {
   autoProtectFromHistory,
   fetchAccounts,
@@ -26,7 +24,7 @@ import { recoveryWhatsappUrl } from "@/lib/site-config";
 import { getPlan } from "@/lib/portal/billing";
 import { CHECKLIST_DO } from "@/lib/protection-steps";
 import { coveredAccountIds } from "@/lib/portal/account-limits";
-import { CHECKLIST_TOTAL, fetchChecklistDone, healthWithChecklist, setChecklistStep } from "@/lib/portal/checklist";
+import { CHECKLIST_TOTAL, fetchChecklistDone, healthWithChecklist } from "@/lib/portal/checklist";
 import type { InstagramStep } from "@/lib/instagram-links";
 import { displayHandle, profileUrl } from "@/lib/portal/profile-links";
 import { accountStatus } from "@/lib/portal/account-status";
@@ -75,10 +73,7 @@ export default function PortalOverviewPage() {
   const [cases, setCases] = useState<PortalCase[] | "loading">("loading");
   const [subscription, setSubscription] = useState<ClientSubscription | null | "loading">("loading");
   const [userName, setUserName] = useState<string>("");
-  const [emergencyOpen, setEmergencyOpen] = useState(false);
   const [checklistDone, setChecklistDone] = useState<Set<InstagramStep>>(new Set());
-  const [savingStep, setSavingStep] = useState<InstagramStep | null>(null);
-  const [checklistError, setChecklistError] = useState<string | null>(null);
   const [healthChecks, setHealthChecks] = useState<PortalHealthCheck[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
   // Just added an account under their package (the add-account form sends
@@ -118,32 +113,6 @@ export default function PortalOverviewPage() {
       // ignore
     }
     setCelebrated((c) => (c ? { ...c, seen: new Set(c.seen).add(id) } : c));
-  }
-
-  async function toggleStep(step: InstagramStep) {
-    const done = !checklistDone.has(step);
-    setSavingStep(step);
-    setChecklistError(null);
-    // Update straight away so the score moves as they tick; undo if saving fails.
-    setChecklistDone((prev) => {
-      const next = new Set(prev);
-      if (done) next.add(step);
-      else next.delete(step);
-      return next;
-    });
-    try {
-      await setChecklistStep(step, done);
-    } catch {
-      setChecklistDone((prev) => {
-        const next = new Set(prev);
-        if (done) next.delete(step);
-        else next.add(step);
-        return next;
-      });
-      setChecklistError("That didn't save. Check your connection and try again.");
-    } finally {
-      setSavingStep(null);
-    }
   }
 
   useEffect(() => {
@@ -305,32 +274,32 @@ export default function PortalOverviewPage() {
 
       {/* Protection checklist first, with account health as a ring beside it
           (ticking off the checklist is what raises the score). */}
-      <Card className="mt-4 p-5">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+      <Card className="mt-4 p-4 sm:px-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
           {!isProtected ? (
             <Link href="/portal/billing" className="group min-w-0 flex-1">
               <p className="text-sm font-semibold text-ink-900">Protect your accounts</p>
-              <p className="mt-1 text-sm text-ink-600">
+              <p className="mt-0.5 text-sm text-ink-600">
                 Monthly checks, your protection checklist, and account recovery at no extra cost if anything happens.
                 From ₦10,000/month (≈ $7).
               </p>
-              <span className="mt-3 inline-flex rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white group-hover:bg-brand-700">
+              <span className="mt-2.5 inline-flex rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white group-hover:bg-brand-700">
                 Choose a package
               </span>
             </Link>
           ) : (
-            <a href="#checklist" className="group min-w-0 flex-1">
+            <Link href="/portal/checklist" className="group min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                 <p className="text-sm font-medium text-ink-600">Protection checklist</p>
                 <p className="text-xs text-brand-700 group-hover:underline">
                   {doneCount === CHECKLIST_TOTAL ? "All done — well protected" : "Each step raises your health →"}
                 </p>
               </div>
-              <p className="mt-2 text-3xl font-semibold text-ink-900">
+              <p className="mt-1 text-2xl font-semibold text-ink-900">
                 {doneCount}
                 <span className="text-sm font-normal text-ink-400"> of {CHECKLIST_TOTAL} done</span>
               </p>
-              <div className="mt-3 flex gap-1.5" aria-hidden="true">
+              <div className="mt-2 flex gap-1.5" aria-hidden="true">
                 {CHECKLIST_DO.map((step) => (
                   <span
                     key={step.ig}
@@ -338,10 +307,11 @@ export default function PortalOverviewPage() {
                   />
                 ))}
               </div>
-            </a>
+            </Link>
           )}
-          <div className="border-t border-ink-100 pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+          <div className="border-t border-ink-100 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
             <HealthRing
+              size="sm"
               score={hasScore ? averageHealth : null}
               hint={
                 !hasScore
@@ -491,138 +461,6 @@ export default function PortalOverviewPage() {
         </a>
       </div>
 
-      {/* Need help? */}
-      <div className="mt-8">
-        <h2 className="text-base font-semibold text-ink-900">Need help?</h2>
-        <div className={`mt-4 grid gap-4 ${isPaid ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-          {/* Messages */}
-          <Link href="/portal/messages" className="group">
-            <Card className="h-full p-5 transition-colors group-hover:border-brand-200">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 5h16v11H8l-4 4V5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                </svg>
-              </span>
-              <p className="mt-3 text-sm font-semibold text-ink-900">Messages</p>
-              <p className="mt-0.5 text-xs text-ink-500">Chat with our team here in your portal.</p>
-              <p className="mt-3 text-xs font-semibold text-brand-700">Open messages →</p>
-            </Card>
-          </Link>
-
-          {/* Emergency: subscribed clients only */}
-          {isPaid ? (
-            <button type="button" onClick={() => setEmergencyOpen(true)} className="group text-left">
-              <Card className="h-full border-risk-high/30 bg-risk-high-bg/40 p-5 transition-colors group-hover:border-risk-high/60">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-risk-high text-white">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                    <path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                </span>
-                <p className="mt-3 text-sm font-semibold text-ink-900">Emergency</p>
-                <p className="mt-0.5 text-xs text-ink-600">Account hacked, suspended or disabled? Your package covers the recovery.</p>
-                <p className="mt-3 text-xs font-semibold text-risk-high">Get help now →</p>
-              </Card>
-            </button>
-          ) : null}
-
-          {/* Contact support */}
-          <Card className="h-full p-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M4 13v-1a8 8 0 0 1 16 0v1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                <rect x="3" y="13" width="4.5" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-                <rect x="16.5" y="13" width="4.5" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-              </svg>
-            </span>
-            <p className="mt-3 text-sm font-semibold text-ink-900">Contact support</p>
-            <div className="mt-2 space-y-1.5">
-              {supportChannels.map((c) => (
-                <a
-                  key={c.label}
-                  href={c.href}
-                  target={c.external ? "_blank" : undefined}
-                  rel={c.external ? "noopener noreferrer" : undefined}
-                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-ink-700 hover:bg-brand-50"
-                >
-                  <span className="text-brand-600">{c.icon}</span>
-                  <span className="font-semibold">{c.label}</span>
-                  <span className="truncate text-ink-400">{c.description}</span>
-                </a>
-              ))}
-            </div>
-          </Card>
-        </div>
-      </div>
-
-      {/* Protection checklist — comes with a package */}
-      {isProtected ? (
-      <div id="checklist" className="mt-10 scroll-mt-20">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-base font-semibold text-ink-900">Your protection checklist</h2>
-            <p className="mt-0.5 text-sm text-ink-500">Do these on every account you want protected, then mark each one as done. Every step raises your account health — all six takes it to {healthWithChecklist(0, CHECKLIST_TOTAL)}.</p>
-          </div>
-        </div>
-        <Card className="mt-4 divide-y divide-ink-100 p-0">
-          {CHECKLIST_DO.map((step, i) => {
-            const done = checklistDone.has(step.ig);
-            return (
-            <div key={step.ig} className={`flex flex-col gap-3 px-4 py-4 transition-colors sm:px-5 sm:flex-row sm:items-center sm:justify-between ${done ? "bg-risk-low-bg/40" : ""}`}>
-              <div className="flex items-start gap-3">
-                <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white transition-colors ${done ? "bg-risk-low" : "bg-brand-600"}`}
-                >
-                  {done ? (
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M20 6 9 17l-5-5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  ) : (
-                    i + 1
-                  )}
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-ink-900">
-                    <span aria-hidden="true">{step.icon}</span> {step.title}
-                  </p>
-                  <p className="mt-0.5 text-xs text-ink-500">{step.how}</p>
-                </div>
-              </div>
-              <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:self-center">
-                {!done ? (
-                  <a
-                    href={`/go/instagram?step=${step.ig}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full border border-brand-200 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 sm:px-3.5"
-                  >
-                    Open Instagram app
-                  </a>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => toggleStep(step.ig)}
-                  disabled={savingStep === step.ig}
-                  aria-pressed={done}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60 sm:px-3.5 ${
-                    done
-                      ? "bg-risk-low text-white hover:bg-risk-low/90"
-                      : "bg-brand-600 text-white hover:opacity-90"
-                  }`}
-                >
-                  {done ? "Done ✓" : "Mark as done"}
-                </button>
-              </div>
-            </div>
-            );
-          })}
-        </Card>
-        {checklistError ? <p className="mt-2 text-sm font-medium text-risk-high">{checklistError}</p> : null}
-      </div>
-      ) : null}
-
-
-      {emergencyOpen && <EmergencyModal onClose={() => setEmergencyOpen(false)} />}
       {(() => {
         const added = addedId ? accounts.find((a) => a.id === addedId) : undefined;
         if (added) {

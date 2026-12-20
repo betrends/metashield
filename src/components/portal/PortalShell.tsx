@@ -40,6 +40,7 @@ function markNotificationsSeen(userId: string) {
 const navItems = [
   { label: "Overview", href: "/portal", icon: "grid" },
   { label: "My Accounts", href: "/portal/accounts", icon: "user" },
+  { label: "Protection checklist", href: "/portal/checklist", icon: "checklist" },
   { label: "Messages", href: "/portal/messages", icon: "chat" },
   { label: "Packages", href: "/portal/billing", icon: "card" },
   { label: "AI Account Assistant", href: "/portal/assistant", icon: "sparkles" },
@@ -49,6 +50,13 @@ const navItems = [
 function NavIcon({ name }: { name: string }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none" } as const;
   switch (name) {
+    case "checklist":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m4 6.5 1.6 1.6L8.8 5M4 12.5l1.6 1.6 3.2-3.1M4 18.5l1.6 1.6 3.2-3.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M12 7h8M12 13h8M12 19h8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      );
     case "grid":
       return (
         <svg {...common}>
