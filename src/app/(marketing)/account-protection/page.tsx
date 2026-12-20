@@ -57,7 +57,7 @@ export default async function AccountProtectionPage() {
   return (
     <>
       {/* Hero */}
-      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-white">
+      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-surface">
         <Container className="py-16 sm:py-20">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             {/* Left */}
@@ -114,7 +114,7 @@ export default async function AccountProtectionPage() {
               </Card>
 
               {/* Floating badge */}
-              <div className="absolute -left-4 -top-4 rounded-xl border border-brand-100 bg-white px-4 py-2.5 shadow-lg">
+              <div className="absolute -left-4 -top-4 rounded-xl border border-brand-100 bg-surface px-4 py-2.5 shadow-lg">
                 <p className="text-xs font-semibold text-brand-600">{t("🛡️ Protected")}</p>
                 <p className="text-sm font-bold text-ink-900">{t("3 accounts")}</p>
               </div>
@@ -234,11 +234,11 @@ export default async function AccountProtectionPage() {
 
       {/* CTA */}
       <Section className="pb-24">
-        <div className="rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
+        <div className="ms-dark rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
           <h2 className="text-balance text-3xl font-bold text-white sm:text-4xl">{t("Don't wait for a warning to take action.")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-balance text-brand-100">{t("Most accounts show risk signals weeks before enforcement action. Run a free health check and find out where yours stands.")}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/check-my-account" size="lg" className="!bg-white !text-brand-700 hover:!bg-brand-50">{t("Run a Free Health Check")}</ButtonLink>
+            <ButtonLink href="/check-my-account" size="lg" className="!bg-surface !text-brand-700 hover:!bg-brand-50">{t("Run a Free Health Check")}</ButtonLink>
             <ButtonLink href="/contact" size="lg" variant="outline" className="!border-white/40 !text-white hover:!bg-white/10">{t("Talk to Our Team")}</ButtonLink>
           </div>
         </div>

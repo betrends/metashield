@@ -46,11 +46,11 @@ export default function AdminClientsPage() {
       {clients === "loading" ? (
         <BrandLoader label="Loading…" />
       ) : clients.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-ink-100 bg-white p-10 text-center shadow-sm">
+        <div className="mt-8 rounded-2xl border border-ink-100 bg-surface p-10 text-center shadow-sm">
           <p className="text-sm text-ink-400">No one has signed up yet.</p>
         </div>
       ) : (
-        <div className="mt-8 overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+        <div className="mt-8 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">

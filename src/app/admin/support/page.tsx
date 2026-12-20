@@ -90,14 +90,14 @@ export default function AdminSupportPage() {
         {tickets === "loading" ? (
           <BrandLoader label="Loading…" />
         ) : visible.length === 0 ? (
-          <div className="rounded-2xl border border-ink-100 bg-white p-10 text-center shadow-sm">
+          <div className="rounded-2xl border border-ink-100 bg-surface p-10 text-center shadow-sm">
             <p className="text-sm text-ink-400">
               {filter === "open" ? "No open tickets — you're all caught up." : "No tickets yet."}
             </p>
           </div>
         ) : (
           visible.map((t) => (
-            <div key={t.id} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+            <div key={t.id} className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">

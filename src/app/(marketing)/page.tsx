@@ -365,22 +365,22 @@ function HeroGraphic() {
 
       {/* Orbiting platform bubbles */}
       <div className="animate-float absolute left-[10%] top-[15%]">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-lg ring-1 ring-ink-100">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface shadow-lg ring-1 ring-ink-100">
           {supportedPlatforms[0].icon}
         </span>
       </div>
       <div className="animate-float-delayed absolute right-[3%] top-[8%]">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-lg ring-1 ring-ink-100">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface shadow-lg ring-1 ring-ink-100">
           {supportedPlatforms[1].icon}
         </span>
       </div>
       <div className="animate-float-delayed absolute bottom-[10%] left-[2%]">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-lg ring-1 ring-ink-100">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface shadow-lg ring-1 ring-ink-100">
           {supportedPlatforms[3].icon}
         </span>
       </div>
       <div className="animate-float absolute bottom-[6%] right-[8%]">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-lg ring-1 ring-ink-100">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface shadow-lg ring-1 ring-ink-100">
           {supportedPlatforms[5].icon}
         </span>
       </div>
@@ -399,7 +399,7 @@ export default async function Home() {
             <div className="animate-fade-in-up">
               <Link
                 href="/pricing#packages"
-                className="group mb-5 inline-flex items-center gap-2 rounded-full bg-white/80 py-1 pl-1 pr-3.5 text-xs font-semibold text-ink-700 shadow-sm ring-1 ring-brand-200 backdrop-blur transition hover:ring-brand-400 sm:text-sm"
+                className="group mb-5 inline-flex items-center gap-2 rounded-full bg-surface/80 py-1 pl-1 pr-3.5 text-xs font-semibold text-ink-700 shadow-sm ring-1 ring-brand-200 backdrop-blur transition hover:ring-brand-400 sm:text-sm"
               >
                 <span className="rounded-full bg-emerald-500 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">{t("New")}</span>
                 {t("Account recovery at no extra cost with any package")}
@@ -434,7 +434,7 @@ export default async function Home() {
                 <div className="mt-3 -mx-1 flex items-end gap-3 overflow-x-auto px-1 pb-1 scrollbar-none">
                   {supportedPlatforms.map((p) => (
                     <div key={p.name} className="flex shrink-0 flex-col items-center gap-1.5">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-sm shadow-ink-900/10 ring-1 ring-ink-100">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface shadow-sm shadow-ink-900/10 ring-1 ring-ink-100">
                         {p.icon}
                       </div>
                       <span className="text-[11px] font-medium text-ink-500">{t(p.name)}</span>
@@ -569,7 +569,7 @@ export default async function Home() {
           <div className="grid gap-y-10 sm:grid-cols-4">
             {processSteps.map((step) => (
               <div key={step.title} className="flex flex-col items-center text-center">
-                <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border-2 border-brand-200 bg-white text-brand-600 shadow-sm">
+                <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border-2 border-brand-200 bg-surface text-brand-600 shadow-sm">
                   <Icon name={step.icon} />
                 </span>
                 <h3 className="mt-4 text-sm font-semibold text-ink-900">{t(step.title)}</h3>
@@ -761,14 +761,14 @@ export default async function Home() {
 
       {/* Final CTA */}
       <Section className="pb-24">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 px-8 py-14 text-center sm:px-16">
+        <div className="ms-dark relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 px-8 py-14 text-center sm:px-16">
           <h2 className="text-3xl font-semibold text-white text-balance sm:text-4xl">{t("Ready to secure your digital presence?")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-brand-100 text-balance">{t("Protect your accounts before anything goes wrong. Already locked out? Message us on WhatsApp and we'll handle your recovery.")}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <ButtonLink
               href={recoveryWhatsappUrl()} target="_blank"
               size="lg"
-              className="!bg-white !text-brand-700 hover:!bg-brand-50"
+              className="!bg-surface !text-brand-700 hover:!bg-brand-50"
             >{t("Start recovery")}</ButtonLink>
             <ButtonLink
               href="/contact"

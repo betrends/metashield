@@ -8,6 +8,7 @@ import { brandName } from "@/lib/site-config";
 import { createClient } from "@/lib/supabase/client";
 import { AskAIBar } from "@/components/portal/AskAIBar";
 import { BackLink } from "@/components/BackLink";
+import { ThemeToggle, ThemeToggleRow } from "@/components/ThemeToggle";
 import { ContactSupportMenu } from "@/components/portal/ContactSupportMenu";
 import { EmergencyModal } from "@/components/portal/EmergencyModal";
 import { fetchSubscription } from "@/lib/portal/subscriptions";
@@ -342,7 +343,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="portal-theme min-h-screen">
       {/* Desktop top header with email & notification bell */}
-      <div className="hidden border-b border-ink-100 bg-white lg:block">
+      <div className="hidden border-b border-ink-100 bg-surface lg:block">
         <style>{`
           @keyframes bellBounce {
             0%, 100% { transform: scale(1); }
@@ -383,7 +384,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
             {/* Notifications dropdown */}
             {notificationsOpen && (
-              <div className="absolute right-0 top-14 w-96 rounded-2xl border border-ink-100 bg-white shadow-xl z-50">
+              <div className="absolute right-0 top-14 w-96 rounded-2xl border border-ink-100 bg-surface shadow-xl z-50">
                 <div className="border-b border-ink-100 bg-ink-50 px-4 py-3 rounded-t-2xl">
                   <h3 className="font-semibold text-ink-900">Notifications {unreadCount > 0 && `(${unreadCount} new)`}</h3>
                 </div>
@@ -428,7 +429,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile top bar */}
-      <div className="flex items-center justify-between border-b border-ink-100 bg-white px-4 py-3 lg:hidden">
+      <div className="flex items-center justify-between border-b border-ink-100 bg-surface px-4 py-3 lg:hidden">
         <div className="flex min-w-0 items-center gap-1">
         {/* Back arrow on every page except the dashboard */}
         {pathname !== "/portal" ? (
@@ -474,6 +475,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             </svg>
           </button>
         ) : null}
+        <ThemeToggle className="text-ink-600 hover:bg-ink-50" />
         <button
           onClick={() => setMobileNavOpen((v) => !v)}
           aria-label="Toggle menu"
@@ -575,6 +577,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               <p className="mt-0.5 truncate text-xs text-ink-400">{session.email}</p>
             </div>
             <div className="mt-3 flex flex-col gap-1">
+              <ThemeToggleRow className="rounded-xl text-ink-500 hover:bg-ink-50 hover:text-ink-800" />
               <Link
                 href="/"
                 className="rounded-xl px-3 py-2 text-sm text-ink-500 hover:bg-ink-50 hover:text-ink-800"

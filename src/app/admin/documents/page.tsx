@@ -42,7 +42,7 @@ export default function AdminDocumentsPage() {
           <h1 className="text-2xl font-semibold text-ink-900">Client Documents</h1>
           <p className="mt-1 text-sm text-ink-500">All files uploaded by clients for their cases.</p>
         </div>
-        <div className="rounded-2xl border border-ink-100 bg-white p-12 text-center">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-12 text-center">
           <BrandLoader label="Loading documents…" />
         </div>
       </div>
@@ -90,7 +90,7 @@ export default function AdminDocumentsPage() {
       </div>
 
       {clients.length === 0 ? (
-        <div className="rounded-2xl border border-ink-100 bg-white p-12 text-center">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-12 text-center">
           <p className="text-sm text-ink-400">No documents uploaded yet</p>
         </div>
       ) : (

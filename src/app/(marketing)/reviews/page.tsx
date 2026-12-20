@@ -55,10 +55,10 @@ export default async function ReviewsPage() {
                   <video
                     src={review.videoUrl}
                     controls
-                    className="aspect-video w-full bg-ink-900 object-cover"
+                    className="ms-dark aspect-video w-full bg-ink-900 object-cover"
                   />
                 ) : (
-                  <div className="relative flex aspect-video w-full items-center justify-center bg-gradient-to-br from-ink-800 to-ink-900">
+                  <div className="ms-dark relative flex aspect-video w-full items-center justify-center bg-gradient-to-br from-ink-800 to-ink-900">
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M8 5v14l11-7L8 5Z" />
@@ -93,7 +93,7 @@ export default async function ReviewsPage() {
           })}
         </div>
 
-        <div className="mt-14 rounded-3xl bg-ink-900 px-8 py-14 text-center sm:px-16">
+        <div className="ms-dark mt-14 rounded-3xl bg-ink-900 px-8 py-14 text-center sm:px-16">
           <h2 className="text-3xl font-semibold text-white text-balance sm:text-4xl">{t("Ready to be our next success story?")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-ink-300 text-balance">{t("Run a free eligibility check and see if your case is a good fit for professional recovery support.")}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

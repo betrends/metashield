@@ -28,8 +28,8 @@ export function PricingCard({
     <div
       className={`flex flex-col rounded-2xl p-7 transition-transform duration-200 hover:-translate-y-1 ${
         highlighted
-          ? "bg-ink-900 text-white shadow-lg shadow-ink-900/20 ring-1 ring-ink-900"
-          : "border border-ink-100 bg-white"
+          ? "ms-dark bg-ink-900 text-white shadow-lg shadow-ink-900/20 ring-1 ring-ink-900"
+          : "border border-ink-100 bg-surface"
       }`}
     >
       {highlighted ? (

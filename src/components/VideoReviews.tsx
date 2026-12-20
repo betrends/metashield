@@ -78,7 +78,7 @@ function VideoCard({
   const aspectClass = review.isShort ? "aspect-[9/16]" : "aspect-video";
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
       {/* Video / thumbnail area */}
       <div className={`relative ${aspectClass} w-full overflow-hidden bg-ink-100`}>
         {review.youtubeId && playing ? (
@@ -209,7 +209,7 @@ function VideoCard({
 export function VideoReviews() {
   const t = useT();
   return (
-    <section className="bg-white py-16 sm:py-20">
+    <section className="bg-surface py-16 sm:py-20">
       <div className="container-page">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">{t("Video Reviews")}</p>

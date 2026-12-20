@@ -108,7 +108,7 @@ export function CaseDocumentsSection({
           const docs = documents.filter((d) => d.category === type.value);
           const usable = docs.some((d) => d.reviewStatus !== "rejected");
           return (
-            <li key={type.value} className="rounded-xl border border-ink-100 bg-white p-4">
+            <li key={type.value} className="rounded-xl border border-ink-100 bg-surface p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-ink-900">

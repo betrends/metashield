@@ -83,7 +83,7 @@ export default async function AboutPage() {
   return (
     <>
       {/* Hero */}
-      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-white">
+      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-surface">
         <Container className="py-16 sm:py-20">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             {/* Left */}
@@ -115,7 +115,7 @@ export default async function AboutPage() {
               </Card>
 
               {/* Floating badge */}
-              <div className="absolute -left-4 -top-4 rounded-xl border border-green-100 bg-white px-4 py-2.5 shadow-lg">
+              <div className="absolute -left-4 -top-4 rounded-xl border border-green-100 bg-surface px-4 py-2.5 shadow-lg">
                 <p className="text-xs font-semibold text-green-600">{t("🇳🇬 Lagos, Nigeria")}</p>
                 <p className="text-sm font-bold text-ink-900">{t("Serving Africa & beyond")}</p>
               </div>
@@ -188,7 +188,7 @@ export default async function AboutPage() {
             {commitments.map((item) => (
               <div
                 key={item.text}
-                className="flex items-start gap-3 rounded-2xl border border-ink-100 bg-white p-4 shadow-sm"
+                className="flex items-start gap-3 rounded-2xl border border-ink-100 bg-surface p-4 shadow-sm"
               >
                 <span className="mt-0.5 shrink-0 text-xl">{item.icon}</span>
                 <p className="text-sm leading-relaxed text-ink-700">{t(item.text)}</p>
@@ -201,7 +201,7 @@ export default async function AboutPage() {
       {/* Positioning / disclaimer */}
       <Section className="bg-ink-50/50">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-          <div className="rounded-2xl border-2 border-dashed border-ink-200 bg-white px-8 py-10 text-center">
+          <div className="rounded-2xl border-2 border-dashed border-ink-200 bg-surface px-8 py-10 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ink-100 text-2xl">
               ⚖️
             </div>
@@ -224,11 +224,11 @@ export default async function AboutPage() {
 
       {/* CTA */}
       <Section className="pb-24">
-        <div className="rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
+        <div className="ms-dark rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
           <h2 className="text-balance text-3xl font-bold text-white sm:text-4xl">{t("Questions before you get started?")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-balance text-brand-100">{t("Our team responds within 24 hours. No obligation, no pressure — just a clear answer about whether we can help with your situation.")}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/contact" size="lg" className="!bg-white !text-brand-700 hover:!bg-brand-50">{t("Contact Our Team")}</ButtonLink>
+            <ButtonLink href="/contact" size="lg" className="!bg-surface !text-brand-700 hover:!bg-brand-50">{t("Contact Our Team")}</ButtonLink>
             <ButtonLink href="/check-my-account" size="lg" variant="outline" className="!border-white/40 !text-white hover:!bg-white/10">{t("Run a Free Health Check")}</ButtonLink>
           </div>
         </div>

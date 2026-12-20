@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeToggle, ThemeToggleRow } from "@/components/ThemeToggle";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -268,7 +269,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   if (status === "denied") {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-ink-50 px-4 text-center">
-        <div className="rounded-2xl border border-ink-100 bg-white p-8 shadow-sm max-w-sm w-full">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-8 shadow-sm max-w-sm w-full">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-risk-high-bg">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
               <path d="M12 9v4M12 17h.01" stroke="var(--color-risk-high)" strokeWidth="2" strokeLinecap="round"/>
@@ -302,7 +303,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-ink-50 text-ink-900">
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-ink-100 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-ink-100 bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -321,20 +322,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </span>
           <span className="text-sm font-semibold text-ink-900">MetaShield {isAgent ? "Agent" : "Admin"} Portal</span>
         </div>
-        <button
-          onClick={() => setMobileNavOpen((v) => !v)}
-          aria-label="Toggle menu"
-          aria-expanded={mobileNavOpen}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-50"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </button>
+        <div className="flex items-center gap-1">
+          <ThemeToggle className="text-ink-500 hover:bg-ink-50" />
+          <button
+            onClick={() => setMobileNavOpen((v) => !v)}
+            aria-label="Toggle menu"
+            aria-expanded={mobileNavOpen}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-50"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Desktop top bar with notification bell */}
-      <div className="hidden border-b border-ink-100 bg-white lg:block">
+      <div className="hidden border-b border-ink-100 bg-surface lg:block">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between px-8 py-3">
           <div className="text-sm text-ink-500">{isAgent ? "Agent Portal" : "Admin Portal"}</div>
           <button className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-50 transition-colors">
@@ -358,7 +362,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       <div className="mx-auto flex max-w-[1600px]">
         <aside
-          className={`fixed inset-y-0 left-0 z-50 h-dvh w-72 max-w-[85vw] shrink-0 flex-col overflow-y-auto border-r border-ink-100 bg-white px-4 py-6 shadow-2xl lg:sticky lg:top-0 lg:z-auto lg:flex lg:h-screen lg:w-64 lg:max-w-none lg:shadow-none ${
+          className={`fixed inset-y-0 left-0 z-50 h-dvh w-72 max-w-[85vw] shrink-0 flex-col overflow-y-auto border-r border-ink-100 bg-surface px-4 py-6 shadow-2xl lg:sticky lg:top-0 lg:z-auto lg:flex lg:h-screen lg:w-64 lg:max-w-none lg:shadow-none ${
             mobileNavOpen ? "flex" : "hidden"
           }`}
         >
@@ -428,6 +432,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div className="mt-2 flex flex-col gap-1">
+              <ThemeToggleRow className="rounded-xl text-ink-500 hover:bg-ink-50 hover:text-ink-900" />
               {!isAgent && (
                 <Link
                   href="/portal"

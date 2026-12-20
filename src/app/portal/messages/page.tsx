@@ -294,7 +294,7 @@ export default function PortalMessagesPage() {
                           disabled={!m.attachmentPath}
                           onClick={() => m.attachmentPath && openAttachment(m.attachmentPath)}
                           className={`mt-2 flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs enabled:hover:underline ${
-                            isClient ? "bg-white/15" : "bg-white"
+                            isClient ? "bg-white/15" : "bg-surface"
                           }`}
                         >
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none">

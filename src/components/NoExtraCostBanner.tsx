@@ -17,7 +17,7 @@ export function NoExtraCostBanner({
   return (
     <section className="py-12 sm:py-16">
       <Container>
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1b1240] via-[#2a1766] to-[#4c1d95] px-6 py-10 text-white shadow-2xl shadow-brand-900/25 sm:px-12 sm:py-14">
+        <div className="ms-dark relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1b1240] via-[#2a1766] to-[#4c1d95] px-6 py-10 text-white shadow-2xl shadow-brand-900/25 sm:px-12 sm:py-14">
           {/* Soft moving glow */}
           <div aria-hidden="true" className="nec-glow pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-fuchsia-500/30 blur-3xl" />
           <div aria-hidden="true" className="nec-glow pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl [animation-delay:2.5s]" />
@@ -40,7 +40,7 @@ export function NoExtraCostBanner({
                 recovery — with no recovery fee on top. Packages from <strong className="text-white">₦10,000/month</strong> (≈ $7).
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href={packagesHref} size="lg" className="!bg-white !font-bold !text-brand-800 shadow-lg shadow-black/20 hover:!bg-brand-50">
+                <ButtonLink href={packagesHref} size="lg" className="!bg-surface !font-bold !text-brand-800 shadow-lg shadow-black/20 hover:!bg-brand-50">
                   See the packages
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -66,7 +66,7 @@ export function NoExtraCostBanner({
                   <p className="text-sm font-bold text-red-300 sm:text-right">You pay a recovery fee</p>
                 </div>
               </div>
-              <div className="relative rounded-2xl bg-white p-5 text-ink-900 shadow-xl ring-2 ring-emerald-300/60">
+              <div className="relative rounded-2xl bg-surface p-5 text-ink-900 shadow-xl ring-2 ring-emerald-300/60">
                 <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">With a MetaShield package</p>
                 <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <p className="text-sm text-ink-600">Account hacked or disabled</p>

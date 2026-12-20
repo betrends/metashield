@@ -84,7 +84,7 @@ export function RecoveryFormCard({
   );
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-xl border border-brand-200 bg-white p-4 text-left">
+    <form onSubmit={submit} className="space-y-4 rounded-xl border border-brand-200 bg-surface p-4 text-left">
       <p className="text-sm font-semibold text-ink-900">Recovery form</p>
 
       <div>

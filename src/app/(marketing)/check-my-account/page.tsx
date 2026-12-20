@@ -7,7 +7,7 @@ const HealthCheckWizard = dynamic(
   () => import("@/components/HealthCheckWizard").then(m => m.HealthCheckWizard),
   {
     loading: () => (
-      <div className="animate-pulse rounded-2xl border border-ink-100 bg-white p-8">
+      <div className="animate-pulse rounded-2xl border border-ink-100 bg-surface p-8">
         <div className="h-4 w-1/3 rounded bg-ink-100" />
         <div className="mt-4 h-3 w-2/3 rounded bg-ink-50" />
         <div className="mt-8 space-y-3">

@@ -95,7 +95,7 @@ export default async function CaseStudiesPage() {
       </Section>
 
       <Section className="pb-24">
-        <div className="rounded-3xl bg-ink-900 px-8 py-14 text-center sm:px-16">
+        <div className="ms-dark rounded-3xl bg-ink-900 px-8 py-14 text-center sm:px-16">
           <h2 className="text-3xl font-semibold text-white text-balance sm:text-4xl">{t("Think your case could be next?")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-ink-300 text-balance">{t("Run a quick eligibility check to see if your situation is a good fit for professional recovery support.")}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

@@ -20,7 +20,7 @@ export function RecoveryOnWhatsApp({ hasPackage = false }: { hasPackage?: boolea
   ];
 
   return (
-    <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-sm sm:p-8">
+    <div className="rounded-3xl border border-ink-100 bg-surface p-6 shadow-sm sm:p-8">
       <div className="flex items-center gap-3">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md shadow-green-600/25">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

@@ -67,7 +67,7 @@ export function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="rounded-xl border border-ink-100 bg-white p-8 text-center">
+      <div className="rounded-xl border border-ink-100 bg-surface p-8 text-center">
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-risk-low-bg text-risk-low">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
             <path
@@ -86,7 +86,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-ink-100 bg-white p-7 space-y-5">
+    <form onSubmit={handleSubmit} className="rounded-xl border border-ink-100 bg-surface p-7 space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block text-sm">
           <span className="font-medium text-ink-700">{t("Full name")}</span>
@@ -128,7 +128,7 @@ export function ContactForm() {
           <span className="font-medium text-ink-700">{t("Platform")}</span>
           <select
             name="platform"
-            className="mt-1.5 w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+            className="mt-1.5 w-full rounded-xl border border-ink-200 bg-surface px-3.5 py-2.5 text-sm text-ink-900 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
             defaultValue=""
           >
             <option value="" disabled>{t("Select a platform")}</option>
