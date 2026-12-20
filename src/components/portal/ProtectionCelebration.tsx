@@ -108,9 +108,9 @@ export function ProtectionCelebration({
               <linearGradient id={`msc-fill-${variant}`} x1="0" y1="0" x2="0" y2="1">
                 {done ? (
                   <>
-                    <stop offset="0%" stopColor="#6ef0b9" />
-                    <stop offset="55%" stopColor="#19c37d" />
-                    <stop offset="100%" stopColor="#068a5a" />
+                    <stop offset="0%" stopColor="#bccdff" />
+                    <stop offset="55%" stopColor="#6a8ff0" />
+                    <stop offset="100%" stopColor="#3f60c9" />
                   </>
                 ) : (
                   <>
@@ -121,7 +121,7 @@ export function ProtectionCelebration({
               </linearGradient>
               <linearGradient id={`msc-line-${variant}`} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="100%" stopColor={done ? "#a7f3d0" : "#b9ccff"} />
+                <stop offset="100%" stopColor={done ? "#cddaff" : "#b9ccff"} />
               </linearGradient>
               <clipPath id={`msc-clip-${variant}`}>
                 <path d="M60 6 14 24v34c0 30 19.6 54.5 46 62 26.4-7.5 46-32 46-62V24L60 6Z" />
@@ -167,7 +167,7 @@ export function ProtectionCelebration({
         {/* Badge */}
         <div className="msc-badge mx-auto -mt-1 inline-flex" style={v("--d", done ? "1.15s" : "0.95s")}>
           {done ? (
-            <span className="msc-shine relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#19c37d] to-[#0ea56b] px-3.5 py-1.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/30">
+            <span className="msc-shine relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#6a8ff0] to-[#4c6fd8] px-3.5 py-1.5 text-sm font-bold text-white shadow-lg shadow-[#4c6fd8]/30">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
                 <path d="m8.6 12.1 2.3 2.3 4.5-4.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -188,7 +188,7 @@ export function ProtectionCelebration({
         <h2 id="protection-celebration-title" className="msc-rise mt-4 text-[1.35rem] font-semibold leading-snug" style={v("--d", done ? "1.25s" : "1.05s")}>
           {done ? (
             <>
-              {handle} is now <span className="text-[#6ef0b9]">protected</span>
+              {handle} is now <span className="text-[#a9c1ff]">protected</span>
             </>
           ) : (
             <>{handle} is added for protection</>
@@ -208,7 +208,7 @@ export function ProtectionCelebration({
                 <span
                   className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
                     s.state === "done"
-                      ? "msc-step-done bg-[#19c37d] text-white"
+                      ? "msc-step-done bg-[#5f86e8] text-white"
                       : s.state === "now"
                         ? "msc-step bg-white/10 text-white ring-2 ring-[#8fb0ff]"
                         : "msc-step bg-white/5 text-white/40 ring-1 ring-white/10"
@@ -235,7 +235,7 @@ export function ProtectionCelebration({
               {i < steps.length - 1 ? (
                 <span className="relative mt-4 h-0.5 w-6 shrink-0 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
                   {steps[i + 1].state !== "next" ? (
-                    <span className="msc-line absolute inset-0 rounded-full bg-[#19c37d]" style={v("--d", `${steps[i + 1].delay - 0.12}s`)} />
+                    <span className="msc-line absolute inset-0 rounded-full bg-[#5f86e8]" style={v("--d", `${steps[i + 1].delay - 0.12}s`)} />
                   ) : null}
                 </span>
               ) : null}
