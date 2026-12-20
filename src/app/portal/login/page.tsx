@@ -283,7 +283,7 @@ function LoginForm() {
       </div>
 
       {checkEmail ? (
-        <div className="mt-8 rounded-xl border border-ink-100 bg-white p-6 text-center shadow-sm shadow-ink-900/5">
+        <div className="mt-8 rounded-xl border border-ink-100 bg-surface p-6 text-center shadow-sm shadow-ink-900/5">
           <p className="text-sm font-semibold text-ink-900">Check your email</p>
           <p className="mt-2 text-sm text-ink-600">
             We sent a confirmation link to <strong>{email}</strong>. Click it
@@ -317,7 +317,7 @@ function LoginForm() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="mt-8 space-y-4 rounded-xl border border-ink-100 bg-white p-6 shadow-sm shadow-ink-900/5"
+          className="mt-8 space-y-4 rounded-xl border border-ink-100 bg-surface p-6 shadow-sm shadow-ink-900/5"
         >
           {mode === "sign-up" && !isAdminLogin ? (
             <label className="block text-sm">

@@ -31,7 +31,7 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
     <div
       role="group"
       aria-label="Language / Langue"
-      className={`inline-flex items-center rounded-full border border-ink-100 bg-white p-0.5 text-xs font-semibold ${
+      className={`inline-flex items-center rounded-full border border-ink-100 bg-surface p-0.5 text-xs font-semibold ${
         pending ? "opacity-60" : ""
       } ${className}`}
     >

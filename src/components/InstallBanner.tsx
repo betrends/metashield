@@ -64,7 +64,7 @@ export function InstallBanner() {
   // Android — show install button when prompt is ready
   if (deferredPrompt) {
     return (
-      <div className="fixed bottom-4 left-4 right-4 z-50 flex items-center gap-3 rounded-2xl bg-ink-900 px-4 py-3 shadow-xl sm:left-auto sm:right-4 sm:max-w-sm">
+      <div className="ms-dark fixed bottom-4 left-4 right-4 z-50 flex items-center gap-3 rounded-2xl bg-ink-900 px-4 py-3 shadow-xl sm:left-auto sm:right-4 sm:max-w-sm">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-lg">🛡️</span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-white">{t("Add to Home Screen")}</p>
@@ -86,7 +86,7 @@ export function InstallBanner() {
   // iOS — passive hint (can't trigger install programmatically)
   if (isIos) {
     return (
-      <div className="fixed bottom-4 left-4 right-4 z-50 flex items-start gap-3 rounded-2xl bg-ink-900 px-4 py-3 shadow-xl sm:left-auto sm:right-4 sm:max-w-sm">
+      <div className="ms-dark fixed bottom-4 left-4 right-4 z-50 flex items-start gap-3 rounded-2xl bg-ink-900 px-4 py-3 shadow-xl sm:left-auto sm:right-4 sm:max-w-sm">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-lg">🛡️</span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-white">{t("Install MetaShield")}</p>

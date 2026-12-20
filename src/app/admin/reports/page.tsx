@@ -41,18 +41,18 @@ export default function AdminReportsPage() {
       <p className="mt-1 text-sm text-ink-500">Requests and revenue over the last 6 months.</p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Total Requests (all time)</p>
           <p className="mt-2 text-2xl font-semibold text-ink-900">{data.totals.totalRequests}</p>
         </div>
-        <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Total Revenue (all time)</p>
           <p className="mt-2 text-2xl font-semibold text-ink-900">{formatNaira(data.totals.totalRevenueKobo)}</p>
         </div>
       </div>
 
       {/* Monthly bar chart */}
-      <div className="mt-6 rounded-2xl border border-ink-100 bg-white p-6 shadow-sm">
+      <div className="mt-6 rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
         <h2 className="text-base font-semibold text-ink-900">Requests by Month</h2>
         <div className="mt-6 flex items-end gap-4" style={{ height: 160 }}>
           {data.months.map((m) => (
@@ -72,7 +72,7 @@ export default function AdminReportsPage() {
       </div>
 
       {/* Monthly revenue table */}
-      <div className="mt-6 overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">
@@ -96,7 +96,7 @@ export default function AdminReportsPage() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
           <h2 className="px-5 pt-5 text-base font-semibold text-ink-900">By Platform</h2>
           <table className="mt-3 w-full text-left text-sm">
             <tbody>
@@ -115,7 +115,7 @@ export default function AdminReportsPage() {
             </tbody>
           </table>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
           <h2 className="px-5 pt-5 text-base font-semibold text-ink-900">By Issue Type</h2>
           <table className="mt-3 w-full text-left text-sm">
             <tbody>

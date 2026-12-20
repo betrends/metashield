@@ -362,7 +362,7 @@ export function EligibilityWizard() {
                   alt={t("Screenshot preview")}
                   className="max-h-72 w-full object-contain"
                 />
-                <div className="flex items-center justify-between border-t border-ink-100 bg-white px-4 py-3">
+                <div className="flex items-center justify-between border-t border-ink-100 bg-surface px-4 py-3">
                   <div className="flex items-center gap-2 min-w-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="shrink-0 text-risk-low">
                       <path d="m5 13 4 4L19 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -391,7 +391,7 @@ export function EligibilityWizard() {
                     : "border-ink-200 bg-ink-50 hover:border-brand-300 hover:bg-brand-50"
                 }`}
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface shadow-sm">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" className="text-brand-600">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
                     <polyline points="17 8 12 3 7 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>

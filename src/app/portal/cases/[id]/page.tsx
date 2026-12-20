@@ -245,7 +245,7 @@ export default function PortalCaseDetailPage() {
             <PaymentStatusBadge payment={portalCase.payment} />
           </div>
 
-          <dl className="mt-4 grid gap-3 rounded-xl border border-ink-200 bg-white p-4 sm:grid-cols-4">
+          <dl className="mt-4 grid gap-3 rounded-xl border border-ink-200 bg-surface p-4 sm:grid-cols-4">
             <div>
               <dt className="text-xs text-ink-400">Total recovery fee</dt>
               <dd className="text-sm font-semibold text-ink-900">{formatNaira(payment.totalKobo)}</dd>
@@ -434,11 +434,11 @@ export default function PortalCaseDetailPage() {
 function BankDetails({ locked = false, onUnlock }: { locked?: boolean; onUnlock?: () => void }) {
   if (locked) {
     return (
-      <div className="relative mt-4 overflow-hidden rounded-xl border border-brand-200 bg-white">
+      <div className="relative mt-4 overflow-hidden rounded-xl border border-brand-200 bg-surface">
         <div aria-hidden="true" className="pointer-events-none select-none opacity-60 blur-[5px]">
           <BankDetailsGrid />
         </div>
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/50 p-4 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface/50 p-4 text-center">
           <p className="text-xs font-semibold text-ink-700">Please accept the recovery terms first</p>
           <button
             type="button"
@@ -452,7 +452,7 @@ function BankDetails({ locked = false, onUnlock }: { locked?: boolean; onUnlock?
     );
   }
   return (
-    <div className="mt-4 rounded-xl border border-ink-200 bg-white">
+    <div className="mt-4 rounded-xl border border-ink-200 bg-surface">
       <BankDetailsGrid />
     </div>
   );
@@ -488,7 +488,7 @@ function ReceiptUpload({
 }) {
   return (
     <label
-      className={`mt-4 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-300 bg-white px-4 py-3.5 text-center ${
+      className={`mt-4 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-300 bg-surface px-4 py-3.5 text-center ${
         uploading ? "cursor-wait opacity-60" : "cursor-pointer hover:border-brand-400 hover:bg-brand-50/40"
       }`}
     >

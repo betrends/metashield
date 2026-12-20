@@ -591,7 +591,7 @@ export function HealthCheckWizard() {
           {/* Account Protection CTA — only for people without a package
               (urgent below 50, standard above) */}
           {hasPackage ? null : result.overall < 50 ? (
-            <div className="mx-auto mt-6 max-w-sm overflow-hidden rounded-2xl border-2 border-risk-high bg-white p-6 text-center shadow-lg">
+            <div className="mx-auto mt-6 max-w-sm overflow-hidden rounded-2xl border-2 border-risk-high bg-surface p-6 text-center shadow-lg">
               <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-risk-high-bg text-risk-high">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                   <path d="M12 9v4m0 4h.01M10.3 4.2 2.8 17A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -618,7 +618,7 @@ export function HealthCheckWizard() {
               <p className="mt-2 text-xs text-ink-400">{t("From ₦10,000/month (≈ $7) · recovery included")}</p>
             </div>
           ) : (
-            <div className="mx-auto mt-6 max-w-sm overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 p-6 text-center shadow-lg">
+            <div className="ms-dark mx-auto mt-6 max-w-sm overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 p-6 text-center shadow-lg">
               <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                   <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" fill="currentColor" fillOpacity="0.18"/>
@@ -635,13 +635,13 @@ export function HealthCheckWizard() {
               </span>
               </div>
               {signedIn ? (
-                <ButtonLink href="/portal/billing" size="sm" className="mt-4 !bg-white !text-brand-700 hover:!bg-brand-50">{t("Subscribe to Account Protection")}</ButtonLink>
+                <ButtonLink href="/portal/billing" size="sm" className="mt-4 !bg-surface !text-brand-700 hover:!bg-brand-50">{t("Subscribe to Account Protection")}</ButtonLink>
               ) : (
                 <ButtonLink
                   href="/portal/login?mode=sign-up"
                   onClick={rememberSignupDetails}
                   size="sm"
-                  className="mt-4 !bg-white !text-brand-700 hover:!bg-brand-50"
+                  className="mt-4 !bg-surface !text-brand-700 hover:!bg-brand-50"
                 >{t("Sign Up for Account Protection")}</ButtonLink>
               )}
             </div>

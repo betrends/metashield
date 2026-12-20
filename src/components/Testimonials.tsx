@@ -22,7 +22,7 @@ function ReviewCard({ review }: { review: (typeof reviews)[number] }) {
     .map((p) => p[0])
     .join("");
   return (
-    <div className="mx-3 flex w-80 shrink-0 flex-col rounded-2xl border border-ink-100 bg-white p-6 shadow-sm shadow-ink-900/5">
+    <div className="mx-3 flex w-80 shrink-0 flex-col rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm shadow-ink-900/5">
       <div className="flex items-center justify-between">
         <Stars />
         <span className="rounded-full bg-risk-low-bg px-2.5 py-1 text-xs font-semibold text-risk-low">

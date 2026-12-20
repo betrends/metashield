@@ -210,7 +210,7 @@ export default function AdminMessagesPage() {
       <p className="mt-1 text-sm text-ink-500">Every client conversation, in one inbox.</p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[320px_1fr]">
-        <div className="overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
           {conversations === "loading" ? (
             <BrandLoader label="Loading…" />
           ) : conversations === "error" ? (
@@ -250,7 +250,7 @@ export default function AdminMessagesPage() {
           )}
         </div>
 
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
           {!selected ? (
             <div className="flex flex-1 items-center justify-center p-10">
               <p className="text-sm text-ink-400">Select a conversation to view messages.</p>

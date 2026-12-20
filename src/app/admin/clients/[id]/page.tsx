@@ -132,7 +132,7 @@ export default function AdminClientDetailPage() {
             {accounts.map((a) => (
               <div
                 key={a.id}
-                className="flex items-center justify-between rounded-2xl border border-ink-100 bg-white p-5 shadow-sm"
+                className="flex items-center justify-between rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm"
               >
                 <div>
                   <p className="text-sm font-semibold text-ink-900">{a.handle}</p>
@@ -161,7 +161,7 @@ export default function AdminClientDetailPage() {
         ) : (
           <div className="mt-4 space-y-3">
             {cases.map((c) => (
-              <div key={c.id} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+              <div key={c.id} className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold text-ink-900">{c.title}</p>
                   <span className="rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-semibold text-ink-600">
@@ -228,7 +228,7 @@ function PackageManager({
   }
 
   return (
-    <div className="mt-8 rounded-2xl border border-ink-100 bg-white p-6 shadow-sm">
+    <div className="mt-8 rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Package</p>
       {subscription && current ? (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
@@ -279,7 +279,7 @@ function PackageManager({
           <select
             value={planId}
             onChange={(e) => setPlanId(e.target.value)}
-            className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 outline-none focus:border-brand-500 sm:w-64"
+            className="rounded-lg border border-ink-200 bg-surface px-3 py-2 text-sm text-ink-900 outline-none focus:border-brand-500 sm:w-64"
           >
             <option value="">Choose package…</option>
             {plans.map((p) => (

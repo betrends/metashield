@@ -61,16 +61,16 @@ export default function AdminSubscriptionsPage() {
       </p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Active Packages</p>
           <p className="mt-2 text-2xl font-semibold text-ink-900">{active.length}</p>
           {trials.length ? <p className="mt-1 text-xs text-emerald-700">+ {trials.length} on a free trial (not paid yet)</p> : null}
         </div>
-        <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Monthly Recurring Revenue</p>
           <p className="mt-2 text-2xl font-semibold text-ink-900">{formatNaira(mrrKobo)}</p>
         </div>
-        <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">By Package</p>
           <div className="mt-2 space-y-1 text-sm">
             {planCounts.map(({ plan, count }) => (
@@ -99,7 +99,7 @@ export default function AdminSubscriptionsPage() {
         </div>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+      <div className="mt-4 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">

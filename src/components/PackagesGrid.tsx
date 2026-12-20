@@ -159,7 +159,7 @@ export function PackagesGrid(props: Props) {
               className={`pkg-reveal pkg-card group relative flex w-[86%] shrink-0 snap-center flex-col rounded-3xl p-6 sm:w-auto ${
                 dark
                   ? "pkg-featured bg-gradient-to-b from-[#1b1240] via-[#24145a] to-[#2e1a6e] text-white shadow-2xl shadow-brand-900/30"
-                  : "border border-ink-100 bg-white shadow-sm"
+                  : "border border-ink-100 bg-surface shadow-sm"
               } ${isCurrent ? "ring-2 ring-brand-500" : ""}`}
             >
               {featured ? (
@@ -376,7 +376,7 @@ function PackageButton({
       aria-label={`${label} — ${plan.name}`}
       className={`pkg-shine group/btn ${base} ${
         dark
-          ? "pkg-shine-auto bg-white text-brand-800 shadow-lg shadow-black/20 hover:bg-brand-50"
+          ? "pkg-shine-auto bg-surface text-brand-800 shadow-lg shadow-black/20 hover:bg-brand-50"
           : "bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-md shadow-brand-600/25 hover:shadow-lg hover:shadow-brand-600/35"
       } disabled:opacity-60`}
     >

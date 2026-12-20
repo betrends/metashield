@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { brandName, servicesNav, recoveryWhatsappUrl } from "@/lib/site-config";
+import { ThemeToggle, ThemeToggleRow } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { useT } from "@/lib/i18n/client";
@@ -89,7 +90,7 @@ export function Header() {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink-100 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-ink-100 bg-surface/90 backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-3">
         <Logo />
 
@@ -130,6 +131,10 @@ export function Header() {
         </nav>
 
         <div className="hidden lg:flex shrink-0 items-center gap-2">
+          <ThemeToggle
+            className="text-ink-600 hover:bg-ink-50 hover:text-ink-900"
+            labels={{ toDark: t("Switch to dark mode"), toLight: t("Switch to light mode") }}
+          />
           <ButtonLink href="/portal/login" variant="ghost" size="sm">
             {t("Log In")}
           </ButtonLink>
@@ -179,7 +184,7 @@ export function Header() {
 
       {/* Mobile / tablet menu */}
       {mobileOpen ? (
-        <div className="lg:hidden border-t border-ink-100 bg-white">
+        <div className="lg:hidden border-t border-ink-100 bg-surface">
           <Container className="flex flex-col gap-1 py-4">
             <p className="px-3.5 pt-1 pb-1 text-xs font-semibold uppercase tracking-wide text-ink-400">
               {t("Services")}
@@ -206,6 +211,11 @@ export function Header() {
                 {t(item.label)}
               </Link>
             ))}
+
+            <ThemeToggleRow
+              label={t("Dark mode")}
+              className="mt-2 px-3.5 py-3 font-semibold text-ink-900 hover:bg-brand-50"
+            />
 
             <div className="mt-2 flex flex-col gap-2 px-1">
               <ButtonLink href="/portal/login?mode=sign-up" className="w-full">

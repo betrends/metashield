@@ -154,7 +154,7 @@ export default function AdminPaymentsPage() {
       {cases === "loading" ? (
         <BrandLoader label="Loading…" />
       ) : cases.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-ink-100 bg-white p-10 text-center shadow-sm">
+        <div className="mt-8 rounded-2xl border border-ink-100 bg-surface p-10 text-center shadow-sm">
           <p className="text-sm text-ink-400">Nothing pending — every case is paid up.</p>
         </div>
       ) : (
@@ -167,7 +167,7 @@ export default function AdminPaymentsPage() {
             const underReview =
               kind === "deposit" ? summary.depositStatus === "pending_review" : summary.balanceStatus === "pending_review";
             return (
-              <div key={c.id} className="rounded-2xl border border-ink-100 bg-white p-6 shadow-sm">
+              <div key={c.id} className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <div className="flex items-center gap-2">

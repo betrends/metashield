@@ -63,7 +63,7 @@ export function AccountAddedCelebration({
       aria-labelledby="account-added-title"
       tabIndex={-1}
       onClick={(e) => e.stopPropagation()}
-      className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-gradient-to-b from-emerald-50 via-white to-white px-6 pb-7 pt-10 text-center shadow-2xl ring-1 ring-emerald-200 focus:outline-none"
+      className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-gradient-to-b from-emerald-50 via-surface to-surface px-6 pb-7 pt-10 text-center shadow-2xl ring-1 ring-emerald-200 focus:outline-none"
     >
       <button
         type="button"
@@ -122,7 +122,7 @@ export function AccountAddedCelebration({
                   s.state === "done"
                     ? "bg-emerald-500 text-white"
                     : s.state === "now"
-                      ? "bg-white text-emerald-700 ring-2 ring-emerald-500"
+                      ? "bg-surface text-emerald-700 ring-2 ring-emerald-500"
                       : "bg-ink-100 text-ink-400"
                 }`}
               >

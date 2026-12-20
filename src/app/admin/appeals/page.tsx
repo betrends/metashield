@@ -107,13 +107,13 @@ export default function AdminAppealsPage() {
       {cases === "loading" ? (
         <BrandLoader label="Loading…" />
       ) : cases.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-ink-100 bg-white p-10 text-center shadow-sm">
+        <div className="mt-8 rounded-2xl border border-ink-100 bg-surface p-10 text-center shadow-sm">
           <p className="text-sm text-ink-400">No appeal cases right now.</p>
         </div>
       ) : (
         <div className="mt-8 space-y-4">
           {cases.map((c) => (
-            <div key={c.id} className="rounded-2xl border border-ink-100 bg-white p-6 shadow-sm">
+            <div key={c.id} className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <div className="flex items-center gap-2">
@@ -138,7 +138,7 @@ export default function AdminAppealsPage() {
                       value=""
                       disabled={busyId === c.id}
                       onChange={(e) => handleAssign(c.id, e.target.value)}
-                      className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 outline-none focus:border-brand-500 disabled:opacity-50"
+                      className="rounded-lg border border-ink-200 bg-surface px-3 py-2 text-sm text-ink-900 outline-none focus:border-brand-500 disabled:opacity-50"
                     >
                       <option value="" disabled>
                         {c.agentName || "Unassigned"}
@@ -157,7 +157,7 @@ export default function AdminAppealsPage() {
                       value={c.stage}
                       disabled={busyId === c.id || !!c.cancelledAt}
                       onChange={(e) => handleStageChange(c.id, e.target.value as CaseStage)}
-                      className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 outline-none focus:border-brand-500 disabled:opacity-50"
+                      className="rounded-lg border border-ink-200 bg-surface px-3 py-2 text-sm text-ink-900 outline-none focus:border-brand-500 disabled:opacity-50"
                     >
                       {[c.stage, ...(c.allowedNextStages ?? [])].map((stage) => (
                         <option key={stage} value={stage}>
