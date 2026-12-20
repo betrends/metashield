@@ -7,8 +7,8 @@ import { contact } from "@/lib/site-config";
 export const supportChannels = [
   {
     label: "WhatsApp",
-    description: contact.inquiriesWhatsappDisplay,
-    href: contact.inquiriesWhatsapp,
+    description: contact.supportWhatsappDisplay,
+    href: contact.supportWhatsapp,
     external: true,
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">

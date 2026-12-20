@@ -22,7 +22,7 @@ export function AskAIBar() {
     {/* Phones: a small round button, so the bar doesn't cover the page */}
     <Link
       href="/portal/assistant"
-      aria-label="Ask the AI Assistant"
+      aria-label="Ask the AI Account Assistant"
       className="fixed right-4 z-40 flex items-center gap-2 rounded-full bg-[#14275f] py-2 pl-2 pr-4 text-sm font-semibold text-white shadow-lg shadow-ink-900/25 ring-1 ring-white/10 sm:hidden"
       style={{ bottom: "max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem))" }}
     >
@@ -38,7 +38,7 @@ export function AskAIBar() {
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#3b74ff] to-[#2557e6] text-[11px] font-extrabold tracking-widest text-white">
             AI
           </span>
-          <p className="whitespace-nowrap text-xs font-semibold text-ink-700">Ask the AI</p>
+          <p className="whitespace-nowrap text-xs font-semibold text-ink-700">AI Account Assistant</p>
         </div>
 
         {/* Divider */}
@@ -55,7 +55,7 @@ export function AskAIBar() {
           />
           <button
             type="submit"
-            aria-label="Ask the AI Assistant"
+            aria-label="Ask the AI Account Assistant"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition-opacity hover:opacity-90"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none">

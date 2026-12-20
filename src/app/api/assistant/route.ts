@@ -12,7 +12,7 @@ import type { PortalAccount } from "@/lib/portal/data";
 
 export const runtime = "nodejs";
 
-const SYSTEM_PROMPT = `You are the MetaShield AI Assistant, embedded in the MetaShield client portal. MetaShield helps businesses and creators recover, protect and monitor their social/business accounts (Instagram, Facebook, Meta Business, Meta Ads, TikTok, Google Ads).
+const SYSTEM_PROMPT = `You are the MetaShield AI Account Assistant, embedded in the MetaShield client portal. MetaShield helps businesses and creators recover, protect and monitor their social/business accounts (Instagram, Facebook, Meta Business, Meta Ads, TikTok, Google Ads).
 
 You'll be given the signed-in client's current accounts (handle, platform, health score out of 100, risk level, protection status, and a category breakdown when available). Ground every answer in that real data — reference specific accounts, scores and risk levels by name rather than speaking generically.
 
