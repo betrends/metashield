@@ -119,7 +119,7 @@ function PortalAssistantPageInner() {
           </svg>
         </span>
         <div>
-          <h1 className="text-xl font-semibold text-ink-900">AI Health Assistant</h1>
+          <h1 className="text-xl font-semibold text-ink-900">AI Account Assistant</h1>
           <p className="text-sm text-ink-500">
             Automated, always watching — for anything complex, message our team.
           </p>
