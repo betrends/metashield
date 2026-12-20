@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmergencyModal } from "@/components/portal/EmergencyModal";
 import { HealthCheckHistory } from "@/components/portal/HealthCheckHistory";
-import { AccountAddedCelebration } from "@/components/portal/AccountAddedCelebration";
+import { ProtectionCelebration } from "@/components/portal/ProtectionCelebration";
 import { HealthRing } from "@/components/portal/HealthRing";
 import { supportChannels } from "@/components/portal/ContactSupportMenu";
 import {
@@ -92,6 +92,33 @@ export default function PortalOverviewPage() {
     setAddedId(id);
     window.history.replaceState(null, "", "/portal");
   }, []);
+
+  // "Now protected" pop-up: the first visit after the team verifies an
+  // account (within 2 weeks of it), once per account on this device.
+  const CELEBRATED = "ms-celebrated-";
+  const [celebrated, setCelebrated] = useState<{ seen: Set<string>; since: number } | null>(null);
+  useEffect(() => {
+    const seen = new Set<string>();
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k?.startsWith(CELEBRATED)) seen.add(k.slice(CELEBRATED.length));
+      }
+    } catch {
+      // No storage: show it this visit only.
+    }
+    // Only knowable in the browser, after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCelebrated({ seen, since: Date.now() - 14 * 24 * 60 * 60 * 1000 });
+  }, []);
+  function markCelebrated(id: string) {
+    try {
+      localStorage.setItem(CELEBRATED + id, "1");
+    } catch {
+      // ignore
+    }
+    setCelebrated((c) => (c ? { ...c, seen: new Set(c.seen).add(id) } : c));
+  }
 
   async function toggleStep(step: InstagramStep) {
     const done = !checklistDone.has(step);
@@ -598,13 +625,35 @@ export default function PortalOverviewPage() {
       {emergencyOpen && <EmergencyModal onClose={() => setEmergencyOpen(false)} />}
       {(() => {
         const added = addedId ? accounts.find((a) => a.id === addedId) : undefined;
-        return added ? (
-          <AccountAddedCelebration
-            handle={displayHandle(added.platform, added.handle)}
-            platform={added.platform}
-            accountId={added.id}
-            riskyScore={added.health < 50}
-            onClose={() => setAddedId(null)}
+        if (added) {
+          return (
+            <ProtectionCelebration
+              variant="added"
+              handle={displayHandle(added.platform, added.handle)}
+              platform={added.platform}
+              accountId={added.id}
+              riskyScore={added.health < 50}
+              onClose={() => setAddedId(null)}
+            />
+          );
+        }
+        const nowProtected = celebrated
+          ? accounts.find(
+              (a) =>
+                a.verification === "verified" &&
+                a.verifiedAt &&
+                Date.parse(a.verifiedAt) >= celebrated.since &&
+                covered.has(a.id) &&
+                !celebrated.seen.has(a.id),
+            )
+          : undefined;
+        return nowProtected ? (
+          <ProtectionCelebration
+            variant="protected"
+            handle={displayHandle(nowProtected.platform, nowProtected.handle)}
+            platform={nowProtected.platform}
+            accountId={nowProtected.id}
+            onClose={() => markCelebrated(nowProtected.id)}
           />
         ) : null;
       })()}
