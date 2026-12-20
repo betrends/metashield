@@ -35,6 +35,8 @@ export type PortalAccount = {
   // The team's check that the account is live (migration 025).
   verification: AccountVerification;
   verificationNote: string | null;
+  // When the team confirmed it (null for accounts from before the check).
+  verifiedAt: string | null;
 };
 
 export type AccountVerification = "pending" | "verified" | "rejected";
@@ -136,6 +138,7 @@ type AccountRow = {
   created_at: string;
   verification?: AccountVerification | null;
   verification_note?: string | null;
+  verified_at?: string | null;
 };
 
 function mapAccount(row: AccountRow): PortalAccount {
@@ -151,6 +154,7 @@ function mapAccount(row: AccountRow): PortalAccount {
     // Before migration 025 there's no column: treat as verified.
     verification: row.verification ?? "verified",
     verificationNote: row.verification_note ?? null,
+    verifiedAt: row.verified_at ?? null,
   };
 }
 

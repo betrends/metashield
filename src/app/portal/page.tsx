@@ -6,7 +6,8 @@ import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmergencyModal } from "@/components/portal/EmergencyModal";
 import { HealthCheckHistory } from "@/components/portal/HealthCheckHistory";
-import { AccountAddedCelebration } from "@/components/portal/AccountAddedCelebration";
+import { ProtectionCelebration } from "@/components/portal/ProtectionCelebration";
+import { HealthRing } from "@/components/portal/HealthRing";
 import { supportChannels } from "@/components/portal/ContactSupportMenu";
 import {
   autoProtectFromHistory,
@@ -29,12 +30,6 @@ import { CHECKLIST_TOTAL, fetchChecklistDone, healthWithChecklist, setChecklistS
 import type { InstagramStep } from "@/lib/instagram-links";
 import { displayHandle, profileUrl } from "@/lib/portal/profile-links";
 import { accountStatus } from "@/lib/portal/account-status";
-
-function healthColor(score: number) {
-  if (score >= 70) return { bar: "bg-risk-low", text: "text-risk-low" };
-  if (score >= 40) return { bar: "bg-risk-medium", text: "text-risk-medium" };
-  return { bar: "bg-risk-high", text: "text-risk-high" };
-}
 
 // Platform logo tile for the account rows.
 function PlatformIcon({ platform }: { platform: string }) {
@@ -97,6 +92,33 @@ export default function PortalOverviewPage() {
     setAddedId(id);
     window.history.replaceState(null, "", "/portal");
   }, []);
+
+  // "Now protected" pop-up: the first visit after the team verifies an
+  // account (within 2 weeks of it), once per account on this device.
+  const CELEBRATED = "ms-celebrated-";
+  const [celebrated, setCelebrated] = useState<{ seen: Set<string>; since: number } | null>(null);
+  useEffect(() => {
+    const seen = new Set<string>();
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k?.startsWith(CELEBRATED)) seen.add(k.slice(CELEBRATED.length));
+      }
+    } catch {
+      // No storage: show it this visit only.
+    }
+    // Only knowable in the browser, after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCelebrated({ seen, since: Date.now() - 14 * 24 * 60 * 60 * 1000 });
+  }, []);
+  function markCelebrated(id: string) {
+    try {
+      localStorage.setItem(CELEBRATED + id, "1");
+    } catch {
+      // ignore
+    }
+    setCelebrated((c) => (c ? { ...c, seen: new Set(c.seen).add(id) } : c));
+  }
 
   async function toggleStep(step: InstagramStep) {
     const done = !checklistDone.has(step);
@@ -201,7 +223,6 @@ export default function PortalOverviewPage() {
   const baseHealth = hasScore ? Math.round(scored.reduce((sum, a) => sum + a.health, 0) / scored.length) : 0;
   const averageHealth = healthWithChecklist(baseHealth, doneCount);
   const checklistBoost = averageHealth - baseHealth;
-  const hc = healthColor(averageHealth);
   const covered = coveredAccountIds(accounts, subscription);
 
   return (
@@ -282,69 +303,59 @@ export default function PortalOverviewPage() {
         </Card>
       </div>
 
-      {/* Health + checklist progress */}
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <Link href="/portal/accounts" className="group">
-          <Card className="h-full p-5 transition-colors group-hover:border-brand-300">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <p className="text-sm font-medium text-ink-600">Account health</p>
-              <p className="text-xs text-ink-500">
-                {!hasScore
-                  ? "Run a health check →"
-                  : !isProtected
-                    ? "From your latest health check"
-                    : checklistBoost > 0
-                      ? `+${checklistBoost} from your checklist`
-                      : "Tick off your checklist to raise it"}
-              </p>
-            </div>
-            <p className={`mt-2 text-3xl font-semibold ${hasScore ? hc.text : "text-ink-400"}`}>
-              {hasScore ? averageHealth : "—"}
-              <span className="text-sm font-normal text-ink-400">/100</span>
-            </p>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-ink-100">
-              <div className={`h-full rounded-full ${hc.bar} transition-all duration-700`} style={{ width: `${hasScore ? averageHealth : 0}%` }} />
-            </div>
-          </Card>
-        </Link>
-        {!isProtected ? (
-          <Link href="/portal/billing" className="group">
-            <Card className="h-full border-brand-200 bg-brand-50 p-5 transition-colors group-hover:border-brand-400">
+      {/* Protection checklist first, with account health as a ring beside it
+          (ticking off the checklist is what raises the score). */}
+      <Card className="mt-4 p-5">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+          {!isProtected ? (
+            <Link href="/portal/billing" className="group min-w-0 flex-1">
               <p className="text-sm font-semibold text-ink-900">Protect your accounts</p>
               <p className="mt-1 text-sm text-ink-600">
                 Monthly checks, your protection checklist, and account recovery at no extra cost if anything happens.
                 From ₦10,000/month (≈ $7).
               </p>
-              <span className="mt-3 inline-flex rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">
+              <span className="mt-3 inline-flex rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white group-hover:bg-brand-700">
                 Choose a package
               </span>
-            </Card>
-          </Link>
-        ) : (
-        <a href="#checklist" className="group">
-          <Card className="h-full p-5 transition-colors group-hover:border-brand-300">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <p className="text-sm font-medium text-ink-600">Protection checklist</p>
-              <p className="text-xs text-brand-700">
-                {doneCount === CHECKLIST_TOTAL ? "All done — well protected" : "Each step raises your health →"}
+            </Link>
+          ) : (
+            <a href="#checklist" className="group min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                <p className="text-sm font-medium text-ink-600">Protection checklist</p>
+                <p className="text-xs text-brand-700 group-hover:underline">
+                  {doneCount === CHECKLIST_TOTAL ? "All done — well protected" : "Each step raises your health →"}
+                </p>
+              </div>
+              <p className="mt-2 text-3xl font-semibold text-ink-900">
+                {doneCount}
+                <span className="text-sm font-normal text-ink-400"> of {CHECKLIST_TOTAL} done</span>
               </p>
-            </div>
-            <p className="mt-2 text-3xl font-semibold text-ink-900">
-              {doneCount}
-              <span className="text-sm font-normal text-ink-400"> of {CHECKLIST_TOTAL} done</span>
-            </p>
-            <div className="mt-3 flex gap-1.5" aria-hidden="true">
-              {CHECKLIST_DO.map((step) => (
-                <span
-                  key={step.ig}
-                  className={`h-2 flex-1 rounded-full transition-colors duration-500 ${checklistDone.has(step.ig) ? "bg-risk-low" : "bg-ink-100"}`}
-                />
-              ))}
-            </div>
-          </Card>
-        </a>
-        )}
-      </div>
+              <div className="mt-3 flex gap-1.5" aria-hidden="true">
+                {CHECKLIST_DO.map((step) => (
+                  <span
+                    key={step.ig}
+                    className={`h-2 flex-1 rounded-full transition-colors duration-500 ${checklistDone.has(step.ig) ? "bg-risk-low" : "bg-ink-100"}`}
+                  />
+                ))}
+              </div>
+            </a>
+          )}
+          <div className="border-t border-ink-100 pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+            <HealthRing
+              score={hasScore ? averageHealth : null}
+              hint={
+                !hasScore
+                  ? "Run a health check →"
+                  : !isProtected
+                    ? "From your latest health check"
+                    : checklistBoost > 0
+                      ? `+${checklistBoost} from your checklist`
+                      : "Tick off your checklist to raise it"
+              }
+            />
+          </div>
+        </div>
+      </Card>
 
       {/* My Accounts */}
       <div className="mt-10">
@@ -614,13 +625,35 @@ export default function PortalOverviewPage() {
       {emergencyOpen && <EmergencyModal onClose={() => setEmergencyOpen(false)} />}
       {(() => {
         const added = addedId ? accounts.find((a) => a.id === addedId) : undefined;
-        return added ? (
-          <AccountAddedCelebration
-            handle={displayHandle(added.platform, added.handle)}
-            platform={added.platform}
-            accountId={added.id}
-            riskyScore={added.health < 50}
-            onClose={() => setAddedId(null)}
+        if (added) {
+          return (
+            <ProtectionCelebration
+              variant="added"
+              handle={displayHandle(added.platform, added.handle)}
+              platform={added.platform}
+              accountId={added.id}
+              riskyScore={added.health < 50}
+              onClose={() => setAddedId(null)}
+            />
+          );
+        }
+        const nowProtected = celebrated
+          ? accounts.find(
+              (a) =>
+                a.verification === "verified" &&
+                a.verifiedAt &&
+                Date.parse(a.verifiedAt) >= celebrated.since &&
+                covered.has(a.id) &&
+                !celebrated.seen.has(a.id),
+            )
+          : undefined;
+        return nowProtected ? (
+          <ProtectionCelebration
+            variant="protected"
+            handle={displayHandle(nowProtected.platform, nowProtected.handle)}
+            platform={nowProtected.platform}
+            accountId={nowProtected.id}
+            onClose={() => markCelebrated(nowProtected.id)}
           />
         ) : null;
       })()}
