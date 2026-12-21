@@ -41,6 +41,7 @@ const navItems = [
   { label: "Overview", href: "/portal", icon: "grid" },
   { label: "My Accounts", href: "/portal/accounts", icon: "user" },
   { label: "Protection checklist", href: "/portal/checklist", icon: "checklist" },
+  { label: "Health check history", href: "/portal/health-checks", icon: "history" },
   { label: "Messages", href: "/portal/messages", icon: "chat" },
   { label: "Packages", href: "/portal/billing", icon: "card" },
   { label: "AI Account Assistant", href: "/portal/assistant", icon: "sparkles" },
@@ -50,6 +51,13 @@ const navItems = [
 function NavIcon({ name }: { name: string }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none" } as const;
   switch (name) {
+    case "history":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M3.5 4.5v3.8h3.8M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
     case "checklist":
       return (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">

@@ -2031,6 +2031,7 @@ html {
   pointer-events: none;
 }
 .ms-live::after { animation-delay: 1.4s; }
+.ms-live-light::before, .ms-live-light::after { border-color: rgb(255 255 255 / 0.45); }
 @keyframes ms-live { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.6); opacity: 0; } }
 .ms-live-dot { position: relative; display: inline-flex; width: 0.5rem; height: 0.5rem; }
 .ms-live-dot::before,

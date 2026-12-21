@@ -92,7 +92,7 @@ export function ProtectionChecklist() {
           ))}
         </div>
       </div>
-        <Card className="mt-4 divide-y divide-ink-100 p-0">
+        <Card className="mt-4 divide-y divide-ink-100 !p-0">
           {CHECKLIST_DO.map((step, i) => {
             const done = checklistDone.has(step.ig);
             return (
