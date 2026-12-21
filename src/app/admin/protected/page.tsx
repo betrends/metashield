@@ -109,7 +109,7 @@ export default function AdminProtectedAccountsPage() {
           { label: "Facebook protected", value: count("facebook") },
           { label: "Waiting for check", value: list.filter((r) => r.status === "waiting").length },
         ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+          <div key={s.label} className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
             <p className="text-sm text-ink-500">{s.label}</p>
             <p className="mt-1 text-3xl font-semibold text-ink-900">{rows === "loading" ? "—" : s.value}</p>
           </div>
@@ -130,7 +130,7 @@ export default function AdminProtectedAccountsPage() {
             {list
               .filter((r) => r.status === "waiting")
               .map((r) => (
-                <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-ink-100 bg-white px-4 py-3">
+                <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-ink-100 bg-surface px-4 py-3">
                   <div className="min-w-0 flex-1">
                     {r.url ? (
                       <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink-900 hover:text-brand-600">
@@ -176,7 +176,7 @@ export default function AdminProtectedAccountsPage() {
                         type="button"
                         disabled={busyId === r.id}
                         onClick={() => setRejecting(r.id)}
-                        className="rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-700 hover:border-risk-high hover:text-risk-high disabled:opacity-60"
+                        className="rounded-lg border border-ink-200 bg-surface px-4 py-2 text-sm font-semibold text-ink-700 hover:border-risk-high hover:text-risk-high disabled:opacity-60"
                       >
                         Reject
                       </button>
@@ -191,7 +191,7 @@ export default function AdminProtectedAccountsPage() {
 
       {/* Filters */}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="flex rounded-xl border border-ink-200 bg-white p-1">
+        <div className="flex rounded-xl border border-ink-200 bg-surface p-1">
           {(["instagram", "facebook", "all"] as Filter[]).map((f) => (
             <button
               key={f}
@@ -213,7 +213,7 @@ export default function AdminProtectedAccountsPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search @handle, client or email"
-          className="ml-auto h-10 w-full max-w-xs rounded-xl border border-ink-200 bg-white px-3 text-sm outline-none focus:border-brand-400"
+          className="ml-auto h-10 w-full max-w-xs rounded-xl border border-ink-200 bg-surface px-3 text-sm outline-none focus:border-brand-400"
         />
       </div>
 
@@ -222,11 +222,11 @@ export default function AdminProtectedAccountsPage() {
       ) : rows === "error" ? (
         <p className="mt-8 text-sm text-risk-high">Couldn&apos;t load the accounts. Refresh to try again.</p>
       ) : shown.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-ink-100 bg-white p-10 text-center shadow-sm">
+        <div className="mt-6 rounded-2xl border border-ink-100 bg-surface p-10 text-center shadow-sm">
           <p className="text-sm text-ink-400">No accounts match.</p>
         </div>
       ) : (
-        <div className="mt-6 overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">

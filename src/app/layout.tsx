@@ -4,6 +4,7 @@ import "./globals.css";
 import { brandName, brandTagline } from "@/lib/site-config";
 import { PwaRegister } from "@/components/PwaRegister";
 import { NavigationTracker } from "@/components/NavigationTracker";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { getLocale, getT } from "@/lib/i18n/server";
 
 const geistSans = Geist({
@@ -21,7 +22,7 @@ const geistMono = Geist_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#7c3aed",
+  themeColor: "#14275f",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -55,9 +56,10 @@ export async function generateMetadata(): Promise<Metadata> {
     images: ["/og-image.png"],
   },
   manifest: "/manifest.json",
+  // Opened from the home-screen icon, the site stays in the normal browser
+  // (address bar, search, refresh) instead of a full-screen app.
   appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
+    capable: false,
     title: brandName,
   },
   icons: {
@@ -80,8 +82,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // The theme script below may set data-theme="dark" before React loads.
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-white text-ink-900">
+      <head>
+        {/* Apply the saved light/dark choice before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-surface text-ink-900">
         <NavigationTracker />
         {children}
         <PwaRegister />

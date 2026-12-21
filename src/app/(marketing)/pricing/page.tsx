@@ -37,7 +37,7 @@ export default async function PricingPage() {
   return (
     <>
       {/* Hero */}
-      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-white">
+      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-surface">
         <Container className="py-16 sm:py-20">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div className="max-w-xl">
@@ -124,7 +124,7 @@ export default async function PricingPage() {
           align="center"
         />
 
-        <div className="mt-10 overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+        <div className="mt-10 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
           {/* Header */}
           <div className="grid grid-cols-2 border-b border-ink-100 bg-brand-600 px-6 py-3">
             <span className="text-xs font-bold uppercase tracking-widest text-white">{t("Followers")}</span>
@@ -136,7 +136,7 @@ export default async function PricingPage() {
             <div
               key={tier.range}
               className={`grid grid-cols-2 items-center px-6 py-3.5 ${
-                i % 2 === 0 ? "bg-white" : "bg-ink-50/40"
+                i % 2 === 0 ? "bg-surface" : "bg-ink-50/40"
               } ${i < recoveryTiers.length - 1 ? "border-b border-ink-100" : ""}`}
             >
               <div className="flex items-center gap-2.5">
@@ -215,7 +215,7 @@ export default async function PricingPage() {
               a: "Yes — eligible recoveries covered by your plan have no recovery fee and no deposit. Recovery and appeal approval aren't guaranteed; Meta makes the final decision.",
             },
           ].map((item) => (
-            <div key={item.q} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+            <div key={item.q} className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
               <p className="text-sm font-semibold text-ink-900">{t(item.q)}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink-500">{t(item.a)}</p>
             </div>
@@ -225,11 +225,11 @@ export default async function PricingPage() {
 
       {/* CTA */}
       <Section className="pb-24">
-        <div className="rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
+        <div className="ms-dark rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
           <h2 className="text-balance text-3xl font-bold text-white sm:text-4xl">{t("Start with a free assessment")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-balance text-brand-100">{t("No commitment, no payment. Find out exactly what's wrong with your account and what it will take to recover it.")}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/check-my-account" size="lg" className="!bg-white !text-brand-700 hover:!bg-brand-50">{t("Check My Account Health — Free")}</ButtonLink>
+            <ButtonLink href="/check-my-account" size="lg" className="!bg-surface !text-brand-700 hover:!bg-brand-50">{t("Check My Account Health — Free")}</ButtonLink>
             <ButtonLink href={recoveryWhatsappUrl()} target="_blank" size="lg" variant="outline" className="!border-white/40 !text-white hover:!bg-white/10">{t("Start recovery")}</ButtonLink>
           </div>
         </div>

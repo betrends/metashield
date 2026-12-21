@@ -131,7 +131,7 @@ function delta(pct: number | null) {
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
-const CARD = "min-w-0 rounded-2xl border border-ink-100 bg-white p-4 shadow-sm sm:p-6";
+const CARD = "min-w-0 rounded-2xl border border-ink-100 bg-surface p-4 shadow-sm sm:p-6";
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<Dashboard | "loading" | "unauthorized" | "error">("loading");
@@ -170,7 +170,7 @@ export default function AdminDashboardPage() {
   if (data === "loading") return <BrandLoader size="page" label="Loading dashboard…" />;
   if (data === "error") {
     return (
-      <div className="rounded-2xl border border-ink-100 bg-white p-8 text-center shadow-sm">
+      <div className="rounded-2xl border border-ink-100 bg-surface p-8 text-center shadow-sm">
         <p className="text-sm font-semibold text-ink-900">Couldn&apos;t load the dashboard.</p>
         <button onClick={load} className="mt-3 text-sm font-semibold text-brand-700 hover:underline">
           Try again

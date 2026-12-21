@@ -17,7 +17,7 @@ export default function AdminSettingsPage() {
       <p className="mt-1 text-sm text-ink-500">Current platform configuration.</p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-ink-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
           <h2 className="text-base font-semibold text-ink-900">Admin Access</h2>
           <p className="mt-3 text-sm text-ink-500">Signed-in email with admin dashboard access</p>
           <p className="mt-1 text-sm font-semibold text-ink-900">{adminEmail}</p>
@@ -27,7 +27,7 @@ export default function AdminSettingsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-ink-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
           <h2 className="text-base font-semibold text-ink-900">Bank Transfer Details</h2>
           <p className="mt-3 text-sm text-ink-500">What clients see when paying a recovery case fee</p>
           <dl className="mt-3 space-y-2 text-sm">
@@ -46,7 +46,7 @@ export default function AdminSettingsPage() {
           </dl>
         </div>
 
-        <div className="rounded-2xl border border-ink-100 bg-white p-6 shadow-sm lg:col-span-2">
+        <div className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm lg:col-span-2">
           <h2 className="text-base font-semibold text-ink-900">Recovery Fee Price List</h2>
           <p className="mt-3 text-sm text-ink-500">Charged based on the account&apos;s follower count when submitting a case</p>
           <div className="mt-4 overflow-hidden rounded-xl border border-ink-100">

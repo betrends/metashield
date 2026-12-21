@@ -7,12 +7,16 @@ import { useEffect, useState } from "react";
 import { brandName } from "@/lib/site-config";
 import { createClient } from "@/lib/supabase/client";
 import { AskAIBar } from "@/components/portal/AskAIBar";
+import { BackLink } from "@/components/BackLink";
+import { ThemeToggle, ThemeToggleRow } from "@/components/ThemeToggle";
 import { ContactSupportMenu } from "@/components/portal/ContactSupportMenu";
 import { EmergencyModal } from "@/components/portal/EmergencyModal";
+import { fetchSubscription } from "@/lib/portal/subscriptions";
 import { BrandLoader } from "@/components/BrandLoader";
 
 type PortalSession = { id: string; name: string; email: string };
-// Any package (current or an older plan) includes the emergency button.
+// Any paid package (current or an older plan) that hasn't ended includes the
+// emergency button. Clients without one don't see it.
 const EMERGENCY_PLANS = ["watch", "elite", "biz", "annual", "lifetime", "basic", "professional", "business", "one_time"];
 
 const seenKey = (userId: string) => `metashield:notifications-seen:${userId}`;
@@ -32,19 +36,35 @@ function markNotificationsSeen(userId: string) {
 }
 
 // Protection first. Recovery is handled on WhatsApp, so old recovery cases
-// sit under "Past cases" (read-only); their documents open from each case.
+// sit under "Cases" (read-only); their documents open from each case.
 const navItems = [
   { label: "Overview", href: "/portal", icon: "grid" },
   { label: "My Accounts", href: "/portal/accounts", icon: "user" },
+  { label: "Protection checklist", href: "/portal/checklist", icon: "checklist" },
+  { label: "Health check history", href: "/portal/health-checks", icon: "history" },
   { label: "Messages", href: "/portal/messages", icon: "chat" },
   { label: "Packages", href: "/portal/billing", icon: "card" },
-  { label: "AI Assistant", href: "/portal/assistant", icon: "sparkles" },
-  { label: "Past cases", href: "/portal/cases", icon: "folder" },
+  { label: "AI Account Assistant", href: "/portal/assistant", icon: "sparkles" },
+  { label: "Cases", href: "/portal/cases", icon: "folder" },
 ];
 
 function NavIcon({ name }: { name: string }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none" } as const;
   switch (name) {
+    case "history":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M3.5 4.5v3.8h3.8M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "checklist":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m4 6.5 1.6 1.6L8.8 5M4 12.5l1.6 1.6 3.2-3.1M4 18.5l1.6 1.6 3.2-3.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M12 7h8M12 13h8M12 19h8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      );
     case "grid":
       return (
         <svg {...common}>
@@ -154,6 +174,15 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<PortalSession | null | "loading">("loading");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
+  // Opened from the home-screen icon: the phone hides the browser bar, so
+  // there's no address bar or refresh button. Show our own refresh.
+  const [standalone, setStandalone] = useState(false);
+  useEffect(() => {
+    const nav = navigator as Navigator & { standalone?: boolean };
+    // Only knowable in the browser, after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStandalone(window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true);
+  }, []);
   const [hasEmergency, setHasEmergency] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -203,19 +232,21 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoginPage, pathname]);
 
-  // Check if this user has an emergency-eligible subscription
+  // Emergency is for subscribed clients only: a paid package that hasn't
+  // ended (fetchSubscription returns nothing once renews_on has passed).
   useEffect(() => {
     if (isLoginPage || session === "loading" || session === null) return;
-    createClient()
-      .from("subscriptions")
-      .select("plan_id")
-      .eq("status", "active")
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data && EMERGENCY_PLANS.includes(data.plan_id)) {
-          setHasEmergency(true);
-        }
+    let cancelled = false;
+    fetchSubscription()
+      .then((sub) => {
+        if (!cancelled) setHasEmergency(!!sub && sub.status === "active" && EMERGENCY_PLANS.includes(sub.planId));
+      })
+      .catch(() => {
+        if (!cancelled) setHasEmergency(false);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [session, isLoginPage]);
 
   // Fetch unread messages and count with real-time + polling
@@ -328,7 +359,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="portal-theme min-h-screen">
       {/* Desktop top header with email & notification bell */}
-      <div className="hidden border-b border-ink-100 bg-white lg:block">
+      <div className="hidden border-b border-ink-100 bg-surface lg:block">
         <style>{`
           @keyframes bellBounce {
             0%, 100% { transform: scale(1); }
@@ -369,7 +400,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
             {/* Notifications dropdown */}
             {notificationsOpen && (
-              <div className="absolute right-0 top-14 w-96 rounded-2xl border border-ink-100 bg-white shadow-xl z-50">
+              <div className="absolute right-0 top-14 w-96 rounded-2xl border border-ink-100 bg-surface shadow-xl z-50">
                 <div className="border-b border-ink-100 bg-ink-50 px-4 py-3 rounded-t-2xl">
                   <h3 className="font-semibold text-ink-900">Notifications {unreadCount > 0 && `(${unreadCount} new)`}</h3>
                 </div>
@@ -414,8 +445,21 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile top bar */}
-      <div className="flex items-center justify-between border-b border-ink-100 bg-white px-4 py-3 lg:hidden">
-        <Link href="/portal" className="flex items-center gap-2">
+      <div className="flex items-center justify-between border-b border-ink-100 bg-surface px-4 py-3 lg:hidden">
+        <div className="flex min-w-0 items-center gap-1">
+        {/* Back arrow on every page except the dashboard */}
+        {pathname !== "/portal" ? (
+          <BackLink
+            fallback={pathname.split("/").slice(0, -1).join("/") || "/portal"}
+            className="-ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-700 hover:bg-ink-50"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="sr-only">Back</span>
+          </BackLink>
+        ) : null}
+        <Link href="/portal" className="flex min-w-0 items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path
@@ -431,8 +475,23 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               />
             </svg>
           </span>
-          <span className="text-sm font-semibold text-ink-900">{brandName} Portal</span>
+          <span className="truncate text-sm font-semibold text-ink-900">{brandName} Portal</span>
         </Link>
+        </div>
+        <div className="flex items-center gap-1">
+        {standalone ? (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            aria-label="Refresh"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-600 hover:bg-ink-50"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        ) : null}
+        <ThemeToggle className="text-ink-600 hover:bg-ink-50" />
         <button
           onClick={() => setMobileNavOpen((v) => !v)}
           aria-label="Toggle menu"
@@ -448,6 +507,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             </svg>
           )}
         </button>
+        </div>
       </div>
 
       {/* Mobile sidebar backdrop */}
@@ -533,6 +593,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               <p className="mt-0.5 truncate text-xs text-ink-400">{session.email}</p>
             </div>
             <div className="mt-3 flex flex-col gap-1">
+              <ThemeToggleRow className="rounded-xl text-ink-500 hover:bg-ink-50 hover:text-ink-800" />
               <Link
                 href="/"
                 className="rounded-xl px-3 py-2 text-sm text-ink-500 hover:bg-ink-50 hover:text-ink-800"
@@ -550,7 +611,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         {/* Main content */}
-        <main className="min-w-0 flex-1 px-4 py-8 pb-32 sm:px-8 sm:py-10 sm:pb-36">
+        <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-8 sm:py-10 sm:pb-36">
           {children}
         </main>
       </div>

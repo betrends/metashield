@@ -7,8 +7,8 @@ import { contact } from "@/lib/site-config";
 export const supportChannels = [
   {
     label: "WhatsApp",
-    description: contact.inquiriesWhatsappDisplay,
-    href: contact.inquiriesWhatsapp,
+    description: contact.supportWhatsappDisplay,
+    href: contact.supportWhatsapp,
     external: true,
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -96,7 +96,7 @@ export function ContactSupportMenu() {
       </button>
 
       {open ? (
-        <div className="absolute bottom-full left-0 z-50 mb-2 w-64 rounded-2xl border border-ink-100 bg-white p-2 shadow-lg shadow-ink-900/10">
+        <div className="absolute bottom-full left-0 z-50 mb-2 w-64 rounded-2xl border border-ink-100 bg-surface p-2 shadow-lg shadow-ink-900/10">
           <p className="px-3 pt-1.5 pb-1 text-xs font-semibold uppercase tracking-wide text-ink-400">
             Chat with us
           </p>

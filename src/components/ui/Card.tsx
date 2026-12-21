@@ -1,13 +1,14 @@
-import { forwardRef, ReactNode } from "react";
+import { forwardRef, type CSSProperties, type ReactNode } from "react";
 
 export const Card = forwardRef<
   HTMLDivElement,
-  { children: ReactNode; className?: string }
->(function Card({ children, className = "" }, ref) {
+  { children: ReactNode; className?: string; style?: CSSProperties }
+>(function Card({ children, className = "", style }, ref) {
   return (
     <div
       ref={ref}
-      className={`rounded-2xl border border-ink-100 bg-white p-6 shadow-sm shadow-ink-900/5 ${className}`}
+      style={style}
+      className={`rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm shadow-ink-900/5 ${className}`}
     >
       {children}
     </div>

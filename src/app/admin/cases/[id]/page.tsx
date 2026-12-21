@@ -99,7 +99,7 @@ const DOC_STATUS: Record<string, string> = {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-ink-100 bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
       <h2 className="text-sm font-semibold text-ink-900">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -164,7 +164,7 @@ export default function AdminCaseDetailPage() {
               <span className="rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-semibold text-ink-700">{c.stage}</span>
               <PaymentStatusBadge payment={data.payment} />
               {c.cancelledAt ? (
-                <span className="rounded-full bg-ink-800 px-2.5 py-1 text-[11px] font-semibold text-white">Cancelled</span>
+                <span className="ms-dark rounded-full bg-ink-800 px-2.5 py-1 text-[11px] font-semibold text-white">Cancelled</span>
               ) : null}
             </div>
             <h1 className="mt-1 text-2xl font-semibold text-ink-900">{c.title}</h1>
@@ -207,7 +207,7 @@ export default function AdminCaseDetailPage() {
               <button
                 disabled={busy}
                 onClick={() => post("/api/admin/cases/cancellation", { caseId: c.id, decision: "approve" }, "Case cancelled.")}
-                className="rounded-full bg-ink-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+                className="ms-dark rounded-full bg-ink-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
               >
                 Approve cancellation
               </button>
@@ -233,7 +233,7 @@ export default function AdminCaseDetailPage() {
               <select
                 value={nextStage}
                 onChange={(e) => setNextStage(e.target.value)}
-                className="mt-1 block rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900"
+                className="mt-1 block rounded-lg border border-ink-200 bg-surface px-3 py-2 text-sm text-ink-900"
               >
                 <option value="">{c.allowedNextStages.length ? "Choose…" : "No next stage"}</option>
                 {c.allowedNextStages.map((s) => (
@@ -258,7 +258,7 @@ export default function AdminCaseDetailPage() {
                 <select
                   value={correctStage}
                   onChange={(e) => setCorrectStage(e.target.value)}
-                  className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900"
+                  className="rounded-lg border border-ink-200 bg-surface px-3 py-2 text-sm text-ink-900"
                 >
                   <option value="">Stage…</option>
                   {caseStages.filter((s) => s !== c.stage).map((s) => (

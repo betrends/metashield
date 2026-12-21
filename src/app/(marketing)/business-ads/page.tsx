@@ -69,7 +69,7 @@ export default async function BusinessAdsPage() {
   return (
     <>
       {/* Hero */}
-      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-white">
+      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-surface">
         <Container className="py-16 sm:py-20">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             {/* Left */}
@@ -87,7 +87,7 @@ export default async function BusinessAdsPage() {
 
             {/* Right — impact card */}
             <div className="relative">
-              <div className="rounded-2xl border border-red-100 bg-white p-6 shadow-xl shadow-red-900/5">
+              <div className="rounded-2xl border border-red-100 bg-surface p-6 shadow-xl shadow-red-900/5">
                 <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-red-600">{t("When your ad account goes down")}</p>
                 <div className="grid grid-cols-2 gap-3">
                   {impacts.map((item) => (
@@ -108,7 +108,7 @@ export default async function BusinessAdsPage() {
               </div>
 
               {/* Floating stat */}
-              <div className="absolute -right-4 -top-4 rounded-xl border border-green-100 bg-white px-4 py-2.5 shadow-lg">
+              <div className="absolute -right-4 -top-4 rounded-xl border border-green-100 bg-surface px-4 py-2.5 shadow-lg">
                 <p className="text-xs font-semibold text-green-600">{t("⚡ Priority")}</p>
                 <p className="text-sm font-bold text-ink-900">{t("Business cases")}</p>
               </div>
@@ -176,7 +176,7 @@ export default async function BusinessAdsPage() {
           {builtForTeams.map((item) => (
             <div
               key={item.title}
-              className="flex items-start gap-4 rounded-2xl border border-ink-100 bg-white p-5 shadow-sm"
+              className="flex items-start gap-4 rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-xl">
                 {item.icon}
@@ -195,11 +195,11 @@ export default async function BusinessAdsPage() {
 
       {/* CTA */}
       <Section className="pb-24">
-        <div className="rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
+        <div className="ms-dark rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
           <h2 className="text-balance text-3xl font-bold text-white sm:text-4xl">{t("More platforms coming soon")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-balance text-brand-100">{t("We currently support Instagram, Facebook and Meta Business. TikTok, X, Snapchat and Google Ads support is planned as we grow.")}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/check-my-account" size="lg" className="!bg-white !text-brand-700 hover:!bg-brand-50">{t("Run an Account Health Check")}</ButtonLink>
+            <ButtonLink href="/check-my-account" size="lg" className="!bg-surface !text-brand-700 hover:!bg-brand-50">{t("Run an Account Health Check")}</ButtonLink>
             <ButtonLink href="/contact" size="lg" variant="outline" className="!border-white/40 !text-white hover:!bg-white/10">{t("Talk to Our Team")}</ButtonLink>
           </div>
         </div>

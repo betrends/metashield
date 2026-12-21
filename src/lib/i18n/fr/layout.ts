@@ -1,5 +1,8 @@
 // Header, footer and shared navigation.
 export const layout: Record<string, string> = {
+  "Dark mode": "Mode sombre",
+  "Switch to dark mode": "Passer en mode sombre",
+  "Switch to light mode": "Passer en mode clair",
   "Account Recovery Services & Advanced Protection":
     "Services de récupération de comptes et protection avancée",
   "Monthly protection for your Instagram, Facebook and Meta ad accounts: security checks, help with warnings and settings, and account recovery at no extra cost.":

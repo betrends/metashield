@@ -35,7 +35,7 @@ function FooterColumn({
 export async function Footer() {
   const t = await getT();
   return (
-    <footer className="bg-ink-900 text-ink-300">
+    <footer className="ms-dark bg-ink-900 text-ink-300">
       <Container className="py-16">
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:grid-cols-5">
           <div className="col-span-2">

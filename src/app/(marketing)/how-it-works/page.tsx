@@ -78,7 +78,7 @@ export default async function HowItWorksPage() {
   return (
     <>
       {/* Hero */}
-      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-white">
+      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-surface">
         <Container className="py-16 sm:py-20">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div className="max-w-xl">
@@ -128,7 +128,7 @@ export default async function HowItWorksPage() {
                   {t("🛡️ Locked out later? Message us on WhatsApp — recovery is included in your package.")}
                 </div>
               </Card>
-              <div className="absolute -bottom-5 -left-4 rounded-xl border border-green-100 bg-white px-4 py-2.5 shadow-lg">
+              <div className="absolute -bottom-5 -left-4 rounded-xl border border-green-100 bg-surface px-4 py-2.5 shadow-lg">
                 <p className="text-xs font-semibold text-green-600">{t("🛡️ Recovery")}</p>
                 <p className="text-sm font-bold text-ink-900">{t("Included")}</p>
               </div>
@@ -147,7 +147,7 @@ export default async function HowItWorksPage() {
         />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {protectionSteps.map((item, i) => (
-            <div key={item.title} className="relative rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+            <div key={item.title} className="relative rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
               <div className="flex items-center gap-3">
                 <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl ${item.color}`}>
                   {item.icon}
@@ -213,7 +213,7 @@ export default async function HowItWorksPage() {
               <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-[#dcf8c6] px-4 py-2.5 text-ink-800">
                 {t("Hello MetaShield, I need help recovering my Instagram account.")}
               </p>
-              <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-4 py-2.5 text-ink-800 shadow-sm ring-1 ring-ink-100">
+              <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-surface px-4 py-2.5 text-ink-800 shadow-sm ring-1 ring-ink-100">
                 {t("Hi! Sorry about that. What happened, and do you have a screenshot of any message from Instagram?")}
               </p>
             </div>
@@ -226,13 +226,13 @@ export default async function HowItWorksPage() {
 
       {/* CTA */}
       <Section className="pb-24">
-        <div className="rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
+        <div className="ms-dark rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
           <h2 className="text-balance text-3xl font-bold text-white sm:text-4xl">{t("Ready to get started?")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-balance text-brand-100">
             {t("Start your protection today — or message us on WhatsApp if your account is already locked.")}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/pricing#packages" size="lg" className="!bg-white !text-brand-700 hover:!bg-brand-50">
+            <ButtonLink href="/pricing#packages" size="lg" className="!bg-surface !text-brand-700 hover:!bg-brand-50">
               {t("See protection packages")}
             </ButtonLink>
             <ButtonLink href={recoveryWhatsappUrl()} target="_blank" size="lg" variant="outline" className="!border-white/40 !text-white hover:!bg-white/10">

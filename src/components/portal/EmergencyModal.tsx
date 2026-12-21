@@ -53,7 +53,7 @@ export function EmergencyModal({ onClose }: { onClose: () => void }) {
       />
 
       {/* Panel */}
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-surface shadow-2xl">
         {/* Red header */}
         <div className="bg-risk-high px-6 py-5">
           <div className="flex items-center justify-between">

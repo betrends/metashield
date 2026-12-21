@@ -77,7 +77,7 @@ export function AgentDashboardScreen({
               <Link
                 key={a.id}
                 href={`/admin/agent-dashboard?agent=${a.id}`}
-                className="flex items-center gap-3 rounded-2xl border border-ink-100 bg-white p-4 shadow-sm hover:border-brand-200 hover:bg-brand-50/40"
+                className="flex items-center gap-3 rounded-2xl border border-ink-100 bg-surface p-4 shadow-sm hover:border-brand-200 hover:bg-brand-50/40"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
                   {a.name.slice(0, 1).toUpperCase()}
@@ -151,7 +151,7 @@ export function AgentDashboardScreen({
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_1fr] xl:items-start">
         {/* To-do */}
-        <section className="min-w-0 rounded-2xl border border-ink-100 bg-white p-4 shadow-sm sm:p-6">
+        <section className="min-w-0 rounded-2xl border border-ink-100 bg-surface p-4 shadow-sm sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-ink-900">Your to-do</h2>
             <span className="text-xs text-ink-400">Most urgent first</span>
@@ -188,13 +188,13 @@ export function AgentDashboardScreen({
 
         <div className="min-w-0 space-y-6">
           {/* Pipeline */}
-          <section className="rounded-2xl border border-ink-100 bg-white p-4 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-ink-100 bg-surface p-4 shadow-sm sm:p-6">
             <h2 className="text-base font-semibold text-ink-900">Your pipeline</h2>
             <PipelineBars pipeline={d.pipeline} />
           </section>
 
           {/* Activity */}
-          <section className="rounded-2xl border border-ink-100 bg-white p-4 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-ink-100 bg-surface p-4 shadow-sm sm:p-6">
             <h2 className="text-base font-semibold text-ink-900">Recent activity</h2>
             <ActivityFeed items={d.activity} now={now} empty="No activity on your cases yet." />
           </section>
@@ -210,7 +210,7 @@ export function AgentDashboardScreen({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search case #, client, handle…"
-            className="w-full rounded-full border border-ink-200 bg-white px-4 py-2 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 sm:w-72"
+            className="w-full rounded-full border border-ink-200 bg-surface px-4 py-2 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 sm:w-72"
           />
         </div>
         <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
@@ -226,7 +226,7 @@ export function AgentDashboardScreen({
               key={key}
               onClick={() => setFilter(key)}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                filter === key ? "bg-ink-900 text-white" : "bg-white text-ink-600 ring-1 ring-ink-200 hover:bg-ink-50"
+                filter === key ? "ms-dark bg-ink-900 text-white" : "bg-surface text-ink-600 ring-1 ring-ink-200 hover:bg-ink-50"
               }`}
             >
               {label} <span className={filter === key ? "text-white/70" : "text-ink-400"}>{count}</span>
@@ -235,7 +235,7 @@ export function AgentDashboardScreen({
         </div>
 
         {d.cases.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center">
+          <div className="mt-4 rounded-2xl border border-dashed border-ink-200 bg-surface p-10 text-center">
             <p className="text-sm font-semibold text-ink-900">No cases assigned yet</p>
             <p className="mt-1 text-xs text-ink-500">When the admin assigns you a case, it will appear here.</p>
           </div>
@@ -258,7 +258,7 @@ function CaseCard({ c, now }: { c: AgentCaseCard; now: number }) {
   const step = PROGRESS.indexOf(c.stage);
   return (
     <article
-      className={`flex min-w-0 flex-col rounded-2xl border bg-white p-5 shadow-sm ${
+      className={`flex min-w-0 flex-col rounded-2xl border bg-surface p-5 shadow-sm ${
         c.action.priority === "urgent" ? "border-risk-high/30" : "border-ink-100"
       } ${c.cancelled ? "opacity-60" : ""}`}
     >

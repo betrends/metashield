@@ -37,7 +37,7 @@ export default async function AccountRecoveryPage() {
   return (
     <>
       {/* Hero */}
-      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-white">
+      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-surface">
         <Container className="py-16 sm:py-20">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             {/* Left — text */}
@@ -57,7 +57,7 @@ export default async function AccountRecoveryPage() {
                   <a
                     key={platform.slug}
                     href={`#${platform.slug}`}
-                    className="flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-4 py-2 text-sm font-medium text-ink-700 shadow-sm transition-colors hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700"
+                    className="flex items-center gap-1.5 rounded-full border border-ink-200 bg-surface px-4 py-2 text-sm font-medium text-ink-700 shadow-sm transition-colors hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700"
                   >
                     <span>{platformIcons[platform.platform] ?? "🛡️"}</span>
                     {t(platform.platform)}
@@ -68,7 +68,7 @@ export default async function AccountRecoveryPage() {
 
             {/* Right — process flow card */}
             <div className="relative">
-              <div className="rounded-2xl border border-brand-100 bg-white p-6 shadow-xl shadow-brand-900/5">
+              <div className="rounded-2xl border border-brand-100 bg-surface p-6 shadow-xl shadow-brand-900/5">
                 <p className="mb-5 text-xs font-semibold uppercase tracking-widest text-brand-600">{t("Our Recovery Path")}</p>
                 <div className="space-y-3">
                   {steps.map((step, i) => (
@@ -95,7 +95,7 @@ export default async function AccountRecoveryPage() {
               </div>
 
               {/* Floating stat */}
-              <div className="absolute -right-4 -top-4 rounded-xl border border-green-100 bg-white px-4 py-2.5 shadow-lg">
+              <div className="absolute -right-4 -top-4 rounded-xl border border-green-100 bg-surface px-4 py-2.5 shadow-lg">
                 <p className="text-xs font-semibold text-green-600">{t("✅ Success rate")}</p>
                 <p className="text-xl font-bold text-ink-900">{t("High")}</p>
               </div>
@@ -109,7 +109,7 @@ export default async function AccountRecoveryPage() {
         <Section
           key={platform.slug}
           id={platform.slug}
-          className={`scroll-mt-16 ${index % 2 === 1 ? "bg-ink-50/50" : "bg-white"}`}
+          className={`scroll-mt-16 ${index % 2 === 1 ? "bg-ink-50/50" : "bg-surface"}`}
         >
           {/* Platform header */}
           <div className="mb-8 flex items-start gap-4">
@@ -128,7 +128,7 @@ export default async function AccountRecoveryPage() {
             {platform.issues.map((issue) => (
               <details
                 key={issue.slug}
-                className="group rounded-2xl border border-ink-100 bg-white shadow-sm open:shadow-md open:border-brand-200"
+                className="group rounded-2xl border border-ink-100 bg-surface shadow-sm open:shadow-md open:border-brand-200"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5">
                   <div className="flex items-center gap-3">
@@ -238,12 +238,12 @@ export default async function AccountRecoveryPage() {
 
       {/* Bottom CTA */}
       <Section className="pb-24">
-        <div className="rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
+        <div className="ms-dark rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
           <h2 className="text-balance text-3xl font-bold text-white sm:text-4xl">{t("Don't see your exact issue?")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-balance text-brand-100">{t("We handle a wide range of account issues across Instagram, Facebook and Meta Business. Reach out and we'll assess your specific case — free initial review.")}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <ButtonLink href="/contact" size="lg" variant="outline" className="!border-white/40 !text-white hover:!bg-white/10">{t("Contact Our Team")}</ButtonLink>
-            <ButtonLink href={recoveryWhatsappUrl()} target="_blank" size="lg" className="!bg-white !text-brand-700 hover:!bg-brand-50">{t("Start recovery")}</ButtonLink>
+            <ButtonLink href={recoveryWhatsappUrl()} target="_blank" size="lg" className="!bg-surface !text-brand-700 hover:!bg-brand-50">{t("Start recovery")}</ButtonLink>
           </div>
         </div>
       </Section>

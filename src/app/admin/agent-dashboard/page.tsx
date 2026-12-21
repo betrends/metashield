@@ -52,7 +52,7 @@ function AgentDashboardView() {
   if (data === "loading") return <BrandLoader size="page" label="Loading your dashboard…" />;
   if (data === "error") {
     return (
-      <div className="rounded-2xl border border-ink-100 bg-white p-8 text-center shadow-sm">
+      <div className="rounded-2xl border border-ink-100 bg-surface p-8 text-center shadow-sm">
         <p className="text-sm font-semibold text-ink-900">Couldn&apos;t load the dashboard.</p>
         <button onClick={load} className="mt-3 text-sm font-semibold text-brand-700 hover:underline">
           Try again

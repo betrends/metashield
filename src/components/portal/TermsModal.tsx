@@ -36,7 +36,7 @@ export function TermsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink-900/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="terms-title">
-      <div className="flex max-h-[92vh] w-full max-w-xl flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-xl flex-col rounded-t-2xl bg-surface shadow-xl sm:rounded-2xl">
         <div className="border-b border-ink-100 px-5 py-4">
           <h2 id="terms-title" className="text-lg font-semibold text-ink-900">Recovery terms and conditions</h2>
           <p className="mt-0.5 text-xs text-ink-400">Please read before paying your deposit · Version {TERMS_VERSION}</p>

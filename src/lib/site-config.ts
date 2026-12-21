@@ -16,6 +16,9 @@ export const contact = {
   // WhatsApp for inquiries, shown at the bottom of every email.
   inquiriesWhatsapp: "https://wa.me/2348161914010",
   inquiriesWhatsappDisplay: "0816 191 4010",
+  // WhatsApp for "Contact support" in the client portal (sidebar + dashboard).
+  supportWhatsapp: "https://wa.me/2347077653808",
+  supportWhatsappDisplay: "0707 765 3808",
   instagram: "https://instagram.com/metashield",
   address: "Lagos, Nigeria",
 };

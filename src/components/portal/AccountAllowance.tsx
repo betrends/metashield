@@ -16,8 +16,11 @@ export function AccountAllowance({ accounts, subscription }: { accounts: Account
   if (kinds.length === 0) {
     return (
       <div className="rounded-xl border border-ink-200/70 bg-ink-50 px-4 py-3 text-sm text-ink-700">
-        <span className="font-semibold text-ink-900">No package yet.</span> Your health checks are saved in your check
-        history.{" "}
+        <span className="font-semibold text-ink-900">No package yet.</span> Your health checks are saved in your{" "}
+        <Link href="/portal/health-checks" className="font-semibold text-brand-700 underline underline-offset-2">
+          health check history
+        </Link>
+        .{" "}
         <Link href="/portal/billing" className="font-semibold text-brand-700 underline underline-offset-2">
           Choose a package
         </Link>{" "}
@@ -30,7 +33,7 @@ export function AccountAllowance({ accounts, subscription }: { accounts: Account
   const used = (k: AccountKind) => accounts.filter((a) => accountKind(a.platform) === k).length;
 
   return (
-    <div className="rounded-xl border border-ink-200/70 bg-white px-4 py-3">
+    <div className="rounded-xl border border-ink-200/70 bg-surface px-4 py-3">
       <p className="text-sm text-ink-700">
         <span className="font-semibold text-ink-900">{planName}</span> covers{" "}
         {kinds.map((k, i) => (

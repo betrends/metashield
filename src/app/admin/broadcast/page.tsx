@@ -224,7 +224,7 @@ export default function AdminBroadcastPage() {
   if (info === "unauthorized") return <p className="text-sm text-ink-500">Only the admin can send emails to users.</p>;
   if (info === "error") {
     return (
-      <div className="rounded-2xl border border-ink-100 bg-white p-8 text-center shadow-sm">
+      <div className="rounded-2xl border border-ink-100 bg-surface p-8 text-center shadow-sm">
         <p className="text-sm font-semibold text-ink-900">Couldn&apos;t load this page.</p>
         <button onClick={load} className="mt-3 text-sm font-semibold text-brand-700 hover:underline">
           Try again
@@ -355,7 +355,7 @@ export default function AdminBroadcastPage() {
       ) : null}
 
       {/* Protection checklist to clients who already have a package */}
-      <section className="mt-6 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-5 shadow-sm sm:p-6">
+      <section className="mt-6 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-50 to-surface p-5 shadow-sm sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-wider text-red-600">Compulsory</p>
@@ -382,7 +382,7 @@ export default function AdminBroadcastPage() {
               type="button"
               onClick={() => checklistAction("test_checklist")}
               disabled={checklist.kind === "busy" || info.setupNeeded}
-              className="rounded-full border border-ink-200 bg-white px-5 py-2.5 text-sm font-semibold text-ink-800 transition hover:border-brand-400 disabled:opacity-50"
+              className="rounded-full border border-ink-200 bg-surface px-5 py-2.5 text-sm font-semibold text-ink-800 transition hover:border-brand-400 disabled:opacity-50"
             >
               {checklist.kind === "busy" && checklist.action === "test_checklist" ? "Sending test…" : "Send a test to me"}
             </button>
@@ -397,7 +397,7 @@ export default function AdminBroadcastPage() {
           </div>
         </div>
         {showChecklistPreview ? (
-          <div className="mt-5 overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+          <div className="mt-5 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
             <div className="border-b border-ink-100 px-4 py-3">
               <p className="truncate text-sm font-semibold text-ink-900">Compulsory: do these 6 things to keep your account protected</p>
               <p className="text-xs text-ink-400">From {info.sender.from || "MetaShield"} · sample client shown as &ldquo;Sample&rdquo;</p>
@@ -417,7 +417,7 @@ export default function AdminBroadcastPage() {
 
       {confirmChecklist ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink-900/50 p-4 sm:items-center" role="dialog" aria-modal="true">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-2xl">
             <p className="text-lg font-bold text-ink-900">Send the checklist now?</p>
             <p className="mt-2 text-sm text-ink-600">
               The compulsory protection checklist will go to{" "}
@@ -452,7 +452,7 @@ export default function AdminBroadcastPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_24rem]">
         <div className="min-w-0 space-y-6">
           {/* 1. Who */}
-          <section className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm sm:p-6">
             <StepTitle n={1} title="Who gets it" />
             <div className="mt-4 space-y-2">
               {clientOptions.map((o) => (
@@ -539,7 +539,7 @@ export default function AdminBroadcastPage() {
               ) : null}
             </div>
 
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-ink-900 px-4 py-3 text-white">
+            <div className="ms-dark mt-5 flex items-center justify-between gap-3 rounded-xl bg-ink-900 px-4 py-3 text-white">
               <span className="text-sm text-ink-200">This email will go to</span>
               <span className="text-lg font-bold">
                 {nothingSelected ? "nobody" : busyCounting ? "…" : `${count.toLocaleString("en-NG")} ${count === 1 ? "person" : "people"}`}
@@ -549,7 +549,7 @@ export default function AdminBroadcastPage() {
           </section>
 
           {/* 2. The email */}
-          <section className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <StepTitle n={2} title="Write the email" />
               <button type="button" onClick={resetEmail} className="shrink-0 text-xs font-semibold text-brand-700 hover:underline">
@@ -659,7 +659,7 @@ export default function AdminBroadcastPage() {
           </section>
 
           {/* 3. Send */}
-          <section className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm sm:p-6">
             <StepTitle n={3} title="Test, then send" />
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <button
@@ -716,7 +716,7 @@ export default function AdminBroadcastPage() {
         {/* Preview */}
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-400">Preview</p>
-          <div className="overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
             <div className="border-b border-ink-100 px-4 py-3">
               <p className="truncate text-sm font-semibold text-ink-900">{subject || info.defaultSubject}</p>
               <p className="text-xs text-ink-400">From {info.sender.from || "MetaShield"}</p>
@@ -740,7 +740,7 @@ export default function AdminBroadcastPage() {
             {info.history.map((h) => {
               const unfinished = h.status === "stopped" || h.status === "failed" || h.failed_count > 0;
               return (
-                <div key={h.id} className="flex flex-col gap-2 rounded-xl border border-ink-100 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                <div key={h.id} className="flex flex-col gap-2 rounded-xl border border-ink-100 bg-surface px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-ink-900">{h.subject}</p>
                     <p className="text-xs text-ink-500">
@@ -773,7 +773,7 @@ export default function AdminBroadcastPage() {
       {/* Confirm */}
       {confirming ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink-900/50 p-4 sm:items-center" role="dialog" aria-modal="true">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-2xl">
             <p className="text-lg font-bold text-ink-900">Send this email now?</p>
             <p className="mt-2 text-sm text-ink-600">
               &ldquo;{subject || info.defaultSubject}&rdquo; will go to{" "}

@@ -121,7 +121,7 @@ export function StatTile({
     </>
   );
   // Phones: icon beside the number (short tiles). Larger screens: stacked.
-  const cls = `flex h-full items-center gap-3 rounded-2xl border border-ink-100 bg-white p-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:flex-col sm:items-start sm:gap-0 sm:p-4 ${className}`;
+  const cls = `flex h-full items-center gap-3 rounded-2xl border border-ink-100 bg-surface p-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:flex-col sm:items-start sm:gap-0 sm:p-4 ${className}`;
   return href ? (
     <Link href={href} className={cls}>
       {body}
@@ -168,7 +168,7 @@ export function GreetingBanner({
 }) {
   const today = new Date(now);
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 p-5 text-white shadow-lg sm:p-8">
+    <section className="ms-dark relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 p-5 text-white shadow-lg sm:p-8">
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-24 right-24 h-56 w-56 rounded-full bg-brand-400/30 blur-3xl" />
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -191,7 +191,7 @@ export function BannerButton({ href, children, primary }: { href: string; childr
       href={href}
       className={
         primary
-          ? "inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-700 shadow-sm hover:bg-brand-50"
+          ? "inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-semibold text-brand-700 shadow-sm hover:bg-brand-50"
           : "inline-flex items-center gap-2 rounded-full border border-white/40 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
       }
     >
