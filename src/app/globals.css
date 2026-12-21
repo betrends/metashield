@@ -2026,7 +2026,7 @@ html {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  border: 2px solid color-mix(in srgb, var(--color-brand-500) 55%, transparent);
+  border: 2px solid color-mix(in srgb, var(--color-brand-500) 75%, transparent);
   animation: ms-live 2.8s ease-out infinite;
   pointer-events: none;
 }
@@ -2037,6 +2037,13 @@ html {
 .ms-live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; }
 .ms-live-dot::before { animation: ms-live-dot 2.2s ease-out infinite; }
 @keyframes ms-live-dot { 0% { transform: scale(1); opacity: 0.6; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+
+/* The "Active" badge glows softly, so it's visible on phones too. */
+.ms-live-pill { animation: ms-live-pill 2.4s ease-out infinite; }
+@keyframes ms-live-pill {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-risk-low) 60%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 11px color-mix(in srgb, var(--color-risk-low) 0%, transparent); }
+}
 
 /* Cards rise gently into place, one after another, once. */
 .ms-settle {
@@ -2056,4 +2063,5 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .ms-count, .ms-settle, .ms-bar-fill { animation: none !important; }
   .ms-live::before, .ms-live::after, .ms-live-dot::before { animation: none !important; display: none; }
+  .ms-live-pill { animation: none !important; }
 }

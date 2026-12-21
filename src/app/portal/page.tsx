@@ -262,7 +262,7 @@ export default function PortalOverviewPage() {
             <span
               className={`mt-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold leading-tight ring-1 sm:gap-1.5 sm:rounded-full sm:px-2.5 sm:py-1 sm:text-xs ${
                 isPaid
-                  ? "bg-risk-low-bg text-risk-low ring-risk-low/30"
+                  ? "ms-live-pill bg-risk-low-bg text-risk-low ring-risk-low/30"
                   : inFreeMonth
                     ? "bg-brand-50 text-brand-700 ring-brand-200"
                     : "bg-ink-100 text-ink-600 ring-ink-200"
