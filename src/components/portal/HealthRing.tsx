@@ -16,7 +16,18 @@ function tone(score: number) {
   return "text-risk-high";
 }
 
-export function HealthRing({ score, hint, href = "/portal/accounts" }: { score: number | null; hint: string; href?: string }) {
+export function HealthRing({
+  score,
+  hint,
+  href = "/portal/accounts",
+  size = "md",
+}: {
+  score: number | null;
+  hint: string;
+  href?: string;
+  size?: "sm" | "md";
+}) {
+  const px = size === "sm" ? 64 : 84;
   // Start empty, then fill (the CSS transition animates it).
   const [shown, setShown] = useState(0);
   useEffect(() => {
@@ -28,10 +39,10 @@ export function HealthRing({ score, hint, href = "/portal/accounts" }: { score: 
   return (
     <Link
       href={href}
-      className="group flex shrink-0 items-center gap-3 rounded-2xl p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:flex-col sm:gap-1.5 sm:text-center"
+      className={`group flex shrink-0 items-center gap-3 rounded-2xl p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${size === "sm" ? "" : "sm:flex-col sm:gap-1.5 sm:text-center"}`}
       aria-label={has ? `Account health ${score} out of 100. ${hint}` : `Account health not checked yet. ${hint}`}
     >
-      <span className={`relative block h-[84px] w-[84px] ${has ? tone(score) : "text-ink-300"}`}>
+      <span className={`relative block shrink-0 ${has ? tone(score) : "text-ink-300"}`} style={{ width: px, height: px }}>
         <svg viewBox="0 0 84 84" className="h-full w-full -rotate-90" aria-hidden="true">
           <circle cx="42" cy="42" r={R} fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="8" />
           <circle
@@ -48,8 +59,8 @@ export function HealthRing({ score, hint, href = "/portal/accounts" }: { score: 
           />
         </svg>
         <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-          <span className="text-2xl font-semibold text-ink-900">{has ? score : "—"}</span>
-          {has ? <span className="mt-0.5 text-[10px] font-medium text-ink-400">/100</span> : null}
+          <span className={`${size === "sm" ? "text-lg" : "text-2xl"} font-semibold text-ink-900`}>{has ? score : "—"}</span>
+          {has && size === "md" ? <span className="mt-0.5 text-[10px] font-medium text-ink-400">/100</span> : null}
         </span>
       </span>
       <span className="min-w-0">

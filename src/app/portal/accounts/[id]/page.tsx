@@ -6,10 +6,12 @@ import { useParams } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { RiskBadge } from "@/components/ui/RiskBadge";
-import { fetchAccount, type PortalAccount } from "@/lib/portal/data";
+import { fetchAccount, fetchAccounts, type PortalAccount } from "@/lib/portal/data";
 import { BrandLoader } from "@/components/BrandLoader";
 import { CHECKLIST_TOTAL, fetchChecklistDone, healthWithChecklist } from "@/lib/portal/checklist";
-import { fetchSubscription } from "@/lib/portal/subscriptions";
+import { fetchSubscription, type ClientSubscription } from "@/lib/portal/subscriptions";
+import { coveredAccountIds } from "@/lib/portal/account-limits";
+import { getPlan } from "@/lib/portal/billing";
 import { displayHandle, profileUrl } from "@/lib/portal/profile-links";
 import { accountStatus } from "@/lib/portal/account-status";
 
@@ -17,6 +19,8 @@ export default function PortalAccountDetailPage() {
   const params = useParams<{ id: string }>();
   const [account, setAccount] = useState<PortalAccount | null | undefined>(undefined);
   const [doneCount, setDoneCount] = useState(0);
+  // Their package and whether it covers this account (null = still loading).
+  const [cover, setCover] = useState<{ sub: ClientSubscription | null; covered: boolean } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -24,10 +28,14 @@ export default function PortalAccountDetailPage() {
       if (!cancelled) setAccount(result);
     });
     // The checklist (and its health boost) comes with a package.
-    Promise.all([fetchChecklistDone(), fetchSubscription().catch(() => null)]).then(([done, sub]) => {
-      const hasPackage = !!sub && (sub.status === "active" || sub.status === "trial");
-      if (!cancelled) setDoneCount(hasPackage ? done.size : 0);
-    });
+    Promise.all([fetchChecklistDone(), fetchSubscription().catch(() => null), fetchAccounts().catch(() => [] as PortalAccount[])]).then(
+      ([done, sub, all]) => {
+        const hasPackage = !!sub && (sub.status === "active" || sub.status === "trial");
+        if (cancelled) return;
+        setDoneCount(hasPackage ? done.size : 0);
+        setCover({ sub: hasPackage ? sub : null, covered: hasPackage && coveredAccountIds(all, sub).has(params.id) });
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -85,7 +93,7 @@ export default function PortalAccountDetailPage() {
 
       {account.verification === "pending" || account.verification === "rejected" ? (
         (() => {
-          const st = accountStatus(account, false);
+          const st = accountStatus(account, cover?.covered ?? false);
           return (
             <div
               className={`mt-5 rounded-2xl px-5 py-4 text-sm ring-1 ${
@@ -111,7 +119,7 @@ export default function PortalAccountDetailPage() {
           <p className="mt-3 text-xs text-ink-500">
             {doneCount > 0
               ? `Assessment ${account.health} · +${healthWithChecklist(account.health, doneCount) - account.health} from your checklist (${doneCount} of ${CHECKLIST_TOTAL} done)`
-              : "Tick off your protection checklist on the dashboard to raise it"}
+              : "Tick off your protection checklist to raise it"}
           </p>
         </Card>
 
@@ -137,23 +145,40 @@ export default function PortalAccountDetailPage() {
         </Card>
       </div>
 
-      {/* Recommended next step */}
-      {!account.protectionActive ? (
+      {/* What's next for this account — depends on their package */}
+      {cover === null ? null : !cover.sub ? (
         <div className="mt-6 rounded-2xl bg-brand-50 p-6">
           <p className="text-sm font-semibold text-brand-800">Recommended next step</p>
           <p className="mt-1.5 text-sm text-ink-600">{nextStepCopy}</p>
           <ButtonLink href="/portal/billing" className="mt-4">
-            Subscribe to Account Protection
+            Choose a package
           </ButtonLink>
         </div>
-      ) : (
+      ) : account.verification === "pending" || account.verification === "rejected" ? null : cover.covered ? (
         <div className="mt-6 rounded-2xl bg-risk-low-bg p-6">
-          <p className="text-sm font-semibold text-risk-low">Protection is active</p>
+          <p className="text-sm font-semibold text-risk-low">This account is protected</p>
           <p className="mt-1.5 text-sm text-ink-600">
-            We&apos;re monitoring this account monthly. You can manage or change your plan any time.
+            Covered by your {getPlan(cover.sub.planId).name} package, including recovery at no extra cost if anything happens.
+            {doneCount < CHECKLIST_TOTAL
+              ? ` Finish your protection checklist (${doneCount} of ${CHECKLIST_TOTAL} done) to raise its health.`
+              : " Your protection checklist is complete."}
           </p>
-          <ButtonLink href="/portal/billing" variant="outline" className="mt-4">
-            Manage subscription
+          <div className="mt-4 flex flex-wrap gap-3">
+            {doneCount < CHECKLIST_TOTAL ? <ButtonLink href="/portal/checklist">Open protection checklist</ButtonLink> : null}
+            <ButtonLink href="/portal/billing" variant="outline">
+              Manage package
+            </ButtonLink>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6 rounded-2xl bg-risk-medium-bg p-6">
+          <p className="text-sm font-semibold text-risk-medium">Not covered by your package</p>
+          <p className="mt-1.5 text-sm text-ink-600">
+            Your {getPlan(cover.sub.planId).name} package already covers as many {account.platform} accounts as it allows. Move to a bigger
+            package to protect this one too.
+          </p>
+          <ButtonLink href="/portal/billing" className="mt-4">
+            Compare packages
           </ButtonLink>
         </div>
       )}
