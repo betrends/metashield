@@ -170,9 +170,9 @@ export default function PortalOverviewPage() {
       {/* Summary: protected accounts, plan, status */}
       <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
         <Link href="/portal/accounts" className="ms-settle group" style={{ "--i": 0 } as React.CSSProperties}>
-          <Card className="flex h-full flex-col items-start gap-1 p-3 transition-colors group-hover:border-brand-300 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-            <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 sm:flex text-brand-700 ring-1 ring-brand-100">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <Card className="flex h-full flex-col items-center gap-1.5 !px-2 !py-3.5 text-center transition-colors group-hover:border-brand-300 sm:flex-row sm:items-center sm:gap-4 sm:!p-5 sm:text-left">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100 sm:h-12 sm:w-12">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px] sm:h-[22px] sm:w-[22px]">
                 <circle cx="12" cy="8" r="3.4" stroke="currentColor" strokeWidth="1.7" />
                 <path d="M5 20c1-3.6 4-5.2 7-5.2s6 1.6 7 5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
               </svg>
@@ -181,23 +181,23 @@ export default function PortalOverviewPage() {
               <p className="text-xs font-medium text-ink-600 sm:text-sm">
                 Protected<span className="hidden sm:inline"> accounts</span>
               </p>
-              <p className="mt-0.5 text-2xl font-semibold text-ink-900 sm:text-3xl">
+              <p className="text-2xl font-semibold leading-tight text-ink-900 sm:mt-0.5 sm:text-3xl">
                 <CountUp value={covered.size} />
               </p>
             </div>
           </Card>
         </Link>
         <Link href="/portal/billing" className="ms-settle group" style={{ "--i": 1 } as React.CSSProperties}>
-          <Card className="flex h-full flex-col items-start gap-1 p-3 transition-colors group-hover:border-brand-300 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-            <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 sm:flex text-brand-700 ring-1 ring-brand-100">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <Card className="flex h-full flex-col items-center gap-1.5 !px-2 !py-3.5 text-center transition-colors group-hover:border-brand-300 sm:flex-row sm:items-center sm:gap-4 sm:!p-5 sm:text-left">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100 sm:h-12 sm:w-12">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px] sm:h-[22px] sm:w-[22px]">
                 <path d="m12 3 8.5 4.5L12 12 3.5 7.5 12 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
                 <path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
               </svg>
             </span>
             <div className="min-w-0">
               <p className="text-xs font-medium text-ink-600 sm:text-sm">Plan</p>
-              <p className="mt-0.5 truncate text-base font-semibold text-ink-900 sm:text-xl">{isProtected ? planShort : "None yet"}</p>
+              <p className="truncate text-base font-semibold leading-tight text-ink-900 sm:mt-0.5 sm:text-xl">{isProtected ? planShort : "None yet"}</p>
               <p className="text-[11px] leading-snug text-ink-500 sm:text-xs">
                 {isProtected
                   ? inFreeMonth
@@ -205,13 +205,18 @@ export default function PortalOverviewPage() {
                     : renewDate
                       ? `Renews ${renewDate}`
                       : "No renewal needed"
-                  : "Choose a package →"}
+                  : (
+                    <>
+                      <span className="sm:hidden">Pick one →</span>
+                      <span className="hidden sm:inline">Choose a package →</span>
+                    </>
+                  )}
               </p>
             </div>
           </Card>
         </Link>
-        <Card className="ms-settle flex h-full flex-col items-start gap-1 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-5" style={{ "--i": 2 } as React.CSSProperties}>
-          {/* The shield shows on phones too, and ripples while protection is on. */}
+        <Card className="ms-settle flex h-full flex-col items-center gap-1.5 !px-2 !py-3.5 text-center sm:flex-row sm:items-center sm:gap-4 sm:!p-5 sm:text-left" style={{ "--i": 2 } as React.CSSProperties}>
+          {/* Ripples while protection is on. */}
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100 sm:h-12 sm:w-12 ${isPaid ? "ms-live" : ""}`}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px] sm:h-[22px] sm:w-[22px]">
               <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
@@ -221,7 +226,7 @@ export default function PortalOverviewPage() {
           <div className="min-w-0">
             <p className="text-xs font-medium text-ink-600 sm:text-sm">Status</p>
             <span
-              className={`mt-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold leading-tight ring-1 sm:gap-1.5 sm:rounded-full sm:px-2.5 sm:py-1 sm:text-xs ${
+              className={`mt-1 inline-flex max-w-full items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold leading-tight ring-1 sm:gap-1.5 sm:rounded-full sm:px-2.5 sm:py-1 sm:text-xs ${
                 isPaid
                   ? "ms-live-pill bg-risk-low-bg text-risk-low ring-risk-low/30"
                   : inFreeMonth
@@ -238,7 +243,7 @@ export default function PortalOverviewPage() {
 
       {/* Protection checklist first, with account health as a ring beside it
           (ticking off the checklist is what raises the score). */}
-      <Card className="ms-settle mt-4 p-4 sm:px-5" style={{ "--i": 3 } as React.CSSProperties}>
+      <Card className="ms-settle mt-4 !p-4 sm:!px-5" style={{ "--i": 3 } as React.CSSProperties}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
           {!isProtected ? (
             <Link href="/portal/billing" className="group min-w-0 flex-1">
