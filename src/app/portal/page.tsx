@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
-import { HealthCheckHistory } from "@/components/portal/HealthCheckHistory";
+import { AccountsList } from "@/components/portal/AccountsList";
 import { ProtectionCelebration } from "@/components/portal/ProtectionCelebration";
 import { HealthRing } from "@/components/portal/HealthRing";
 import { CountUp } from "@/components/ui/CountUp";
@@ -27,47 +27,7 @@ import { CHECKLIST_DO } from "@/lib/protection-steps";
 import { coveredAccountIds } from "@/lib/portal/account-limits";
 import { CHECKLIST_TOTAL, fetchChecklistDone, healthWithChecklist } from "@/lib/portal/checklist";
 import type { InstagramStep } from "@/lib/instagram-links";
-import { displayHandle, profileUrl } from "@/lib/portal/profile-links";
-import { accountStatus } from "@/lib/portal/account-status";
-
-// Platform logo tile for the account rows.
-function PlatformIcon({ platform }: { platform: string }) {
-  const p = platform.toLowerCase();
-  if (p.includes("instagram")) {
-    return (
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f58529] sm:h-12 sm:w-12 via-[#dd2a7b] to-[#8134af] text-white">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" />
-        </svg>
-      </span>
-    );
-  }
-  if (p.includes("facebook")) {
-    return (
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1877f2] text-white sm:h-12 sm:w-12">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21h2.9Z" />
-        </svg>
-      </span>
-    );
-  }
-  return (
-    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-xs font-bold text-brand-700">
-      {platform.slice(0, 2).toUpperCase()}
-    </span>
-  );
-}
-
-// "2 days ago", "today" — when the account's health check was saved.
-function checkedAgo(iso: string): string {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 30) return `${days} days ago`;
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
+import { displayHandle } from "@/lib/portal/profile-links";
 
 export default function PortalOverviewPage() {
   const [accounts, setAccounts] = useState<PortalAccount[] | "loading">("loading");
@@ -342,104 +302,15 @@ export default function PortalOverviewPage() {
             + Add Account
           </ButtonLink>
         </div>
-        {accounts.length === 0 ? (
-          <Card className="mt-4 flex flex-col items-center gap-3 py-10 text-center">
-            <p className="text-sm text-ink-500">
-              {!isProtected
-                ? healthChecks.length
-                  ? "No protected accounts yet. Choose a package, then add accounts from your check history below."
-                  : "No protected accounts yet. Run a health check to see how safe your account is."
-                : healthChecks.length
-                  ? "No protected accounts yet. Add one from your check history below."
-                  : "No accounts added yet."}
-            </p>
-            {!isProtected && healthChecks.length ? (
-              <ButtonLink href="/portal/billing" size="sm">Choose a package</ButtonLink>
-            ) : (
-              <ButtonLink href="/portal/accounts/new" size="sm">Run an Account Health Check</ButtonLink>
-            )}
-          </Card>
-        ) : (
-          <div className="mt-4 space-y-3">
-            {accounts.map((account) => {
-              const isCovered = covered.has(account.id);
-              const st = accountStatus(account, isCovered);
-              const p = account.platform.toLowerCase();
-              return (
-                <Card key={account.id} className="flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-5">
-                  <PlatformIcon platform={account.platform} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold text-ink-900">
-                      {p.includes("instagram") ? "Instagram" : p.includes("facebook") ? "Facebook" : account.platform}
-                    </p>
-                    <p className="truncate text-sm text-ink-500">
-                      {displayHandle(account.platform, account.handle)}
-                      {profileUrl(account.platform, account.handle) ? (
-                        <a
-                          href={profileUrl(account.platform, account.handle) as string}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ml-2 font-semibold text-brand-700 hover:text-brand-800"
-                        >
-                          Open ↗
-                        </a>
-                      ) : null}
-                    </p>
-                  </div>
-                  <span
-                    title={st.hint ?? undefined}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 max-sm:px-2 max-sm:text-[11px] ${st.cls}`}
-                  >
-                    <span aria-hidden="true" className="max-sm:hidden">◆</span>
-                    {st.label}
-                  </span>
-                  <div className="hidden w-40 text-sm md:block">
-                    <p className="font-medium text-ink-800">Health {healthWithChecklist(account.health, doneCount)}/100</p>
-                    {account.createdAt && <p className="text-xs text-ink-500">Last check: {checkedAgo(account.createdAt)}</p>}
-                  </div>
-                  <Link
-                    href={`/portal/accounts/${account.id}`}
-                    className="shrink-0 rounded-xl border border-ink-200 px-3.5 py-2 text-sm font-semibold text-ink-900 sm:px-5 transition-colors hover:border-brand-400 hover:bg-ink-50"
-                  >
-                    View
-                  </Link>
-                </Card>
-              );
-            })}
-            {accounts.some((a) => a.verification === "pending" || a.verification === "rejected") ? (
-              <div className="space-y-1.5 px-1 pt-1">
-                {accounts.some((a) => a.verification === "pending") ? (
-                  <p className="text-xs text-ink-500">
-                    <span className="font-semibold text-brand-700">Checking:</span> we&apos;re confirming the account is active. It&apos;s protected as soon as we confirm, usually within a day.
-                  </p>
-                ) : null}
-                {accounts.some((a) => a.verification === "rejected") ? (
-                  <p className="text-xs text-ink-500">
-                    <span className="font-semibold text-risk-high">Not active:</span> we couldn&apos;t find the account active, so it isn&apos;t covered.{" "}
-                    <a href={recoveryWhatsappUrl("my account")} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline">
-                      Message us on WhatsApp
-                    </a>{" "}
-                    for a one-off recovery.
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        )}
+        <AccountsList
+          accounts={accounts}
+          checks={healthChecks}
+          covered={covered}
+          hasPackage={isProtected}
+          doneCount={doneCount}
+          onChanged={() => setReloadKey((k) => k + 1)}
+        />
       </div>
-
-      {/* Health check history */}
-      {healthChecks.length ? (
-        <div className="mt-10">
-          <HealthCheckHistory
-            checks={healthChecks}
-            accounts={accounts}
-            hasPackage={isProtected}
-            onProtected={() => setReloadKey((k) => k + 1)}
-            limit={5}
-          />
-        </div>
-      ) : null}
 
       {/* Recovery — handled on WhatsApp */}
       <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
