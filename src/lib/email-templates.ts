@@ -825,6 +825,42 @@ export function accountCheckEmail(opts: {
   `);
 }
 
+// Monthly compliance check: "due" on the client's package date, then one
+// "reminder" 7 days later if it still isn't done (Overdue after 14 days).
+export function monthlyCheckEmail(opts: {
+  name: string;
+  accounts: string[]; // e.g. "@shop.ng (Instagram)"
+  kind: "due" | "reminder";
+  checkUrl: string;
+  overdueOn: string; // e.g. "Mon, 5 Jan"
+}) {
+  const { name, overdueOn } = escapeOpts({ name: opts.name, overdueOn: opts.overdueOn });
+  const hi = `Hi ${firstNameOf(name) || "there"},`;
+  const list = opts.accounts
+    .map((a) => `<li style="margin:0 0 4px;color:${BRAND_DARK};font-size:15px;font-weight:600;">${escapeHtml(a)}</li>`)
+    .join("");
+  const many = opts.accounts.length > 1;
+  const reminder = opts.kind === "reminder";
+  return wrapper(`
+    <div style="margin-bottom:8px;">${reminder ? statusBadge("Reminder", "#b45309", "#fef3c7") : statusBadge("Monthly check", "#6d28d9", "#f3e8ff")}</div>
+    <h1 style="margin:16px 0 8px;color:${BRAND_DARK};font-size:22px;font-weight:700;line-height:1.3;">
+      ${reminder ? "Your monthly check is still waiting" : "Your monthly check is due"}
+    </h1>
+    <p style="margin:0 0 12px;color:${TEXT_MID};font-size:15px;line-height:1.7;">
+      ${hi} ${reminder ? "you haven't done this month's compliance check yet for" : "it's time for this month's compliance check on"} ${many ? "these accounts" : "this account"}:
+    </p>
+    <ul style="margin:0 0 16px;padding-left:20px;">${list}</ul>
+    <p style="margin:0 0 20px;color:${TEXT_MID};font-size:15px;line-height:1.7;">
+      It's 8 quick yes/no questions${many ? " that cover all your accounts at once" : ""} and takes about a minute. If anything's wrong, our team helps you fix it before it becomes a problem.
+      ${reminder ? `<strong style="color:${BRAND_DARK};">It shows as Overdue on ${overdueOn}</strong> if it isn't done by then.` : ""}
+    </p>
+    ${ctaButton("Do my monthly check", escapeHtml(opts.checkUrl))}
+    <p style="margin:16px 0 0;color:${TEXT_LIGHT};font-size:12px;line-height:1.6;">
+      You can also book a monthly team check from your dashboard: our team goes through your accounts with you on WhatsApp.
+    </p>
+  `);
+}
+
 // An automatic renewal charge on the client's saved card didn't go through.
 export function autopayFailedEmail(opts: {
   name: string;

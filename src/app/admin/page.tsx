@@ -6,6 +6,7 @@
 // platform figures (requests, platforms, agents, payments). Every number
 // comes from /api/admin/dashboard (real rows, nothing invented).
 
+import { MonthlyChecksStrip } from "@/components/admin/MonthlyChecksStrip";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { PaymentStatusBadge } from "@/components/portal/PaymentStatusBadge";
@@ -239,6 +240,8 @@ export default function AdminDashboardPage() {
         <StatTile label="Revenue" value={formatNaira(stats.totalRevenueKobo)} tone="orange" icon="money" hint={delta(stats.totalRevenueDeltaPct)} href="/admin/payments" />
         <StatTile label="Clients" value={stats.totalClients} tone="ink" icon="users" href="/admin/clients" className="col-span-2 sm:col-span-1" />
       </section>
+
+      <MonthlyChecksStrip />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_1fr] xl:items-start">
         {/* Needs attention */}

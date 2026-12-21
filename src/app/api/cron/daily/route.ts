@@ -16,6 +16,10 @@
 //     weren't paid (declined, or the page was closed): ask Paystack what
 //     happened and email the client once with a "Try again" button
 //     (payment_attempts, migration 026). Skips anyone who paid since.
+//  5. Monthly compliance checks — on each client's package date, one email
+//     listing the protected accounts whose check is due; 7 days later one
+//     reminder if it still isn't done (it shows Overdue after 14 days).
+//     Once each per account per month (monthly_checks, migration 027).
 
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
@@ -24,6 +28,7 @@ import { sendCaseUpdateEmail } from "@/lib/email/case-update";
 import { sendStaffAlert } from "@/lib/email/staff-alert";
 import {
   eligibilityFollowupEmail,
+  monthlyCheckEmail,
   eligibilityFollowupSubject,
   packageRenewalEmail,
   protectionFollowupEmail,
@@ -38,6 +43,9 @@ import { unsubscribeUrl } from "@/lib/server/unsubscribe";
 import { senderFrom } from "@/lib/server/sender";
 import { paystackEnabled, verifyPaystackTransaction } from "@/lib/server/paystack";
 import { markPaymentAttempt, notifyPaymentNotCompleted } from "@/lib/server/payment-attempts";
+import { loadMonthlyChecks, type AccountCheck } from "@/lib/server/monthly-checks";
+import { OVERDUE_AFTER_DAYS, REMINDER_AFTER_DAYS, addDays, prettyDate } from "@/lib/portal/monthly-checks";
+import { displayHandle } from "@/lib/portal/profile-links";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +61,7 @@ export async function GET(request: Request) {
     followups: { sent: 0, skipped: 0, failed: 0 },
     renewals: { sent: 0, skipped: 0, failed: 0 },
     unfinishedPayments: { emailed: 0, paid: 0, pending: 0 },
+    monthlyChecks: { due: 0, reminders: 0, failed: 0 },
   };
 
   // ── 1. Overdue balances ────────────────────────────────────────────
@@ -351,6 +360,81 @@ export async function GET(request: Request) {
         if (sent) result.unfinishedPayments.emailed++;
       } else {
         result.unfinishedPayments.pending++; // still in progress — look again tomorrow
+      }
+    }
+  }
+
+  // ── 5. Monthly compliance checks ──────────────────────────────────
+  const monthly = await loadMonthlyChecks(admin).catch((e) => {
+    console.error("[cron] monthly checks load failed (migration 027 not run?):", e);
+    return { ready: false as const };
+  });
+  if (monthly.ready) {
+    const site = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
+    const nowIso = new Date().toISOString();
+    // Claim each account's email first (once per account per month), then
+    // send one email per client listing their accounts.
+    const groups = new Map<string, { userId: string; kind: "due" | "reminder"; checks: AccountCheck[] }>();
+    for (const c of monthly.checks) {
+      if (c.state.key !== "due") continue;
+      const kind: "due" | "reminder" | null =
+        c.state.daysLate < REMINDER_AFTER_DAYS ? (c.row?.notified_at ? null : "due") : c.row?.reminded_at ? null : "reminder";
+      if (!kind) continue;
+      const column = kind === "due" ? "notified_at" : "reminded_at";
+      let claimed = false;
+      if (c.row) {
+        const { data } = await admin
+          .from("monthly_checks")
+          .update({ [column]: nowIso })
+          .eq("id", c.row.id)
+          .is(column, null)
+          .is("submitted_at", null)
+          .select("id")
+          .maybeSingle();
+        claimed = !!data;
+      } else {
+        const { data, error } = await admin
+          .from("monthly_checks")
+          .insert({ account_id: c.accountId, user_id: c.userId, due_on: c.dueOn, [column]: nowIso })
+          .select("id")
+          .maybeSingle();
+        if (error && error.code !== "23505") console.error("[cron] monthly check claim failed:", error.message);
+        claimed = !!data;
+      }
+      if (!claimed) continue;
+      const key = `${c.userId}:${kind}`;
+      const g = groups.get(key) ?? { userId: c.userId, kind, checks: [] };
+      g.checks.push(c);
+      groups.set(key, g);
+    }
+    for (const g of groups.values()) {
+      const { data: userData } = await admin.auth.admin.getUserById(g.userId);
+      const user = userData?.user;
+      if (!user?.email || !resendKey) {
+        result.monthlyChecks.failed++;
+        continue;
+      }
+      const first = g.checks[0];
+      const checkUrl = `${site}/portal/monthly-check`;
+      try {
+        const { error } = await new Resend(resendKey).emails.send({
+          from: senderFrom(),
+          to: user.email,
+          subject: g.kind === "due" ? "Your monthly MetaShield check is due" : "Reminder: your monthly MetaShield check",
+          html: monthlyCheckEmail({
+            name: (user.user_metadata?.full_name as string | undefined) || "",
+            accounts: g.checks.map((c) => `${displayHandle(c.platform, c.handle)} (${c.platform})`),
+            kind: g.kind,
+            checkUrl,
+            overdueOn: prettyDate(addDays(first.dueOn, OVERDUE_AFTER_DAYS)),
+          }),
+        });
+        if (error) throw new Error(error.message);
+        if (g.kind === "due") result.monthlyChecks.due++;
+        else result.monthlyChecks.reminders++;
+      } catch (e) {
+        console.error("[cron] monthly check email failed:", e);
+        result.monthlyChecks.failed++;
       }
     }
   }

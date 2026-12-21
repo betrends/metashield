@@ -8,6 +8,7 @@ import { AccountsList } from "@/components/portal/AccountsList";
 import { ProtectionCelebration } from "@/components/portal/ProtectionCelebration";
 import { HealthRing } from "@/components/portal/HealthRing";
 import { CountUp } from "@/components/ui/CountUp";
+import { MonthlyChecksCard } from "@/components/portal/MonthlyChecksCard";
 import {
   autoProtectFromHistory,
   fetchAccounts,
@@ -243,6 +244,9 @@ export default function PortalOverviewPage() {
           </div>
         </Card>
       )}
+
+      {/* Monthly compliance check + team check booking (protected accounts only) */}
+      {isProtected ? <MonthlyChecksCard /> : null}
 
       {/* Protection checklist first, with account health as a ring beside it
           (ticking off the checklist is what raises the score). */}

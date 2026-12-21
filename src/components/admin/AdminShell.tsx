@@ -12,6 +12,7 @@ const adminNavItems = [
   { label: "Recovery Requests", href: "/admin/cases", icon: "folder" },
   { label: "Clients", href: "/admin/clients", icon: "users" },
   { label: "Protected accounts", href: "/admin/protected", icon: "shield" },
+  { label: "Monthly checks", href: "/admin/monthly-checks", icon: "calendar" },
   { label: "Documents", href: "/admin/documents", icon: "doc" },
   { label: "Agents", href: "/admin/agents", icon: "headset" },
   { label: "Agent View", href: "/admin/agent-dashboard", icon: "grid" },
@@ -40,6 +41,14 @@ function NavIcon({ name }: { name: string }) {
         <svg {...common}>
           <path d="M12 3 5 6v5.5c0 4.4 2.9 7.8 7 9 4.1-1.2 7-4.6 7-9V6l-7-3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
           <path d="m9 12 2.2 2.2L15.5 10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "calendar":
+      return (
+        <svg {...common}>
+          <rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="1.7" />
+          <path d="M4 10h16M8.5 3v4M15.5 3v4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="m9.5 14.5 1.8 1.8 3.4-3.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "grid":
