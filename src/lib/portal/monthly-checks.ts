@@ -179,7 +179,8 @@ export function prettyDate(date: string): string {
 }
 
 // What the client sees for each state.
-export function monthlyStateLabel(state: MonthlyState): { label: string; cls: string; hint: string } {
+export function monthlyStateLabel(state: MonthlyState, many = false): { label: string; cls: string; hint: string } {
+  const acct = many ? "accounts" : "account";
   switch (state.key) {
     case "due":
       return {
@@ -191,7 +192,7 @@ export function monthlyStateLabel(state: MonthlyState): { label: string; cls: st
       return {
         label: "Overdue",
         cls: "bg-risk-high-bg text-risk-high ring-risk-high/30",
-        hint: `Was due ${prettyDate(state.dueOn)} (${state.daysLate} days ago). Please do it now so we can keep your account protected.`,
+        hint: `Was due ${prettyDate(state.dueOn)} (${state.daysLate} days ago). Please do it now so we can keep your ${acct} protected.`,
       };
     case "reviewing":
       return {
@@ -200,7 +201,7 @@ export function monthlyStateLabel(state: MonthlyState): { label: string; cls: st
         hint:
           state.flagged > 0
             ? `Thanks. You answered "No" to ${state.flagged} ${state.flagged === 1 ? "question" : "questions"}; our team will contact you on WhatsApp.`
-            : "Thanks. Our team is confirming the account is still live.",
+            : `Thanks. Our team is confirming your ${acct} ${many ? "are" : "is"} still live.`,
       };
     case "passed":
       return {
@@ -221,6 +222,22 @@ export function monthlyStateLabel(state: MonthlyState): { label: string; cls: st
         hint: `Your next monthly check is ${prettyDate(state.nextDueOn)}.`,
       };
   }
+}
+
+// One status for all of a client's accounts: the most urgent one wins.
+const STATE_ORDER: MonthlyState["key"][] = ["overdue", "due", "issue", "reviewing", "passed", "upcoming"];
+export function overallMonthlyState(states: MonthlyState[]): MonthlyState | null {
+  for (const key of STATE_ORDER) {
+    const s = states.find((x) => x.key === key);
+    if (s) return s;
+  }
+  return null;
+}
+
+// Which month's check a state belongs to (used to hide the dashboard card
+// until the next one comes due).
+export function monthlyPeriod(state: MonthlyState): string {
+  return state.key === "upcoming" ? state.nextDueOn : state.dueOn;
 }
 
 // ── Monthly team check booking ────────────────────────────────────────

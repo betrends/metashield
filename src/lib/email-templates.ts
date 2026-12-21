@@ -851,7 +851,7 @@ export function monthlyCheckEmail(opts: {
     </p>
     <ul style="margin:0 0 16px;padding-left:20px;">${list}</ul>
     <p style="margin:0 0 20px;color:${TEXT_MID};font-size:15px;line-height:1.7;">
-      It's 8 quick yes/no questions${many ? " for each account" : ""} and takes about a minute. If anything's wrong, our team helps you fix it before it becomes a problem.
+      It's 8 quick yes/no questions${many ? " that cover all your accounts at once" : ""} and takes about a minute. If anything's wrong, our team helps you fix it before it becomes a problem.
       ${reminder ? `<strong style="color:${BRAND_DARK};">It shows as Overdue on ${overdueOn}</strong> if it isn't done by then.` : ""}
     </p>
     ${ctaButton("Do my monthly check", escapeHtml(opts.checkUrl))}

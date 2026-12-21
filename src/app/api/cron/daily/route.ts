@@ -415,7 +415,7 @@ export async function GET(request: Request) {
         continue;
       }
       const first = g.checks[0];
-      const checkUrl = g.checks.length === 1 ? `${site}/portal/monthly-check/${first.accountId}` : `${site}/portal`;
+      const checkUrl = `${site}/portal/monthly-check`;
       try {
         const { error } = await new Resend(resendKey).emails.send({
           from: senderFrom(),

@@ -1,7 +1,7 @@
 // The signed-in client's monthly checks.
 //   GET  → each protected account's check (due / overdue / reviewing / passed …)
 //          and this month's team check booking.
-//   POST { accountId, answers } → submit this month's check for one account.
+//   POST { answers } → submit this month's check for every account that's due.
 
 import { NextResponse } from "next/server";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
@@ -77,36 +77,44 @@ export async function POST(request: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "not_signed_in" }, { status: 401 });
 
-  const body = (await request.json().catch(() => null)) as { accountId?: unknown; answers?: unknown } | null;
-  const accountId = typeof body?.accountId === "string" ? body.accountId : "";
+  // One set of answers covers every account whose check is due (or the
+  // accounts listed in accountIds / accountId, if given).
+  const body = (await request.json().catch(() => null)) as
+    | { accountId?: unknown; accountIds?: unknown; answers?: unknown }
+    | null;
+  const asked = Array.isArray(body?.accountIds)
+    ? body.accountIds.filter((x): x is string => typeof x === "string")
+    : typeof body?.accountId === "string"
+      ? [body.accountId]
+      : null;
   const answers = parseAnswers(body?.answers);
-  if (!accountId || !answers) return NextResponse.json({ error: "Please answer every question." }, { status: 400 });
+  if (!answers) return NextResponse.json({ error: "Please answer every question." }, { status: 400 });
 
   const admin = createAdminClient();
   const result = await loadMonthlyChecks(admin, { userId: user.id });
   if (!result.ready) return NextResponse.json({ error: "Monthly checks aren't switched on yet." }, { status: 503 });
-  const check = result.checks.find((c) => c.accountId === accountId);
-  if (!check) return NextResponse.json({ error: "This account isn't protected by your package." }, { status: 404 });
-  if (!needsClientAction(check.state)) {
-    return NextResponse.json({ error: "There's no check due for this account right now." }, { status: 409 });
+  const due = result.checks.filter(
+    (c) => needsClientAction(c.state) && (!asked || asked.includes(c.accountId)),
+  );
+  if (!due.length) {
+    return NextResponse.json({ error: "There's no check due right now." }, { status: 409 });
   }
 
+  const submittedAt = new Date().toISOString();
   const { error } = await admin.from("monthly_checks").upsert(
-    {
-      account_id: accountId,
+    due.map((c) => ({
+      account_id: c.accountId,
       user_id: user.id,
-      due_on: check.dueOn,
+      due_on: c.dueOn,
       answers,
-      submitted_at: new Date().toISOString(),
+      submitted_at: submittedAt,
       team_status: "waiting",
-    },
+    })),
     { onConflict: "account_id,due_on" },
   );
   if (error) {
     console.error("[monthly-checks] submit failed:", error);
     return NextResponse.json({ error: "Couldn't save your answers. Please try again." }, { status: 500 });
   }
-  const after = await loadMonthlyChecks(admin, { userId: user.id });
-  const state = after.ready ? after.checks.find((c) => c.accountId === accountId)?.state ?? null : null;
-  return NextResponse.json({ ok: true, state });
+  return NextResponse.json({ ok: true, checked: due.length });
 }
