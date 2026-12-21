@@ -167,95 +167,86 @@ export default function PortalOverviewPage() {
         </div>
       </div>
 
-      {/* Summary: protected accounts, plan, status */}
-      <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
-        <Link href="/portal/accounts" className="ms-settle group" style={{ "--i": 0 } as React.CSSProperties}>
-          <Card className="flex h-full flex-col items-center gap-1.5 !px-2 !py-3.5 text-center transition-colors group-hover:border-brand-300 sm:flex-row sm:items-center sm:gap-4 sm:!p-5 sm:text-left">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100 sm:h-12 sm:w-12">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px] sm:h-[22px] sm:w-[22px]">
-                <circle cx="12" cy="8" r="3.4" stroke="currentColor" strokeWidth="1.7" />
-                <path d="M5 20c1-3.6 4-5.2 7-5.2s6 1.6 7 5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      {/* Protection status: one card that says where they stand */}
+      {isProtected ? (
+        <Link
+          href="/portal/accounts"
+          className="ms-settle ms-dark group mt-6 block overflow-hidden rounded-3xl bg-[radial-gradient(120%_140%_at_0%_0%,#2d55c4_0%,#14275f_52%,#0c1842_100%)] p-5 text-white shadow-lg shadow-ink-900/20 ring-1 ring-white/10 sm:p-6"
+          style={{ "--i": 0 } as React.CSSProperties}
+        >
+          <div className="flex items-center gap-4">
+            <span className="ms-live ms-live-light relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                <path d="m8.5 12.2 2.4 2.4 4.6-4.9" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-ink-600 sm:text-sm">
-                Protected<span className="hidden sm:inline"> accounts</span>
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-2 text-xl font-semibold sm:text-2xl">
+                {isPaid ? "You're protected" : "Free trial active"}
+                <span aria-hidden="true" className="ms-live-dot text-[#7ee2b8]" />
               </p>
-              <p className="text-2xl font-semibold leading-tight text-ink-900 sm:mt-0.5 sm:text-3xl">
-                <CountUp value={covered.size} />
-              </p>
-            </div>
-          </Card>
-        </Link>
-        <Link href="/portal/billing" className="ms-settle group" style={{ "--i": 1 } as React.CSSProperties}>
-          <Card className="flex h-full flex-col items-center gap-1.5 !px-2 !py-3.5 text-center transition-colors group-hover:border-brand-300 sm:flex-row sm:items-center sm:gap-4 sm:!p-5 sm:text-left">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100 sm:h-12 sm:w-12">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px] sm:h-[22px] sm:w-[22px]">
-                <path d="m12 3 8.5 4.5L12 12 3.5 7.5 12 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                <path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-ink-600 sm:text-sm">Plan</p>
-              <p className="truncate text-base font-semibold leading-tight text-ink-900 sm:mt-0.5 sm:text-xl">{isProtected ? planShort : "None yet"}</p>
-              <p className="text-[11px] leading-snug text-ink-500 sm:text-xs">
-                {isProtected
-                  ? inFreeMonth
-                    ? `Free trial${renewDate ? ` · ends ${renewDate}` : ""}`
-                    : renewDate
-                      ? `Renews ${renewDate}`
-                      : "No renewal needed"
-                  : (
-                    <>
-                      <span className="sm:hidden">Pick one →</span>
-                      <span className="hidden sm:inline">Choose a package →</span>
-                    </>
-                  )}
+              <p className="mt-0.5 text-sm text-white/70">
+                {planShort} package
+                {renewDate ? ` · ${inFreeMonth ? "ends" : "renews"} ${renewDate}` : " · no renewal needed"}
               </p>
             </div>
-          </Card>
+            <span className="hidden shrink-0 text-sm font-semibold text-white/70 group-hover:text-white sm:inline">My accounts →</span>
+          </div>
+          <div className="mt-5 grid grid-cols-3 divide-x divide-white/10 rounded-2xl bg-white/[0.06] ring-1 ring-white/10">
+            {[
+              { label: "Protected", value: covered.size, tone: "text-white" },
+              { label: "Being checked", value: accounts.filter((x) => x.verification === "pending").length, tone: "text-[#b9ccff]" },
+              {
+                label: "Not covered",
+                value: accounts.filter((x) => x.verification !== "pending" && x.verification !== "rejected" && !covered.has(x.id)).length,
+                tone: "text-[#ffd48a]",
+              },
+            ].map((stat) => (
+              <div key={stat.label} className="px-2 py-3 text-center sm:py-4">
+                <p className={`text-2xl font-semibold leading-none sm:text-3xl ${stat.value ? stat.tone : "text-white/35"}`}>
+                  <CountUp value={stat.value} />
+                </p>
+                <p className="mt-1.5 text-[11px] font-medium text-white/60 sm:text-xs">{stat.label}</p>
+              </div>
+            ))}
+          </div>
         </Link>
-        <Card className="ms-settle flex h-full flex-col items-center gap-1.5 !px-2 !py-3.5 text-center sm:flex-row sm:items-center sm:gap-4 sm:!p-5 sm:text-left" style={{ "--i": 2 } as React.CSSProperties}>
-          {/* Ripples while protection is on. */}
-          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100 sm:h-12 sm:w-12 ${isPaid ? "ms-live" : ""}`}>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px] sm:h-[22px] sm:w-[22px]">
-              <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-              <path d="m8.5 12.2 2.4 2.4 4.6-4.9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-ink-600 sm:text-sm">Status</p>
-            <span
-              className={`mt-1 inline-flex max-w-full items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold leading-tight ring-1 sm:gap-1.5 sm:rounded-full sm:px-2.5 sm:py-1 sm:text-xs ${
-                isPaid
-                  ? "ms-live-pill bg-risk-low-bg text-risk-low ring-risk-low/30"
-                  : inFreeMonth
-                    ? "bg-brand-50 text-brand-700 ring-brand-200"
-                    : "bg-ink-100 text-ink-600 ring-ink-200"
-              }`}
-            >
-              {isPaid ? <span aria-hidden="true" className="ms-live-dot" /> : <span aria-hidden="true" className="hidden sm:inline">◆</span>}
-              {isPaid ? "Active" : inFreeMonth ? "Free trial" : "Not protected"}
-            </span>
+      ) : (
+        <Card className="ms-settle mt-6 !p-5 sm:!p-6" style={{ "--i": 0 } as React.CSSProperties}>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-1 items-center gap-4">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink-100 text-ink-400 ring-1 ring-ink-200">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                  <path d="M12 8v5M12 16.2v.3" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <p className="text-xl font-semibold text-ink-900">Not protected yet</p>
+                <p className="mt-0.5 text-sm text-ink-600">
+                  A package protects your accounts and includes recovery at no extra cost. From ₦10,000/month (≈ $7).
+                </p>
+              </div>
+            </div>
+            <ButtonLink href="/portal/billing" className="shrink-0">
+              Choose a package
+            </ButtonLink>
           </div>
         </Card>
-      </div>
+      )}
 
       {/* Protection checklist first, with account health as a ring beside it
           (ticking off the checklist is what raises the score). */}
-      <Card className="ms-settle mt-4 !p-4 sm:!px-5" style={{ "--i": 3 } as React.CSSProperties}>
+      <Card className="ms-settle mt-4 !p-4 sm:!px-5" style={{ "--i": 1 } as React.CSSProperties}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
           {!isProtected ? (
-            <Link href="/portal/billing" className="group min-w-0 flex-1">
-              <p className="text-sm font-semibold text-ink-900">Protect your accounts</p>
-              <p className="mt-0.5 text-sm text-ink-600">
-                Monthly checks, your protection checklist, and account recovery at no extra cost if anything happens.
-                From ₦10,000/month (≈ $7).
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-ink-600">Protection checklist</p>
+              <p className="mt-1 text-sm text-ink-500">
+                Six steps that make your accounts much harder to hack or restrict. Unlocks with a package.
               </p>
-              <span className="mt-2.5 inline-flex rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white group-hover:bg-brand-700">
-                Choose a package
-              </span>
-            </Link>
+            </div>
           ) : (
             <Link href="/portal/checklist" className="group min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
@@ -301,7 +292,7 @@ export default function PortalOverviewPage() {
       </Card>
 
       {/* My Accounts */}
-      <div className="ms-settle mt-10" style={{ "--i": 4 } as React.CSSProperties}>
+      <div className="ms-settle mt-10" style={{ "--i": 2 } as React.CSSProperties}>
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-ink-900">My Accounts</h2>
           <ButtonLink href="/portal/accounts/new" size="sm">
