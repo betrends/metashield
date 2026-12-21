@@ -193,24 +193,32 @@ export default function PortalOverviewPage() {
             </div>
             <span className="hidden shrink-0 text-sm font-semibold text-white/70 group-hover:text-white sm:inline">My accounts →</span>
           </div>
-          <div className="mt-5 grid grid-cols-3 divide-x divide-white/10 rounded-2xl bg-white/[0.06] ring-1 ring-white/10">
-            {[
-              { label: "Protected", value: covered.size, tone: "text-white" },
-              { label: "Being checked", value: accounts.filter((x) => x.verification === "pending").length, tone: "text-[#b9ccff]" },
+          {(() => {
+            // "Being checked" and "Not covered" only show while they apply.
+            const stats = [
+              { label: "Protected", value: covered.size, tone: "text-white", always: true },
+              { label: "Being checked", value: accounts.filter((x) => x.verification === "pending").length, tone: "text-[#b9ccff]", always: false },
               {
                 label: "Not covered",
                 value: accounts.filter((x) => x.verification !== "pending" && x.verification !== "rejected" && !covered.has(x.id)).length,
                 tone: "text-[#ffd48a]",
+                always: false,
               },
-            ].map((stat) => (
-              <div key={stat.label} className="px-2 py-3 text-center sm:py-4">
-                <p className={`text-2xl font-semibold leading-none sm:text-3xl ${stat.value ? stat.tone : "text-white/35"}`}>
-                  <CountUp value={stat.value} />
-                </p>
-                <p className="mt-1.5 text-[11px] font-medium text-white/60 sm:text-xs">{stat.label}</p>
+            ].filter((st) => st.always || st.value > 0);
+            const cols = stats.length === 3 ? "grid-cols-3" : stats.length === 2 ? "grid-cols-2" : "grid-cols-1";
+            return (
+              <div className={`mt-5 grid ${cols} divide-x divide-white/10 rounded-2xl bg-white/[0.06] ring-1 ring-white/10`}>
+                {stats.map((stat) => (
+                  <div key={stat.label} className="px-2 py-3 text-center sm:py-4">
+                    <p className={`text-2xl font-semibold leading-none sm:text-3xl ${stat.value ? stat.tone : "text-white/35"}`}>
+                      <CountUp value={stat.value} />
+                    </p>
+                    <p className="mt-1.5 text-[11px] font-medium text-white/60 sm:text-xs">{stat.label}</p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            );
+          })()}
         </Link>
       ) : (
         <Card className="ms-settle mt-6 !p-5 sm:!p-6" style={{ "--i": 0 } as React.CSSProperties}>
