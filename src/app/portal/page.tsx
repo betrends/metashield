@@ -211,8 +211,9 @@ export default function PortalOverviewPage() {
           </Card>
         </Link>
         <Card className="ms-settle flex h-full flex-col items-start gap-1 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-5" style={{ "--i": 2 } as React.CSSProperties}>
-          <span className={`hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 sm:flex text-brand-700 ring-1 ring-brand-100 ${isPaid ? "ms-live" : ""}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          {/* The shield shows on phones too, and ripples while protection is on. */}
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100 sm:h-12 sm:w-12 ${isPaid ? "ms-live" : ""}`}>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px] sm:h-[22px] sm:w-[22px]">
               <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
               <path d="m8.5 12.2 2.4 2.4 4.6-4.9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
