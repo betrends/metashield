@@ -94,7 +94,7 @@ export function MonthlyChecksCard() {
 
       {/* Monthly team check: bookable from the 1st of each month */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-50 px-4 py-3 ring-1 ring-brand-100">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[13rem] flex-1">
           <p className="text-sm font-semibold text-ink-900">Monthly team check</p>
           <p className="mt-0.5 text-xs text-ink-600">
             {!booking || booking.status === "cancelled"
