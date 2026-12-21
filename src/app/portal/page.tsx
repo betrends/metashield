@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { HealthCheckHistory } from "@/components/portal/HealthCheckHistory";
 import { ProtectionCelebration } from "@/components/portal/ProtectionCelebration";
 import { HealthRing } from "@/components/portal/HealthRing";
+import { CountUp } from "@/components/ui/CountUp";
 import {
   autoProtectFromHistory,
   fetchAccounts,
@@ -208,7 +209,7 @@ export default function PortalOverviewPage() {
 
       {/* Summary: protected accounts, plan, status */}
       <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
-        <Link href="/portal/accounts" className="group">
+        <Link href="/portal/accounts" className="ms-settle group" style={{ "--i": 0 } as React.CSSProperties}>
           <Card className="flex h-full flex-col items-start gap-1 p-3 transition-colors group-hover:border-brand-300 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
             <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 sm:flex text-brand-700 ring-1 ring-brand-100">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -220,11 +221,13 @@ export default function PortalOverviewPage() {
               <p className="text-xs font-medium text-ink-600 sm:text-sm">
                 Protected<span className="hidden sm:inline"> accounts</span>
               </p>
-              <p className="mt-0.5 text-2xl font-semibold text-ink-900 sm:text-3xl">{covered.size}</p>
+              <p className="mt-0.5 text-2xl font-semibold text-ink-900 sm:text-3xl">
+                <CountUp value={covered.size} />
+              </p>
             </div>
           </Card>
         </Link>
-        <Link href="/portal/billing" className="group">
+        <Link href="/portal/billing" className="ms-settle group" style={{ "--i": 1 } as React.CSSProperties}>
           <Card className="flex h-full flex-col items-start gap-1 p-3 transition-colors group-hover:border-brand-300 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
             <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 sm:flex text-brand-700 ring-1 ring-brand-100">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -247,8 +250,8 @@ export default function PortalOverviewPage() {
             </div>
           </Card>
         </Link>
-        <Card className="flex h-full flex-col items-start gap-1 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 sm:flex text-brand-700 ring-1 ring-brand-100">
+        <Card className="ms-settle flex h-full flex-col items-start gap-1 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-5" style={{ "--i": 2 } as React.CSSProperties}>
+          <span className={`hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 sm:flex text-brand-700 ring-1 ring-brand-100 ${isPaid ? "ms-live" : ""}`}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
               <path d="m8.5 12.2 2.4 2.4 4.6-4.9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -265,7 +268,7 @@ export default function PortalOverviewPage() {
                     : "bg-ink-100 text-ink-600 ring-ink-200"
               }`}
             >
-              <span aria-hidden="true" className={isPaid ? "" : "hidden sm:inline"}>◆</span>
+              {isPaid ? <span aria-hidden="true" className="ms-live-dot" /> : <span aria-hidden="true" className="hidden sm:inline">◆</span>}
               {isPaid ? "Active" : inFreeMonth ? "Free trial" : "Not protected"}
             </span>
           </div>
@@ -274,7 +277,7 @@ export default function PortalOverviewPage() {
 
       {/* Protection checklist first, with account health as a ring beside it
           (ticking off the checklist is what raises the score). */}
-      <Card className="mt-4 p-4 sm:px-5">
+      <Card className="ms-settle mt-4 p-4 sm:px-5" style={{ "--i": 3 } as React.CSSProperties}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
           {!isProtected ? (
             <Link href="/portal/billing" className="group min-w-0 flex-1">
@@ -296,16 +299,20 @@ export default function PortalOverviewPage() {
                 </p>
               </div>
               <p className="mt-1 text-2xl font-semibold text-ink-900">
-                {doneCount}
+                <CountUp value={doneCount} duration={700} delay={400} />
                 <span className="text-sm font-normal text-ink-400"> of {CHECKLIST_TOTAL} done</span>
               </p>
               <div className="mt-2 flex gap-1.5" aria-hidden="true">
-                {CHECKLIST_DO.map((step) => (
-                  <span
-                    key={step.ig}
-                    className={`h-2 flex-1 rounded-full transition-colors duration-500 ${checklistDone.has(step.ig) ? "bg-risk-low" : "bg-ink-100"}`}
-                  />
-                ))}
+                {CHECKLIST_DO.map((step) => {
+                  const k = CHECKLIST_DO.filter((x) => checklistDone.has(x.ig)).findIndex((x) => x.ig === step.ig);
+                  return (
+                    <span key={step.ig} className="h-2 flex-1 overflow-hidden rounded-full bg-ink-100">
+                      {k >= 0 ? (
+                        <span className="ms-bar-fill block h-full w-full rounded-full bg-risk-low" style={{ "--k": k } as React.CSSProperties} />
+                      ) : null}
+                    </span>
+                  );
+                })}
               </div>
             </Link>
           )}
@@ -328,7 +335,7 @@ export default function PortalOverviewPage() {
       </Card>
 
       {/* My Accounts */}
-      <div className="mt-10">
+      <div className="ms-settle mt-10" style={{ "--i": 4 } as React.CSSProperties}>
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-ink-900">My Accounts</h2>
           <ButtonLink href="/portal/accounts/new" size="sm">

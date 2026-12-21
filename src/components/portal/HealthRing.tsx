@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { CountUp } from "@/components/ui/CountUp";
 
 const R = 34;
 const C = 2 * Math.PI * R;
@@ -59,7 +60,7 @@ export function HealthRing({
           />
         </svg>
         <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-          <span className={`${size === "sm" ? "text-lg" : "text-2xl"} font-semibold text-ink-900`}>{has ? score : "—"}</span>
+          <span className={`${size === "sm" ? "text-lg" : "text-2xl"} font-semibold text-ink-900`}>{has ? <CountUp value={score} duration={1200} delay={0} /> : "—"}</span>
           {has && size === "md" ? <span className="mt-0.5 text-[10px] font-medium text-ink-400">/100</span> : null}
         </span>
       </span>
