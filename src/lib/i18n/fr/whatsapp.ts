@@ -26,10 +26,8 @@ export const whatsapp: Record<string, string> = {
   "MetaShield Elite": "MetaShield Elite",
   "Your protection checklist": "Votre liste de protection",
   "Protected": "Protégé",
-  "Selfie verification added": "Vérification par selfie ajoutée",
-  "Date of birth is correct": "Date de naissance correcte",
-  "Unknown devices logged out": "Appareils inconnus déconnectés",
-  "Two-factor authentication on": "Double authentification activée",
+  "Your protection": "Votre protection",
+  "Package active": "Forfait actif",
   "🛡️ Locked out later? Message us on WhatsApp — recovery is included in your package.":
     "🛡️ Bloqué plus tard ? Écrivez-nous sur WhatsApp — la récupération est incluse dans votre forfait.",
   "🛡️ Recovery": "🛡️ Récupération",
@@ -43,8 +41,8 @@ export const whatsapp: Record<string, string> = {
   "Watch, Elite or Business, from ₦10,000/month (≈ $7). Account recovery is included.":
     "Watch, Elite ou Business, à partir de 10 000 ₦/mois (≈ 7 $). La récupération de compte est incluse.",
   "Do your protection checklist": "Faites votre liste de protection",
-  "We email you the must-do steps: selfie verification, the right date of birth, checking logged-in devices and more.":
-    "Nous vous envoyons par e-mail les étapes indispensables : vérification par selfie, bonne date de naissance, contrôle des appareils connectés, etc.",
+  "After you subscribe, we send you the must-do steps to secure your account.":
+    "Après votre abonnement, nous vous envoyons les étapes indispensables pour sécuriser votre compte.",
   "Regular security checks": "Contrôles de sécurité réguliers",
   "We check your account security and help you fix weak spots before they become a problem.":
     "Nous vérifions la sécurité de votre compte et vous aidons à corriger les points faibles avant qu'ils ne posent problème.",
