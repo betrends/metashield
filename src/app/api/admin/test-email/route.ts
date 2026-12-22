@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getAdminRole } from "@/lib/admin/auth";
 import { withSenderName } from "@/lib/server/sender";
 import { getPlan, isPlanId } from "@/lib/portal/billing";
-import { packageEndedEmail } from "@/lib/email-templates";
+import { healthCheckResultsEmail, healthCheckResultsSubject, packageEndedEmail } from "@/lib/email-templates";
 import { sendPaymentNotCompletedEmail } from "@/lib/server/payment-attempts";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -12,6 +12,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 //   /api/admin/test-email?sample=payment&to=…  → both "payment not completed" emails
 //                                                (declined card + unfinished), exactly as
 //                                                clients get them, marked [Sample].
+//   /api/admin/test-email?sample=health&to=…   → health check results email (no package)
 //   /api/admin/test-email?sample=ended&to=…    → the "sad to see you go" email sent
 //                                                when a package ends without renewal.
 export async function GET(request: Request) {
@@ -40,6 +41,39 @@ export async function GET(request: Request) {
     }
     if (!sent.length) return NextResponse.json({ error: "Email could not be sent" }, { status: 500 });
     return NextResponse.json({ ok: true, to, sent, tryAgainLink: `${siteUrl}/portal/billing?plan=${planId}` });
+  }
+
+  if (url.searchParams.get("sample") === "health") {
+    const to = (url.searchParams.get("to") ?? "").trim();
+    if (!EMAIL_RE.test(to)) return NextResponse.json({ error: "Add a valid email: &to=you@example.com" }, { status: 400 });
+    const siteUrl = process.env.NEXT_PUBLIC_APP_URL || url.origin;
+    const sample = { handle: "@yourbusiness", health: 58, level: "medium" as const };
+    try {
+      const { Resend } = await import("resend");
+      const { error } = await new Resend(apiKey).emails.send({
+        from: fromAddress,
+        to,
+        subject: `[Sample] ${healthCheckResultsSubject(sample)}`,
+        html: healthCheckResultsEmail({
+          ...sample,
+          name: "",
+          platform: "Instagram",
+          categories: [
+            { label: "Account status", level: "low" },
+            { label: "Policy compliance", level: "medium" },
+            { label: "Security", level: "high" },
+            { label: "Advertising", level: "low" },
+            { label: "Business assets", level: "medium" },
+          ],
+          subscribeUrl: `${siteUrl}/portal/billing`,
+          historyUrl: `${siteUrl}/portal/health-checks`,
+        }),
+      });
+      if (error) throw new Error(JSON.stringify(error));
+      return NextResponse.json({ ok: true, to, sent: ["Health check results"] });
+    } catch (err) {
+      return NextResponse.json({ error: String(err) }, { status: 500 });
+    }
   }
 
   if (url.searchParams.get("sample") === "ended") {

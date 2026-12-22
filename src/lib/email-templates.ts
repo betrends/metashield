@@ -1028,6 +1028,93 @@ function freeMonthEndingEmail(opts: {
   `);
 }
 
+// ── Account health check results ─────────────────────────────────────────
+// Sent right after a signed-in client runs the account health check: their
+// score, each area's result, and (without a package) a bold pitch for
+// Account Protection with a Subscribe button.
+export function healthCheckResultsSubject(opts: { handle: string; health: number; level: string }) {
+  const tag = opts.level === "high" ? "⚠️ High risk" : opts.level === "medium" ? "Needs attention" : "Healthy";
+  return `Your account health results for ${opts.handle}: ${opts.health}/100 (${tag})`;
+}
+
+export function healthCheckResultsEmail(opts: {
+  name: string;
+  handle: string;
+  platform: string;
+  health: number;
+  level: "low" | "medium" | "high";
+  categories: { label: string; level: "low" | "medium" | "high" }[];
+  subscribeUrl: string;
+  historyUrl: string;
+  protectedBy?: string | null; // the client's package name, if they have one
+}) {
+  const { name, handle, platform } = escapeOpts({ name: opts.name, handle: opts.handle, platform: opts.platform });
+  const first = firstNameOf(name);
+  const subscribeUrl = escapeHtml(opts.subscribeUrl);
+  const historyUrl = escapeHtml(opts.historyUrl);
+  const tone = {
+    low: { label: "Healthy", color: "#15803d", bg: "#dcfce7" },
+    medium: { label: "Needs review", color: "#b45309", bg: "#fef3c7" },
+    high: { label: "High risk", color: "#b42318", bg: "#fdecea" },
+  } as const;
+  const overall = tone[opts.level];
+  const score = Math.max(0, Math.min(100, Math.round(opts.health)));
+  const flagged = opts.categories.filter((c) => c.level !== "low").length;
+  const rows = opts.categories
+    .map(
+      (c) => `<tr>
+        <td style="padding:11px 0;border-bottom:1px solid #eef1f6;color:${TEXT_DARK};font-size:14px;">${escapeHtml(c.label)}</td>
+        <td align="right" style="padding:11px 0;border-bottom:1px solid #eef1f6;"><span style="display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:${tone[c.level].color};background:${tone[c.level].bg};">${tone[c.level].label}</span></td>
+      </tr>`,
+    )
+    .join("");
+  const pitch = opts.protectedBy
+    ? `<div style="margin:24px 0 0;padding:18px 20px;border-radius:14px;background:#ecfdf3;border:1px solid #b7ebc9;">
+        <p style="margin:0;color:#14532d;font-size:15px;font-weight:700;">You&rsquo;re protected with ${escapeHtml(opts.protectedBy)}.</p>
+        <p style="margin:6px 0 0;color:${TEXT_MID};font-size:14px;line-height:1.6;">Work through your protection checklist in the portal to raise this score. If an account is ever hacked or suspended, we recover it at no extra cost.</p>
+      </div>`
+    : `<div style="margin:28px 0 0;padding:28px 24px;border-radius:18px;background:#14275f;background-image:linear-gradient(135deg,#2d55c4 0%,#14275f 55%,#0c1842 100%);text-align:center;">
+        <p style="margin:0;color:#ffd48a;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;">${opts.level === "low" ? "Keep it this way" : "Don&rsquo;t wait for a suspension"}</p>
+        <h2 style="margin:10px 0 8px;color:#ffffff;font-size:24px;font-weight:800;line-height:1.25;">Protect ${handle} with MetaShield</h2>
+        <p style="margin:0 auto;max-width:420px;color:#c7d4ff;font-size:15px;line-height:1.6;">${
+          opts.level === "low"
+            ? "Healthy today doesn&rsquo;t mean safe tomorrow. Hacks and suspensions come without warning."
+            : `We found ${flagged} area${flagged === 1 ? "" : "s"} that could get this account restricted. One problem is all it takes.`
+        }</p>
+        <table cellpadding="0" cellspacing="0" style="margin:18px auto 0;text-align:left;">
+          ${[
+            "Account recovery at no extra cost if it&rsquo;s hacked or suspended",
+            "Monthly security checks by our team",
+            "Your own recovery agent on standby",
+          ]
+            .map((x) => `<tr><td style="padding:4px 10px 4px 0;color:#7ee2b8;font-size:15px;font-weight:800;vertical-align:top;">✓</td><td style="padding:4px 0;color:#ffffff;font-size:14px;line-height:1.5;">${x}</td></tr>`)
+            .join("")}
+        </table>
+        <a href="${subscribeUrl}" style="display:inline-block;margin-top:22px;padding:15px 30px;border-radius:999px;background:#ffffff;color:#14275f;font-size:16px;font-weight:800;text-decoration:none;">Subscribe to Account Protection &rarr;</a>
+        <p style="margin:12px 0 0;color:#c7d4ff;font-size:13px;">From ₦10,000/month (≈ $7). Accounts already disabled aren&rsquo;t included.</p>
+      </div>`;
+  return wrapper(`
+    <div style="margin-bottom:8px;">${statusBadge("Account health results", BRAND_PURPLE, BRAND_LIGHT)}</div>
+    <h1 style="margin:16px 0 6px;color:${BRAND_DARK};font-size:22px;font-weight:700;line-height:1.3;">
+      ${first ? `${first}, here` : "Here"}&rsquo;s how ${handle} is doing
+    </h1>
+    <p style="margin:0 0 20px;color:${TEXT_MID};font-size:15px;">${platform} account health check</p>
+
+    <table cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 6px;border:1px solid #e6e9f2;border-radius:16px;">
+      <tr><td style="padding:20px 22px;">
+        <table cellpadding="0" cellspacing="0" width="100%"><tr>
+          <td style="vertical-align:bottom;"><span style="color:${TEXT_DARK};font-size:46px;font-weight:800;line-height:1;">${score}</span><span style="color:${TEXT_LIGHT};font-size:18px;"> /100</span></td>
+          <td align="right" style="vertical-align:middle;"><span style="display:inline-block;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;color:${overall.color};background:${overall.bg};">${overall.label}</span></td>
+        </tr></table>
+        <div style="margin-top:14px;height:10px;border-radius:999px;background:#eef1f6;overflow:hidden;"><div style="width:${score}%;height:10px;border-radius:999px;background:${overall.color};"></div></div>
+        <table cellpadding="0" cellspacing="0" width="100%" style="margin-top:12px;">${rows}</table>
+      </td></tr>
+    </table>
+    <p style="margin:0;color:${TEXT_LIGHT};font-size:12px;">Automated preliminary assessment, not an official platform score. Saved in your <a href="${historyUrl}" style="color:${BRAND_PURPLE};">health check history</a>.</p>
+    ${pitch}
+  `);
+}
+
 // ── Follow-up emails (eligibility check, account health check) ──────────
 // Honest urgency only: real reasons to act now, no invented deadlines,
 // no guarantees.
