@@ -1,4 +1,5 @@
-// Full detail for one client: profile, accounts, cases, subscription.
+// Full detail for one client: profile, accounts, cases, subscription and
+// package history.
 // Gated to ADMIN_EMAIL.
 
 import { NextResponse } from "next/server";
@@ -19,7 +20,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const admin = createAdminClient();
 
-  const [{ data: authUser }, { data: accounts }, { data: cases }, { data: subscription }] =
+  const [{ data: authUser }, { data: accounts }, { data: cases }, { data: subscription }, { data: packagePayments }] =
     await Promise.all([
       admin.auth.admin.getUserById(id),
       admin
@@ -38,6 +39,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         .eq("user_id", id)
         .in("status", ["active", "trial"]) // trial = free first month
         .maybeSingle(),
+      // Package history: every time a package was paid for or switched on.
+      admin
+        .from("invoices")
+        .select("id, created_at, amount_kobo, status, recorded_by, note, paystack_reference, korapay_reference")
+        .eq("user_id", id)
+        .not("subscription_id", "is", null)
+        .order("created_at", { ascending: false }),
     ]);
 
   if (!authUser?.user) {
@@ -75,5 +83,17 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     subscription: subscription
       ? { planId: subscription.plan_id, status: subscription.status, renewsOn: subscription.renews_on }
       : null,
+    packageHistory: (packagePayments ?? []).map((p) => ({
+      id: p.id as string,
+      at: p.created_at as string,
+      amountKobo: Number(p.amount_kobo ?? 0),
+      status: p.status as string,
+      // How it happened: a card payment (with its reference) or an admin
+      // switching the package on by hand (with who did it and their note).
+      method: p.paystack_reference ? "paystack" : p.korapay_reference ? "korapay" : p.recorded_by ? "admin" : "unknown",
+      reference: ((p.paystack_reference ?? p.korapay_reference) as string | null) ?? null,
+      recordedBy: (p.recorded_by as string | null) ?? null,
+      note: (p.note as string | null) ?? null,
+    })),
   });
 }
