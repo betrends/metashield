@@ -1,6 +1,6 @@
 // Public: how many accounts MetaShield is protecting right now, for the
-// homepage. Only the number is returned. Below MIN_TO_SHOW it returns null
-// so the homepage line stays hidden until the number is worth showing.
+// homepage. Only the number is returned. With none protected it returns
+// null so the homepage line stays hidden.
 // Vercel's CDN keeps the answer for an hour, so the database is read at
 // most about once an hour however many people open the homepage.
 
@@ -10,7 +10,7 @@ import { countProtectedAccounts } from "@/lib/server/protected-count";
 
 export const dynamic = "force-dynamic";
 
-const MIN_TO_SHOW = 10;
+const MIN_TO_SHOW = 1;
 
 export async function GET() {
   let count: number | null = null;

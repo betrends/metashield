@@ -28,7 +28,7 @@ const protectionSteps = [
   {
     title: "Do your protection checklist",
     description:
-      "We email you the must-do steps: selfie verification, the right date of birth, checking logged-in devices and more.",
+      "After you subscribe, we send you the must-do steps to secure your account.",
     icon: "✅",
     color: "bg-green-100 text-green-700",
   },
@@ -66,12 +66,7 @@ const recoverySteps = [
   },
 ];
 
-const checklistPreview = [
-  "Selfie verification added",
-  "Date of birth is correct",
-  "Unknown devices logged out",
-  "Two-factor authentication on",
-];
+const protectionPreview = ["Package active", "Regular security checks", "Recovery included"];
 
 export default async function HowItWorksPage() {
   const t = await getT();
@@ -106,14 +101,14 @@ export default async function HowItWorksPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-[11px] font-semibold text-brand-700">{t("MetaShield Elite")}</p>
-                    <p className="mt-1 text-base font-semibold text-ink-900">{t("Your protection checklist")}</p>
+                    <p className="mt-1 text-base font-semibold text-ink-900">{t("Your protection")}</p>
                   </div>
                   <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">
                     {t("Protected")}
                   </span>
                 </div>
                 <ul className="mt-6 space-y-3">
-                  {checklistPreview.map((item) => (
+                  {protectionPreview.map((item) => (
                     <li key={item} className="flex items-center gap-3 text-sm font-medium text-ink-800">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -128,10 +123,6 @@ export default async function HowItWorksPage() {
                   {t("🛡️ Locked out later? Message us on WhatsApp — recovery is included in your package.")}
                 </div>
               </Card>
-              <div className="absolute -bottom-5 -left-4 rounded-xl border border-green-100 bg-surface px-4 py-2.5 shadow-lg">
-                <p className="text-xs font-semibold text-green-600">{t("🛡️ Recovery")}</p>
-                <p className="text-sm font-bold text-ink-900">{t("Included")}</p>
-              </div>
             </div>
           </div>
         </Container>

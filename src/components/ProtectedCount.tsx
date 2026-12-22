@@ -2,7 +2,7 @@
 
 // Homepage line: "120 accounts protected by MetaShield right now". The
 // number is live (refreshed about hourly); nothing shows until it's in, or
-// if it's still small. The space is kept so the page doesn't jump.
+// if it's zero. The space is kept so the page doesn't jump.
 
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n/client";
@@ -34,7 +34,7 @@ export function ProtectedCount() {
           </span>
           <span>
             <strong className="font-semibold text-ink-900">{count.toLocaleString("en-NG")}</strong>{" "}
-            {t("accounts protected by MetaShield right now")}
+            {count === 1 ? t("account protected by MetaShield right now") : t("accounts protected by MetaShield right now")}
           </span>
         </p>
       ) : null}

@@ -1,6 +1,7 @@
 // Home page, testimonials, video reviews.
 export const home: Record<string, string> = {
   "accounts protected by MetaShield right now": "comptes protégés par MetaShield en ce moment",
+  "account protected by MetaShield right now": "compte protégé par MetaShield en ce moment",
   "Cases resolved": "Dossiers résolus",
   "Typical first response": "Première réponse habituelle",
   "Platforms supported": "Plateformes prises en charge",
@@ -130,4 +131,11 @@ export const home: Record<string, string> = {
   Healthy: "Sain",
   Review: "À surveiller",
   "High risk": "Risque élevé",
+  // Security audits
+  "New: security audits": "Nouveau : audits de sécurité",
+  "Book a social media account security audit": "Réservez un audit de sécurité de vos comptes de réseaux sociaux",
+  "Our team goes through your Instagram, Facebook and Meta Business accounts with you on WhatsApp, finds the gaps hackers and bans get through, and helps you close them. We never ask for your password.":
+    "Notre équipe passe en revue vos comptes Instagram, Facebook et Meta Business avec vous sur WhatsApp, repère les failles par lesquelles passent les pirates et les suspensions, et vous aide à les combler. Nous ne demandons jamais votre mot de passe.",
+  "Book a security audit": "Réserver un audit de sécurité",
+  "About account protection": "À propos de la protection de compte",
 };

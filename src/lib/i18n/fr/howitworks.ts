@@ -85,4 +85,34 @@ export const howitworks: Record<string, string> = {
   "Free guides to help you reduce risk on your own — and to give you context before you ever need a recovery case.":
     "Des guides gratuits pour réduire le risque par vous-même — et comprendre le contexte avant d'avoir besoin d'un dossier de récupération.",
   "Coming soon": "Bientôt disponible",
+  // Resources: Meta's policies
+  "Official sources": "Sources officielles",
+  "Meta's policies": "Les règles de Meta",
+  "The rules Meta uses when it restricts or disables accounts, straight from Meta's own websites.":
+    "Les règles que Meta applique pour restreindre ou désactiver des comptes, directement depuis les sites de Meta.",
+  "Rules for your content": "Règles pour vos contenus",
+  "Community Standards": "Standards de la communauté",
+  "What is and isn't allowed on Facebook, Instagram, Messenger and Threads.":
+    "Ce qui est autorisé ou non sur Facebook, Instagram, Messenger et Threads.",
+  "Instagram Terms of Use": "Conditions d'utilisation d'Instagram",
+  "The agreement you accept when you use Instagram.": "L'accord que vous acceptez en utilisant Instagram.",
+  "Ads and selling": "Publicités et ventes",
+  "Advertising Standards": "Standards publicitaires",
+  "What ads can and can't contain, and what can get an ad account restricted.":
+    "Ce que les publicités peuvent contenir ou non, et ce qui peut faire restreindre un compte publicitaire.",
+  "Commerce, Pages and Branded Content policies": "Règles commerce, Pages et contenu de marque",
+  "Rules for selling, running Pages and groups, and paid partnerships.":
+    "Règles pour vendre, gérer des Pages et des groupes, et les partenariats rémunérés.",
+  "WhatsApp Business Messaging Policy": "Politique de messagerie WhatsApp Business",
+  "What businesses can and can't do on WhatsApp.": "Ce que les entreprises peuvent faire ou non sur WhatsApp.",
+  "When Meta takes action": "Quand Meta sanctionne",
+  "How Meta restricts accounts": "Comment Meta restreint les comptes",
+  "How strikes work and what restrictions they lead to.": "Comment fonctionnent les avertissements et les restrictions qui en découlent.",
+  "How Meta disables accounts": "Comment Meta désactive les comptes",
+  "When accounts get disabled and how reviews work.": "Quand les comptes sont désactivés et comment fonctionnent les réexamens.",
+  "Account Status on Instagram": "Statut du compte sur Instagram",
+  "Check for removed posts and restrictions, and ask for a review.":
+    "Vérifiez les publications supprimées et les restrictions, et demandez un réexamen.",
+  "These links open Meta's own websites in a new tab. MetaShield is not affiliated with Meta, and Meta can change its policies at any time.":
+    "Ces liens ouvrent les sites de Meta dans un nouvel onglet. MetaShield n'est pas affilié à Meta, et Meta peut modifier ses règles à tout moment.",
 };

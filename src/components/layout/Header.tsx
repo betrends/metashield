@@ -12,9 +12,12 @@ import { useT } from "@/lib/i18n/client";
 // Secondary nav links, shown alongside services in the header. Pricing
 // and About are intentionally left out of the nav bar — still reachable
 // from the footer.
+// Business & Ad Accounts is left out of the nav bar (still in the footer).
+const headerServicesNav = servicesNav.filter((item) => item.href !== "/business-ads");
+
 const headerSecondaryNav = [
   { label: "How It Works", href: "/how-it-works" },
-  { label: "Case Studies", href: "/case-studies" },
+  { label: "Book Social Media Audit", href: "/#security-audit" },
   { label: "Reviews", href: "/reviews" },
 ];
 
@@ -99,7 +102,7 @@ export function Header() {
             via flex-1 + justify-center, so it stays centered regardless
             of how wide either side is. */}
         <nav className="hidden lg:flex flex-1 items-center justify-center gap-0.5">
-          {servicesNav.map((item) => {
+          {headerServicesNav.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
@@ -189,7 +192,7 @@ export function Header() {
             <p className="px-3.5 pt-1 pb-1 text-xs font-semibold uppercase tracking-wide text-ink-400">
               {t("Services")}
             </p>
-            {servicesNav.map((item) => (
+            {headerServicesNav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

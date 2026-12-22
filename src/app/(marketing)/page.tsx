@@ -7,7 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 import { recoveryPlatforms } from "@/lib/content/recovery";
 import { caseStudies } from "@/lib/content/case-studies";
-import { servicesNav, recoveryWhatsappUrl } from "@/lib/site-config";
+import { servicesNav, recoveryWhatsappUrl, securityAuditWhatsappUrl } from "@/lib/site-config";
 import dynamic from "next/dynamic";
 import { NoExtraCostBanner } from "@/components/NoExtraCostBanner";
 import { ProtectedCount } from "@/components/ProtectedCount";
@@ -501,6 +501,27 @@ export default async function Home() {
               </Card>
             </Link>
           ))}
+        </div>
+      </Section>
+
+      {/* Security audits: book a check of your accounts with the team */}
+      <Section id="security-audit">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow>{t("New: security audits")}</Eyebrow>
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl text-balance">
+            {t("Book a social media account security audit")}
+          </h2>
+          <p className="mt-4 text-lg text-ink-500 text-balance">
+            {t("Our team goes through your Instagram, Facebook and Meta Business accounts with you on WhatsApp, finds the gaps hackers and bans get through, and helps you close them. We never ask for your password.")}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <ButtonLink href={securityAuditWhatsappUrl} target="_blank" size="lg">
+              {t("Book a security audit")}
+            </ButtonLink>
+            <ButtonLink href="/account-protection" variant="outline" size="lg">
+              {t("About account protection")}
+            </ButtonLink>
+          </div>
         </div>
       </Section>
 
