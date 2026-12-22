@@ -62,6 +62,69 @@ const resourceGroups = [
   },
 ];
 
+// Meta's own policy pages (official links, opened in a new tab).
+const metaPolicyGroups = [
+  {
+    category: "Rules for your content",
+    items: [
+      {
+        title: "Community Standards",
+        description: "What is and isn't allowed on Facebook, Instagram, Messenger and Threads.",
+        href: "https://transparency.meta.com/policies/community-standards/",
+      },
+      {
+        title: "Instagram Terms of Use",
+        description: "The agreement you accept when you use Instagram.",
+        href: "https://help.instagram.com/581066165581870",
+      },
+    ],
+  },
+  {
+    category: "Ads and selling",
+    items: [
+      {
+        title: "Advertising Standards",
+        description: "What ads can and can't contain, and what can get an ad account restricted.",
+        href: "https://transparency.meta.com/policies/ad-standards/",
+      },
+      {
+        title: "Commerce, Pages and Branded Content policies",
+        description: "Rules for selling, running Pages and groups, and paid partnerships.",
+        href: "https://transparency.meta.com/policies/other-policies",
+      },
+      {
+        title: "WhatsApp Business Messaging Policy",
+        description: "What businesses can and can't do on WhatsApp.",
+        href: "https://business.whatsapp.com/policy",
+      },
+    ],
+  },
+  {
+    category: "When Meta takes action",
+    items: [
+      {
+        title: "How Meta restricts accounts",
+        description: "How strikes work and what restrictions they lead to.",
+        href: "https://transparency.meta.com/enforcement/taking-action/restricting-accounts/",
+      },
+      {
+        title: "How Meta disables accounts",
+        description: "When accounts get disabled and how reviews work.",
+        href: "https://transparency.meta.com/en-gb/enforcement/taking-action/disabling-accounts/",
+      },
+      {
+        title: "Account Status on Instagram",
+        description: "Check for removed posts and restrictions, and ask for a review.",
+        href: "https://help.instagram.com/539126347315373",
+      },
+    ],
+  },
+];
+
+function hostOf(href: string) {
+  return new URL(href).hostname.replace(/^www\./, "");
+}
+
 export default async function ResourcesPage() {
   const t = await getT();
   return (
@@ -76,8 +139,47 @@ export default async function ResourcesPage() {
         </Container>
       </section>
 
+      {/* Meta's official policies */}
+      <Section id="meta-policies">
+        <SectionHeading
+          eyebrow={t("Official sources")}
+          title={t("Meta's policies")}
+          description={t("The rules Meta uses when it restricts or disables accounts, straight from Meta's own websites.")}
+        />
+        <div className="mt-10 space-y-10">
+          {metaPolicyGroups.map((group) => (
+            <div key={group.category}>
+              <h3 className="text-sm font-semibold text-ink-900">{t(group.category)}</h3>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {group.items.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-col rounded-2xl border border-ink-100 bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+                  >
+                    <span className="flex items-start justify-between gap-3">
+                      <span className="text-base font-semibold text-ink-900 group-hover:text-brand-700">{t(item.title)}</span>
+                      <svg viewBox="0 0 20 20" fill="none" className="mt-1 h-4 w-4 shrink-0 text-ink-400 group-hover:text-brand-600" aria-hidden="true">
+                        <path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3M11 4h5v5M16 4l-7 7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                    <span className="mt-2 flex-1 text-sm text-ink-500">{t(item.description)}</span>
+                    <span className="mt-4 text-xs font-medium text-ink-400">{hostOf(item.href)}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-8 text-xs text-ink-400">
+          {t("These links open Meta's own websites in a new tab. MetaShield is not affiliated with Meta, and Meta can change its policies at any time.")}
+        </p>
+      </Section>
+
       {resourceGroups.map((group, index) => (
-        <Section key={group.category} className={index % 2 === 1 ? "bg-ink-50/50" : ""}>
+        <Section key={group.category} className={index % 2 === 0 ? "bg-ink-50/50" : ""}>
           <SectionHeading title={t(group.category)} />
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {group.items.map((item) => (
