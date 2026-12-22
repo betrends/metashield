@@ -41,7 +41,7 @@ const protectionSteps = [
   {
     title: "Recovery included",
     description:
-      "If your account is ever suspended, disabled or restricted, eligible recoveries covered by your plan come at no extra cost.",
+      "If your account is ever suspended, recovery covered by your plan comes at no extra cost. Accounts that are already disabled aren't included.",
     icon: "🛡️",
     color: "bg-brand-100 text-brand-700",
   },

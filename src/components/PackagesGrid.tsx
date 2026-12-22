@@ -236,6 +236,9 @@ export function PackagesGrid(props: Props) {
                 </span>
                 <p className={`text-[13px] font-semibold leading-tight ${dark ? "text-emerald-100" : "text-emerald-800"}`}>
                   Account recovery at no extra cost
+                  <span className={`mt-0.5 block text-[11px] font-medium ${dark ? "text-emerald-200/80" : "text-emerald-700/80"}`}>
+                    For suspended accounts, not ones already disabled
+                  </span>
                   {offerFree || inFreeMonth ? (
                     <span className={`mt-0.5 block text-[11px] font-medium ${dark ? "text-emerald-200/80" : "text-emerald-700/80"}`}>
                       Starts after your first payment

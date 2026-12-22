@@ -192,6 +192,16 @@ export function addFreeTrial(iso: string): string {
   return new Date(new Date(iso).getTime() + FREE_TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString();
 }
 
+// ── Free recovery: suspended accounts only ──────────────────────────────
+// A package's free recovery covers accounts that are still suspended.
+// Accounts Meta has already disabled aren't included: the usual recovery
+// fee applies to those.
+export const FREE_RECOVERY_NOTE =
+  "Free recovery is for accounts that are still suspended. Accounts that are already disabled aren't included.";
+export function freeRecoveryApplies(issue: string | null | undefined): boolean {
+  return (issue ?? "").trim().toLowerCase() !== "account disabled";
+}
+
 export function addOneMonth(iso: string): string {
   const d = new Date(iso);
   d.setMonth(d.getMonth() + 1);

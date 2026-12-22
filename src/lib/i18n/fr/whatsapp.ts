@@ -47,8 +47,8 @@ export const whatsapp: Record<string, string> = {
   "We check your account security and help you fix weak spots before they become a problem.":
     "Nous vérifions la sécurité de votre compte et vous aidons à corriger les points faibles avant qu'ils ne posent problème.",
   "Recovery included": "Récupération incluse",
-  "If your account is ever suspended, disabled or restricted, eligible recoveries covered by your plan come at no extra cost.":
-    "Si votre compte est un jour suspendu, désactivé ou restreint, les récupérations éligibles couvertes par votre forfait sont sans frais supplémentaires.",
+  "If your account is ever suspended, recovery covered by your plan comes at no extra cost. Accounts that are already disabled aren't included.":
+    "Si votre compte est un jour suspendu, la récupération couverte par votre forfait est sans frais supplémentaires. Les comptes déjà désactivés ne sont pas inclus.",
   "Start my free trial": "Commencer mon essai gratuit",
   "Already locked out?": "Déjà bloqué ?",
   "Recovery happens on WhatsApp": "La récupération se fait sur WhatsApp",

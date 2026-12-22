@@ -13,7 +13,7 @@ import { FOLLOWER_RANGES, getFollowerRangeFeeKobo, formatNaira, type FollowerRan
 import { depositFor } from "@/lib/portal/payments";
 import { useStepHistory } from "@/lib/use-step-history";
 import { fetchSubscription } from "@/lib/portal/subscriptions";
-import { getPlan, isPlanId, packageCovers } from "@/lib/portal/billing";
+import { freeRecoveryApplies, getPlan, isPlanId, packageCovers } from "@/lib/portal/billing";
 
 const platforms = [
   "Instagram",
@@ -526,7 +526,7 @@ export function EligibilityWizard() {
                 <dd className="text-ink-800">{t(hasAccountAccess ? "Yes" : "No")}</dd>
               </dl>
 
-              {packagePlanId && packageCovers(getPlan(packagePlanId), platform) ? (
+              {packagePlanId && packageCovers(getPlan(packagePlanId), platform) && freeRecoveryApplies(issue) ? (
                 <div className="mx-auto mt-6 max-w-sm rounded-xl border border-accent-green/30 bg-accent-green-bg/60 p-4 text-left">
                   <p className="text-sm font-semibold text-ink-900">
                     {t("Covered by your package")} · {getPlan(packagePlanId).name}
@@ -537,6 +537,11 @@ export function EligibilityWizard() {
                 </div>
               ) : followerRange ? (
                 <div className="mx-auto mt-6 max-w-sm">
+                  {packagePlanId && packageCovers(getPlan(packagePlanId), platform) ? (
+                    <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-xs text-amber-900">
+                      {t("Your package's free recovery is for accounts that are still suspended. This account is disabled, so the usual recovery fee applies.")}
+                    </p>
+                  ) : null}
                   <FeeBreakdown totalKobo={getFollowerRangeFeeKobo(followerRange)} t={t} />
                 </div>
               ) : null}
