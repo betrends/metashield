@@ -22,6 +22,8 @@ export const protection: Record<string, string> = {
   "Account Health Score": "Score de santé du compte",
   "⚠️ 2 areas flagged for attention. View full report →": "⚠️ 2 points à surveiller. Voir le rapport complet →",
   "🛡️ Protected": "🛡️ Protégé",
+  account: "compte",
+  accounts: "comptes",
   "A short questionnaire, reviewed by a real person": "Un court questionnaire, examiné par une vraie personne",
   "Enter your account details and receive an assessment of potential risks — reviewed by our team, not an automated guess.":
     "Saisissez les informations de votre compte et recevez une évaluation des risques potentiels — examinée par notre équipe, pas une estimation automatique.",
@@ -76,7 +78,6 @@ export const protection: Record<string, string> = {
     "La plupart des comptes montrent des signaux de risque des semaines avant une sanction. Faites un bilan de santé gratuit pour savoir où en est le vôtre.",
   "/mo": "/mois",
   "Most popular": "Le plus choisi",
-  "3 accounts": "3 comptes",
 
   // Dashboard preview
   "Review account security": "Vérifier la sécurité du compte",

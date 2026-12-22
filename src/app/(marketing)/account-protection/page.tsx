@@ -9,6 +9,7 @@ import { Container } from "@/components/ui/Container";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 import { ProtectionDashboardPreview } from "@/components/ProtectionDashboardPreview";
 import { NoExtraCostBanner } from "@/components/NoExtraCostBanner";
+import { ProtectedCountBadge } from "@/components/ProtectedCountBadge";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -113,11 +114,8 @@ export default async function AccountProtectionPage() {
                 <p className="mt-5 rounded-xl bg-amber-50 px-3 py-2.5 text-xs text-amber-800">{t("⚠️ 2 areas flagged for attention. View full report →")}</p>
               </Card>
 
-              {/* Floating badge */}
-              <div className="absolute -left-4 -top-4 rounded-xl border border-brand-100 bg-surface px-4 py-2.5 shadow-lg">
-                <p className="text-xs font-semibold text-brand-600">{t("🛡️ Protected")}</p>
-                <p className="text-sm font-bold text-ink-900">{t("3 accounts")}</p>
-              </div>
+              {/* Floating badge: live count of protected accounts */}
+              <ProtectedCountBadge className="absolute -left-2 -top-9 sm:-left-4" />
             </div>
           </div>
         </Container>
