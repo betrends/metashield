@@ -33,12 +33,14 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   const { data: sub } = await admin
     .from("subscriptions")
-    .select("plan_id")
+    .select("plan_id, renews_on")
     .eq("user_id", user.id)
     .eq("status", "active")
     .maybeSingle();
+  // A package whose paid period ended (plus a day's grace) no longer counts.
+  const ended = !!sub?.renews_on && new Date(sub.renews_on).getTime() < Date.now() - 24 * 60 * 60 * 1000;
 
-  if (!sub || !ELIGIBLE_PLANS.includes(sub.plan_id)) {
+  if (!sub || ended || !ELIGIBLE_PLANS.includes(sub.plan_id)) {
     return NextResponse.json({ error: "not_eligible" }, { status: 403 });
   }
 

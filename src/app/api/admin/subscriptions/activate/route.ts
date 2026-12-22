@@ -4,7 +4,8 @@
 // POST { userId, planId, note? }  → package active from today (or extended
 //                                     from the current end date when the
 //                                     same package is renewed early)
-// POST { userId, action: "end" }  → package switched off
+// POST { userId, action: "end" }  → package switched off, and automatic
+//                                     card payments stopped
 //
 // Every activation records the payment (invoices) so revenue figures stay
 // right, and sends the client the welcome email.
@@ -16,6 +17,7 @@ import { addFreeTrial, getPlan, hasBonusMonth, isPlanId, planEndsOn } from "@/li
 import { subscriptionWelcomeEmail } from "@/lib/email-templates";
 import { sendProtectionChecklist, startsNewProtection } from "@/lib/server/protection-checklist";
 import { senderFrom } from "@/lib/server/sender";
+import { stopAutoRenew } from "@/lib/server/paystack-autopay";
 
 export async function POST(request: Request) {
   const role = await getAdminRole();
@@ -42,7 +44,12 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (body.action === "end") {
-    if (!existing || (existing.status !== "active" && existing.status !== "trial")) return NextResponse.json({ ok: true, alreadyEnded: true });
+    // Stop automatic card payments first, so Paystack doesn't charge the
+    // client again and switch the package back on.
+    const autopayStopped = await stopAutoRenew(admin, userId);
+    if (!existing || (existing.status !== "active" && existing.status !== "trial")) {
+      return NextResponse.json({ ok: true, alreadyEnded: true, autopayStopped });
+    }
     const { error } = await admin
       .from("subscriptions")
       .update({ status: "cancelled", updated_at: new Date().toISOString() })
@@ -51,7 +58,7 @@ export async function POST(request: Request) {
       console.error("Failed to end package:", error);
       return NextResponse.json({ error: "db_error" }, { status: 500 });
     }
-    return NextResponse.json({ ok: true, ended: true });
+    return NextResponse.json({ ok: true, ended: true, autopayStopped });
   }
 
   if (!isPlanId(body.planId)) return NextResponse.json({ error: "invalid_plan" }, { status: 400 });
