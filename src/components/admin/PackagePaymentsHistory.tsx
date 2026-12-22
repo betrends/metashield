@@ -1,7 +1,8 @@
 "use client";
 
 // Admin → Payments: transaction history of package payments. Each row is
-// one time a package was paid for by card, or switched on by an admin
+// one time a package was paid for online (Paystack/Korapay checkout: card,
+// bank transfer or USSD), or switched on by an admin
 // (who should only do that after the money arrived).
 
 import Link from "next/link";
@@ -103,7 +104,7 @@ export function PackagePaymentsHistory() {
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">How they paid</p>
           <div className="mt-2 space-y-1 text-sm">
             <div className="flex justify-between">
-              <span className="text-ink-600">Card (Paystack / Korapay)</span>
+              <span className="text-ink-600">Paid online (Paystack / Korapay)</span>
               <span className="font-semibold text-ink-900">{totals.cardCount}</span>
             </div>
             <div className="flex justify-between">
@@ -118,7 +119,7 @@ export function PackagePaymentsHistory() {
         {(
           [
             ["all", "All"],
-            ["card", "Card"],
+            ["card", "Paid online"],
             ["admin", "Switched on by admin"],
           ] as const
         ).map(([key, label]) => (
@@ -187,11 +188,11 @@ export function PackagePaymentsHistory() {
                           </p>
                         </>
                       ) : p.method === "unknown" ? (
-                        <span className="text-xs text-ink-400">No details</span>
+                        <span className="text-xs text-ink-400">Older record: no payment details saved</span>
                       ) : (
                         <>
                           <span className="rounded-full bg-risk-low-bg px-2.5 py-1 text-xs font-semibold text-risk-low">
-                            Card · {p.method === "paystack" ? "Paystack" : "Korapay"}
+                            Paid online · {p.method === "paystack" ? "Paystack" : "Korapay"}
                           </span>
                           {p.reference ? <p className="mt-1.5 text-xs text-ink-500">ref {p.reference}</p> : null}
                         </>
@@ -209,8 +210,9 @@ export function PackagePaymentsHistory() {
         </div>
       </div>
       <p className="mt-3 text-xs text-ink-400">
-        &ldquo;Switched on by admin&rdquo; means someone activated the package by hand in Clients → client → Package. Check the
-        money reached your bank for each one.
+        &ldquo;Paid online&rdquo; means the client paid through Paystack or Korapay checkout (card, bank transfer or USSD): the
+        money goes to your Paystack/Korapay balance first. &ldquo;Switched on by admin&rdquo; means someone activated the package by
+        hand in Clients → client → Package: check the money reached your bank for each one.
       </p>
     </div>
   );

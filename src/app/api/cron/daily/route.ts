@@ -30,6 +30,7 @@ import {
   eligibilityFollowupEmail,
   monthlyCheckEmail,
   eligibilityFollowupSubject,
+  packageEndedEmail,
   packageRenewalEmail,
   protectionFollowupEmail,
   protectionFollowupSubject,
@@ -303,7 +304,28 @@ export async function GET(request: Request) {
     }
     const plan = getPlan(p.plan_id);
     const freeMonth = p.status === "trial";
+    const clientName = (user.user_metadata?.full_name as string | undefined) || "there";
+    const renewUrl = `${portalUrl}/portal/billing?plan=${plan.id}&pay=1`;
+    // A paid package that ended: the goodbye email, listing their accounts.
+    let endedHtml: string | null = null;
+    if (kind === "ended" && !freeMonth) {
+      const { data: accts } = await admin
+        .from("accounts")
+        .select("handle, verification")
+        .eq("user_id", p.user_id)
+        .order("created_at", { ascending: true });
+      endedHtml = packageEndedEmail({
+        name: clientName,
+        planName: plan.name,
+        price: plan.price,
+        priceSuffix: plan.priceSuffix ?? "",
+        endsOn: p.renews_on as string,
+        renewUrl,
+        accounts: (accts ?? []).filter((a) => a.verification !== "rejected").map((a) => String(a.handle)),
+      });
+    }
     try {
+      const first = clientName === "there" ? "" : clientName.trim().split(/\s+/)[0];
       const { error } = await new Resend(resendKey).emails.send({
         from: senderFrom(),
         to: user.email,
@@ -312,9 +334,9 @@ export async function GET(request: Request) {
             ? `Your free trial of ${plan.name} has ended — keep your protection`
             : `Your free trial of ${plan.name} ends in 3 days`
           : kind === "ended"
-            ? `Your ${plan.name} package has ended — renew now`
+            ? `We're sad to see you go${first ? `, ${first}` : ""} 💔 Your protection has ended`
             : `Your ${plan.name} package ends soon`,
-        html: packageRenewalEmail({
+        html: endedHtml ?? packageRenewalEmail({
           name: (user.user_metadata?.full_name as string | undefined) || "there",
           planName: plan.name,
           price: plan.price,
