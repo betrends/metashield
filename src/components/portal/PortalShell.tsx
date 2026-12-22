@@ -169,7 +169,9 @@ function NavIcon({ name }: { name: string }) {
 export function PortalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const isLoginPage = pathname === "/portal/login";
+  // Signed-out pages: sign in, forgot password and set a new password.
+  const isLoginPage =
+    pathname === "/portal/login" || pathname === "/portal/forgot-password" || pathname === "/portal/reset-password";
 
   const [session, setSession] = useState<PortalSession | null | "loading">("loading");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);

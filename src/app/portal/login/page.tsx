@@ -344,8 +344,21 @@ function LoginForm() {
             />
           </label>
           <label className="block text-sm">
-            <span className="font-medium text-ink-700">
-              {mode === "sign-up" ? "Create a password" : "Password"}
+            <span className="flex items-center justify-between gap-3">
+              <span className="font-medium text-ink-700">{mode === "sign-up" ? "Create a password" : "Password"}</span>
+              {mode === "sign-up" ? null : (
+                <Link
+                  href="/portal/forgot-password"
+                  onClick={() => {
+                    try {
+                      if (email) sessionStorage.setItem("ms-reset-email", email);
+                    } catch {}
+                  }}
+                  className="text-xs font-semibold text-brand-700 hover:text-brand-800"
+                >
+                  Forgot password?
+                </Link>
+              )}
             </span>
             <input
               required
