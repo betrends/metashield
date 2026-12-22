@@ -6,6 +6,7 @@ import { Section, SectionHeading, Eyebrow } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 import { recoveryPlatforms } from "@/lib/content/recovery";
+import { caseStudies } from "@/lib/content/case-studies";
 import { servicesNav, recoveryWhatsappUrl, securityAuditWhatsappUrl } from "@/lib/site-config";
 import dynamic from "next/dynamic";
 import { NoExtraCostBanner } from "@/components/NoExtraCostBanner";
@@ -181,9 +182,6 @@ const trustPoints = [
       "Every case moves through clearly defined stages — no guessing, no unanswered messages.",
   },
 ];
-
-// Business & ad accounts stay in the menu but aren't shown on the homepage.
-const homeServices = servicesNav.filter((service) => service.href !== "/business-ads");
 
 function Icon({ name, className = "" }: { name: string; className?: string }) {
   const common = {
@@ -477,8 +475,8 @@ export default async function Home() {
       {/* Services — shown directly, matching the header nav */}
       <Section>
         <SectionHeading eyebrow={t("Our services")} title={t("Explore our services")} align="center" />
-        <div className="mx-auto mt-10 grid max-w-4xl gap-6 sm:grid-cols-2">
-          {homeServices.map((service, i) => (
+        <div className="mt-10 grid gap-6 sm:grid-cols-3">
+          {servicesNav.map((service, i) => (
             <Link key={service.href} href={service.href} className="group block">
               <Card className="flex h-full flex-col transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-md">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
@@ -719,6 +717,47 @@ export default async function Home() {
             </div>
             <p className="mt-5 text-xs text-ink-400">{t("This is illustrative sample output. Scores reflect our internal assessment methodology, not an official score from Meta or any platform.")}</p>
           </Card>
+        </div>
+      </Section>
+
+      {/* Case studies teaser */}
+      <Section className="bg-ink-50/50">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <SectionHeading
+            eyebrow={t("Proven track record")}
+            title={t("Recent case outcomes")}
+            description={t("A sample of resolved cases. Full write-ups with anonymized details are available in Case Studies.")}
+          />
+          <ButtonLink href="/case-studies" variant="outline" className="shrink-0">{t("View all case studies")}</ButtonLink>
+        </div>
+        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+          {caseStudies.slice(0, 2).map((study) => (
+            <Card key={study.id}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wide text-brand-700">{t("Case #")}{study.id}
+                </span>
+                <span className="rounded-full bg-risk-low-bg px-2.5 py-1 text-xs font-semibold text-risk-low">
+                  {t(study.resolution)}
+                </span>
+              </div>
+              <h3 className="mt-3 text-base font-semibold text-ink-900">
+                {t(study.platform)} — {t(study.problem)}
+              </h3>
+              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <dt className="text-ink-400">{t("Account type")}</dt>
+                  <dd className="text-ink-700">{t(study.accountType)}</dd>
+                </div>
+                <div>
+                  <dt className="text-ink-400">{t("Timeline")}</dt>
+                  <dd className="text-ink-700">{t(study.timeline)}</dd>
+                </div>
+              </dl>
+              <p className="mt-4 text-sm italic text-ink-500">
+                {t(study.feedback)}
+              </p>
+            </Card>
+          ))}
         </div>
       </Section>
 

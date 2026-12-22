@@ -28,7 +28,7 @@ export const layout: Record<string, string> = {
     "Problèmes de Meta Business Manager et de comptes publicitaires.",
   "How It Works": "Comment ça marche",
   "Case Studies": "Études de cas",
-  "Security Audit": "Audit de sécurité",
+  "Book Social Media Audit": "Réserver un audit de mes réseaux",
   Reviews: "Avis",
   Resources: "Ressources",
   Pricing: "Tarifs",
