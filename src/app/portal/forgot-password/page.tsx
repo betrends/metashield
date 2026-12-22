@@ -1,13 +1,13 @@
 "use client";
 
-// Forgot password: the client enters their email and Supabase sends them a
-// link to set a new password (it lands on /portal/reset-password). The
+// Forgot password: the client enters their email and we email them a link
+// to set a new password (/api/auth/forgot-password; it lands on
+// /portal/reset-password). The
 // answer is the same whether or not an account exists, so the page can't
 // be used to find out who has an account.
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { AuthCard, authInputClass } from "@/components/portal/AuthCard";
 
@@ -30,17 +30,21 @@ export default function ForgotPasswordPage() {
     setState("sending");
     setError(null);
     try {
-      const supabase = createClient();
-      const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/portal/reset-password`,
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
       });
-      // Too many requests is the only error worth telling the client about.
-      if (err && /rate|too many|seconds/i.test(err.message)) {
+      if (res.status === 429) {
         setState("error");
         setError("Please wait a minute before asking for another link.");
         return;
       }
-      if (err) console.error("[forgot-password]", err.message);
+      if (res.status === 400) {
+        setState("error");
+        setError("Check the email address and try again.");
+        return;
+      }
       setState("sent");
     } catch {
       setState("error");
@@ -55,7 +59,6 @@ export default function ForgotPasswordPage() {
           If <strong className="text-ink-900">{email.trim()}</strong> has a MetaShield account, we&apos;ve sent it a link to set a new
           password. It can take a minute or two. Check your spam folder too.
         </p>
-        <p className="mt-3 text-xs text-ink-500">Open the link on this phone or computer, in this browser.</p>
         <button
           type="button"
           onClick={() => setState("idle")}
