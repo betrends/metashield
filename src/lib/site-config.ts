@@ -61,7 +61,7 @@ export const servicesNav: NavLink[] = [
 
 export const primaryNav: NavLink[] = [
   { label: "How It Works", href: "/how-it-works" },
-  { label: "Case Studies", href: "/case-studies" },
+  { label: "Security Audit", href: "/#security-audit" },
   { label: "Resources", href: "/resources" },
   { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/about" },
@@ -72,7 +72,7 @@ export const footerNav = {
   services: servicesNav,
   company: [
     { label: "About", href: "/about" },
-    { label: "Case Studies", href: "/case-studies" },
+    { label: "Security Audit", href: "/#security-audit" },
     { label: "Reviews", href: "/reviews" },
     { label: "How It Works", href: "/how-it-works" },
     { label: "Resources", href: "/resources" },

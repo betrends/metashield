@@ -14,7 +14,7 @@ import { useT } from "@/lib/i18n/client";
 // from the footer.
 const headerSecondaryNav = [
   { label: "How It Works", href: "/how-it-works" },
-  { label: "Case Studies", href: "/case-studies" },
+  { label: "Security Audit", href: "/#security-audit" },
   { label: "Reviews", href: "/reviews" },
 ];
 
