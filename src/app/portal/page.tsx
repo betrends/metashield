@@ -248,18 +248,12 @@ export default function PortalOverviewPage() {
       {/* Monthly compliance check + team check booking (protected accounts only) */}
       {isProtected ? <MonthlyChecksCard /> : null}
 
-      {/* Protection checklist first, with account health as a ring beside it
-          (ticking off the checklist is what raises the score). */}
-      <Card className="ms-settle mt-4 !p-4 sm:!px-5" style={{ "--i": 1 } as React.CSSProperties}>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-          {!isProtected ? (
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-ink-600">Protection checklist</p>
-              <p className="mt-1 text-sm text-ink-500">
-                Six steps that make your accounts much harder to hack or restrict. Unlocks with a package.
-              </p>
-            </div>
-          ) : (
+      {/* Protection checklist, with account health as a ring beside it
+          (ticking off the checklist is what raises the score). Only for
+          clients with a package. */}
+      {isProtected ? (
+        <Card className="ms-settle mt-4 !p-4 sm:!px-5" style={{ "--i": 1 } as React.CSSProperties}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
             <Link href="/portal/checklist" className="group min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                 <p className="text-sm font-medium text-ink-600">Protection checklist</p>
@@ -284,24 +278,22 @@ export default function PortalOverviewPage() {
                 })}
               </div>
             </Link>
-          )}
-          <div className="border-t border-ink-100 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-            <HealthRing
-              size="sm"
-              score={hasScore ? averageHealth : null}
-              hint={
-                !hasScore
-                  ? "Run a health check →"
-                  : !isProtected
-                    ? "From your latest health check"
+            <div className="border-t border-ink-100 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+              <HealthRing
+                size="sm"
+                score={hasScore ? averageHealth : null}
+                hint={
+                  !hasScore
+                    ? "Run a health check →"
                     : checklistBoost > 0
-                      ? `+${checklistBoost} from your checklist`
-                      : "Tick off your checklist to raise it"
-              }
-            />
+                        ? `+${checklistBoost} from your checklist`
+                        : "Tick off your checklist to raise it"
+                }
+              />
+            </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+      ) : null}
 
       {/* My Accounts */}
       <div className="ms-settle mt-10" style={{ "--i": 2 } as React.CSSProperties}>
