@@ -229,6 +229,15 @@ export function HealthCheckWizard() {
             categories,
           };
           const saved = await saveHealthCheck(checkInput);
+          // Email them their results (with the Account Protection offer).
+          if (saved?.id) {
+            fetch("/api/health-checks/email", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ checkId: saved.id }),
+              keepalive: true,
+            }).catch(() => {});
+          }
           const [sub, existing] = await Promise.all([fetchSubscription(), fetchAccounts()]);
           setHasPackage(!!sub);
           const check = canAddAccount(platformLabel, existing, sub, sub ? getPlan(sub.planId).name : undefined);

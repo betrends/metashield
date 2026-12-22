@@ -786,7 +786,16 @@ async function runMigration(): Promise<MigrationResult> {
           level: localAccount.level,
           categories: localAccount.categories,
         });
-        if (saved) checkedHandle = saved.handle;
+        if (saved) {
+          checkedHandle = saved.handle;
+          // Email them the results of the check they ran before signing up.
+          fetch("/api/health-checks/email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ checkId: saved.id }),
+            keepalive: true,
+          }).catch(() => {});
+        }
         const [sub, existing] = await Promise.all([fetchSubscription(), fetchAccounts()]);
         if (canAddAccount(localAccount.platform, existing, sub).ok) {
           const protectedResult = await protectHealthCheck({ ...localAccount, id: saved?.id ?? null });
