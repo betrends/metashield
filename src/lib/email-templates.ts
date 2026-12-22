@@ -710,7 +710,7 @@ export function packageEndedEmail(opts: {
   const date = new Date(opts.endsOn).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const accounts = (opts.accounts ?? []).slice(0, 8).map((a) => escapeHtml(a));
   const lost = [
-    ["Free account recovery", "If one of your accounts is suspended now, you pay the full recovery fee."],
+    ["Free account recovery", "If one of your accounts is hacked or suspended now, you pay the full recovery fee."],
     ["Monthly security checks", "Nobody is watching your accounts for the warning signs any more."],
     ["Your recovery agent on standby", "No one on our team is assigned to you if something goes wrong."],
   ];
@@ -763,7 +763,7 @@ export function packageEndedEmail(opts: {
       <strong style="color:${TEXT_DARK};">The MetaShield team</strong>
     </p>
     <p style="margin:16px 0 0;color:${TEXT_LIGHT};font-size:12px;line-height:1.6;">
-      Free recovery is for accounts that are still suspended; accounts that are already disabled aren&rsquo;t included.
+      Free recovery is for accounts that are hacked or still suspended; accounts that are already disabled aren&rsquo;t included.
       Questions? Reply to this email or contact us at ${PORTAL_URL}/contact.
     </p>
   `);
@@ -1013,7 +1013,7 @@ function freeMonthEndingEmail(opts: {
     ${iconList(
       "When you pay, you get:",
       [
-        "<strong>Account recovery at no extra cost</strong> — if your account is ever suspended. Accounts that are already disabled aren't included.",
+        "<strong>Account recovery at no extra cost</strong> — if your account is ever hacked or suspended. Accounts that are already disabled aren't included.",
         "Your account kept protected, with your own MetaShield agent.",
         "No recovery fee and no deposit on covered cases.",
       ],
@@ -1212,7 +1212,7 @@ export function protectionFollowupSubject(opts: { name: string; handle?: string 
   if (opts.final) return `Last reminder: account recovery at no extra cost for ${acct}`;
   return opts.riskLevel === "high" || opts.riskLevel === "medium"
     ? `⚠️ Risk found on ${acct} — get account recovery at no extra cost`
-    : `${first ? withName(first, `if`) : "If"} ${acct} is ever suspended, we recover it at no extra cost`;
+    : `${first ? withName(first, `if`) : "If"} ${acct} is ever hacked or suspended, we recover it at no extra cost`;
 }
 
 export function protectionFollowupEmail(opts: {
@@ -1247,7 +1247,7 @@ export function protectionFollowupEmail(opts: {
       opts.final || risky ? "#dc2626" : "#7c3aed",
       opts.final
         ? withName(first, `${acct} is still unprotected. Account recovery at no extra cost is one step away.`)
-        : withName(first, `if ${acct} is ever suspended, we recover it — at no extra cost.`),
+        : withName(first, `if ${acct} is ever hacked or suspended, we recover it — at no extra cost.`),
       `One MetaShield subscription protects your account <strong style="color:#ffffff;">and</strong> covers account recovery at no extra recovery fee.${
         risky ? ` <strong style="color:#ffffff;">Your health check flagged risk factors on this account — don't wait for something to go wrong.</strong>` : ""
       }`
@@ -1362,7 +1362,7 @@ export function broadcastEmail(opts: {
       <tr>
         <td style="padding:14px 16px;border-radius:12px;background:${GREEN_BG};border:2px solid #86efac;">
           <div style="color:#166534;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;">With a MetaShield package</div>
-          <div style="color:${TEXT_DARK};font-size:14px;margin-top:4px;">Account suspended → <strong style="color:${GREEN};font-size:16px;">₦0 recovery fee</strong></div>
+          <div style="color:${TEXT_DARK};font-size:14px;margin-top:4px;">Account hacked or suspended → <strong style="color:${GREEN};font-size:16px;">₦0 recovery fee</strong></div>
         </td>
       </tr>
     </table>`;
@@ -1447,7 +1447,7 @@ export function broadcastText(opts: { name: string; unsubscribeUrl: string; cont
   const plain = (s: string) => fillName(s, opts.name).replace(/\*\*/g, "");
   const parts = [plain(c.headline), plain(c.intro)];
   const compareText =
-    "WITHOUT A PACKAGE\nAccount disabled or ad account issues → you pay a recovery fee\n\nWITH A METASHIELD PACKAGE\nAccount suspended → ₦0 recovery fee\n(Accounts that are already disabled aren't included.)";
+    "WITHOUT A PACKAGE\nAccount disabled or ad account issues → you pay a recovery fee\n\nWITH A METASHIELD PACKAGE\nAccount hacked or suspended → ₦0 recovery fee\n(Accounts that are already disabled aren't included.)";
   if (c.message) parts.push(plain(c.message).replace(/^\{compare\}$/gim, c.showComparison ? compareText : "").replace(/\n{3,}/g, "\n\n").trim());
   if (c.showComparison && !COMPARE_SPOT.test(c.message)) parts.push(compareText);
   if (c.showPackages) {

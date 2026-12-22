@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     ? (body.followerRange as string)
     : "0-500";
   const admin = createAdminClient();
-  // Free recovery is for suspended accounts; a disabled account pays the usual fee.
+  // Free recovery is for hacked or suspended accounts; a disabled one (or a rejected appeal) pays the usual fee.
   const covered = freeRecoveryApplies(issue) ? await coveringPackage(admin, user.id, platform) : null;
   const feeKobo = covered ? 0 : getFollowerRangeFeeKobo(followerRange);
   const depositKobo = covered ? 0 : depositFor(feeKobo);
