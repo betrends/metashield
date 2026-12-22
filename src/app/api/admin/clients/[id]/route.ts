@@ -90,7 +90,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       status: p.status as string,
       // How it happened: a card payment (with its reference) or an admin
       // switching the package on by hand (with who did it and their note).
-      method: p.paystack_reference ? "paystack" : p.korapay_reference ? "korapay" : p.recorded_by ? "admin" : "unknown",
+      // Checkout references are all saved in paystack_reference: "msp-" ones
+      // are Paystack, the older "ms-" ones are Korapay.
+      method:
+        p.korapay_reference || (p.paystack_reference && !String(p.paystack_reference).startsWith("msp-"))
+          ? "korapay"
+          : p.paystack_reference
+            ? "paystack"
+            : p.recorded_by
+              ? "admin"
+              : "unknown",
       reference: ((p.paystack_reference ?? p.korapay_reference) as string | null) ?? null,
       recordedBy: (p.recorded_by as string | null) ?? null,
       note: (p.note as string | null) ?? null,
