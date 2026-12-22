@@ -36,7 +36,7 @@ export function NoExtraCostBanner({
                 <span className="bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">no extra cost.</span>
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-brand-100 sm:text-lg">
-                Subscribe once. If your Instagram or Facebook is ever suspended, our team handles the recovery — with no
+                Subscribe once. If your Instagram or Facebook is ever hacked or suspended, our team handles the recovery — with no
                 recovery fee on top. Packages from <strong className="text-white">₦10,000/month</strong> (≈ $7).
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -62,14 +62,14 @@ export function NoExtraCostBanner({
               <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
                 <p className="text-xs font-semibold uppercase tracking-wider text-brand-200">Without a package</p>
                 <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                  <p className="text-sm text-brand-100">Account suspended</p>
+                  <p className="text-sm text-brand-100">Account hacked or suspended</p>
                   <p className="text-sm font-bold text-red-300 sm:text-right">You pay a recovery fee</p>
                 </div>
               </div>
               <div className="relative rounded-2xl bg-surface p-5 text-ink-900 shadow-xl ring-2 ring-emerald-300/60">
                 <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">With a MetaShield package</p>
                 <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                  <p className="text-sm text-ink-600">Account suspended</p>
+                  <p className="text-sm text-ink-600">Account hacked or suspended</p>
                   <p className="whitespace-nowrap text-2xl font-extrabold text-emerald-600 sm:text-right">₦0 <span className="text-sm font-bold">recovery fee</span></p>
                 </div>
                 <ul className="mt-4 grid gap-2 border-t border-ink-100 pt-4 text-sm text-ink-600 sm:grid-cols-2">
@@ -84,7 +84,7 @@ export function NoExtraCostBanner({
                 </ul>
               </div>
               <p className="px-1 text-[11px] leading-relaxed text-brand-200/80">
-                Free recovery is for accounts that are still suspended. Accounts that are already disabled aren&apos;t
+                Free recovery is for accounts that are hacked or still suspended. Accounts that are already disabled aren&apos;t
                 included. Recovery isn&apos;t guaranteed — Meta makes the final decision.
               </p>
             </div>

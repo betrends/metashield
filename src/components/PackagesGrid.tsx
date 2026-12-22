@@ -237,7 +237,7 @@ export function PackagesGrid(props: Props) {
                 <p className={`text-[13px] font-semibold leading-tight ${dark ? "text-emerald-100" : "text-emerald-800"}`}>
                   Account recovery at no extra cost
                   <span className={`mt-0.5 block text-[11px] font-medium ${dark ? "text-emerald-200/80" : "text-emerald-700/80"}`}>
-                    For suspended accounts, not ones already disabled
+                    For hacked or suspended accounts, not ones already disabled
                   </span>
                   {offerFree || inFreeMonth ? (
                     <span className={`mt-0.5 block text-[11px] font-medium ${dark ? "text-emerald-200/80" : "text-emerald-700/80"}`}>

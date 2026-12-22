@@ -212,7 +212,7 @@ export default async function PricingPage() {
             },
             {
               q: "Is recovery really included in a package?",
-              a: "Yes — if an account covered by your plan is suspended, its recovery has no recovery fee and no deposit. Free recovery is for accounts that are still suspended: accounts that are already disabled aren't included. Recovery and appeal approval aren't guaranteed; Meta makes the final decision.",
+              a: "Yes — if an account covered by your plan is hacked or suspended, its recovery has no recovery fee and no deposit. Free recovery is for accounts that are hacked or still suspended: accounts that are already disabled aren't included. Recovery and appeal approval aren't guaranteed; Meta makes the final decision.",
             },
           ].map((item) => (
             <div key={item.q} className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">

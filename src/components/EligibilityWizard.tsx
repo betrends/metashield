@@ -539,7 +539,7 @@ export function EligibilityWizard() {
                 <div className="mx-auto mt-6 max-w-sm">
                   {packagePlanId && packageCovers(getPlan(packagePlanId), platform) ? (
                     <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-xs text-amber-900">
-                      {t("Your package's free recovery is for accounts that are still suspended. This account is disabled, so the usual recovery fee applies.")}
+                      {t("Your package's free recovery is for accounts that are hacked or still suspended. This account is disabled, so the usual recovery fee applies.")}
                     </p>
                   ) : null}
                   <FeeBreakdown totalKobo={getFollowerRangeFeeKobo(followerRange)} t={t} />

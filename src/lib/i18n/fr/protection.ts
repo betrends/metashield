@@ -92,6 +92,6 @@ export const protection: Record<string, string> = {
   "Security review recommended": "Contrôle de sécurité recommandé",
   "Advertising activity requires review": "L'activité publicitaire doit être vérifiée",
   "Recommended actions": "Actions recommandées",
-  "If a protected account is ever suspended, we recover it with no recovery fee on top. Accounts that are already disabled aren't included.":
-    "Si un compte protégé est un jour suspendu, nous le récupérons sans frais de récupération en plus. Les comptes déjà désactivés ne sont pas inclus.",
+  "If a protected account is ever hacked or suspended, we recover it with no recovery fee on top. Accounts that are already disabled aren't included.":
+    "Si un compte protégé est un jour piraté ou suspendu, nous le récupérons sans frais de récupération en plus. Les comptes déjà désactivés ne sont pas inclus.",
 };

@@ -74,7 +74,7 @@ export default async function AccountProtectionPage() {
                 </span>
                 <span>
                   <strong>{t("Account recovery at no extra cost.")}</strong>{" "}
-                  {t("If a protected account is ever suspended, we recover it with no recovery fee on top. Accounts that are already disabled aren't included.")}
+                  {t("If a protected account is ever hacked or suspended, we recover it with no recovery fee on top. Accounts that are already disabled aren't included.")}
                 </span>
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
