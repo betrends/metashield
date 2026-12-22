@@ -19,6 +19,7 @@ import { sendCaseUpdateEmail } from "@/lib/email/case-update";
 import { depositFor } from "@/lib/portal/payments";
 import { postCaseMessage } from "@/lib/server/case-events";
 import { coveringPackage } from "@/lib/server/packages";
+import { freeRecoveryApplies } from "@/lib/portal/billing";
 import { COVERED_FORM_REQUEST_MESSAGE, RECOVERY_FORM_VERSION } from "@/lib/portal/recovery-form";
 
 const MAX = { title: 120, platform: 60, handle: 120, issue: 2000, event: 200, events: 5 };
@@ -67,7 +68,8 @@ export async function POST(request: Request) {
     ? (body.followerRange as string)
     : "0-500";
   const admin = createAdminClient();
-  const covered = await coveringPackage(admin, user.id, platform);
+  // Free recovery is for suspended accounts; a disabled account pays the usual fee.
+  const covered = freeRecoveryApplies(issue) ? await coveringPackage(admin, user.id, platform) : null;
   const feeKobo = covered ? 0 : getFollowerRangeFeeKobo(followerRange);
   const depositKobo = covered ? 0 : depositFor(feeKobo);
   const startStage = covered ? "Documents Required" : "Payment Pending";

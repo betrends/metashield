@@ -36,7 +36,7 @@ export const DEFAULT_BROADCAST_CONTENT: BroadcastContent = {
   label: "🛡️ New from MetaShield",
   headline: "{name}, account recovery now comes at no extra cost.",
   intro:
-    "Get one MetaShield package and if your Instagram or Facebook is ever **hacked, disabled or restricted**, our team handles the recovery — with no recovery fee on top.",
+    "Get one MetaShield package and if your Instagram or Facebook is ever **suspended**, our team handles the recovery — with no recovery fee on top. (Accounts that are already disabled aren't included.)",
   message: "",
   showComparison: true,
   showIncluded: true,

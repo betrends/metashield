@@ -76,4 +76,8 @@ export const healthcheck: Record<string, string> = {
   "Submitting…": "Envoi…",
   "See My Results": "Voir mes résultats",
   Continue: "Continuer",
+  "Serious risk factors were found. With a MetaShield package we watch this account every month — and if it's ever suspended, we recover it at no extra cost.":
+    "Des facteurs de risque sérieux ont été trouvés. Avec un forfait MetaShield, nous surveillons ce compte chaque mois — et s'il est un jour suspendu, nous le récupérons sans frais supplémentaires.",
+  "A one-off check shows the risk. A MetaShield package keeps this account watched — and if it's ever suspended, we recover it at no extra cost.":
+    "Une vérification ponctuelle montre le risque. Un forfait MetaShield garde ce compte sous surveillance — et s'il est un jour suspendu, nous le récupérons sans frais supplémentaires.",
 };

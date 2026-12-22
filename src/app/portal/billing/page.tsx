@@ -232,7 +232,8 @@ export default function BillingPage() {
       <div>
         <h1 className="text-2xl font-semibold text-ink-900">Packages</h1>
         <p className="mt-1 text-sm text-ink-500">
-          Your MetaShield package and billing history. Eligible recoveries covered by your package have no recovery fee.
+          Your MetaShield package and billing history. If an account covered by your package is suspended, its recovery
+          has no recovery fee. Accounts that are already disabled aren&apos;t included.
         </p>
       </div>
 
@@ -357,6 +358,7 @@ export default function BillingPage() {
             ) : covered.length ? (
               <p className="mt-2 text-sm text-ink-600">
                 Recovery included for: <strong className="text-ink-900">{covered.join(" · ")}</strong>
+                <span className="mt-0.5 block text-xs text-ink-500">For suspended accounts, not ones already disabled.</span>
               </p>
             ) : null}
             <p className="mt-1 text-sm text-ink-500">
