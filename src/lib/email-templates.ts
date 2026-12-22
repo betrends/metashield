@@ -687,6 +687,88 @@ export function staffAlertEmail(opts: { title: string; lines: string[]; link?: s
 
 
 // Package renewal reminder: a few days before it ends, and when it ends.
+// A paid package ended without renewal: a dramatic goodbye. Makes clear
+// that free recovery has stopped, lists the accounts that are now on their
+// own, and offers a one-click way back.
+export function packageEndedEmail(opts: {
+  name: string;
+  planName: string;
+  price: string;
+  priceSuffix: string;
+  endsOn: string;
+  renewUrl: string;
+  accounts?: string[]; // the handles that were protected
+}) {
+  const { name, planName, price, priceSuffix } = escapeOpts({
+    name: opts.name,
+    planName: opts.planName,
+    price: opts.price,
+    priceSuffix: opts.priceSuffix,
+  });
+  const first = firstNameOf(name);
+  const renewUrl = escapeHtml(opts.renewUrl);
+  const date = new Date(opts.endsOn).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const accounts = (opts.accounts ?? []).slice(0, 8).map((a) => escapeHtml(a));
+  const lost = [
+    ["Free account recovery", "If one of your accounts is suspended now, you pay the full recovery fee."],
+    ["Monthly security checks", "Nobody is watching your accounts for the warning signs any more."],
+    ["Your recovery agent on standby", "No one on our team is assigned to you if something goes wrong."],
+  ];
+  return wrapper(`
+    <div style="margin:-8px -8px 24px;padding:32px 24px;border-radius:18px;background:#14275f;background-image:linear-gradient(135deg,#2d55c4 0%,#14275f 55%,#0c1842 100%);text-align:center;">
+      <div style="font-size:44px;line-height:1;">💔</div>
+      <h1 style="margin:16px 0 8px;color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;">
+        We&rsquo;re sad to see you go${first ? `, ${first}` : ""}.
+      </h1>
+      <p style="margin:0;color:#c7d4ff;font-size:15px;line-height:1.6;">
+        Your ${planName} package ended on <strong style="color:#ffffff;">${date}</strong>.<br />Your accounts are no longer protected by MetaShield.
+      </p>
+    </div>
+
+    ${
+      accounts.length
+        ? `<p style="margin:0 0 10px;color:${TEXT_DARK};font-size:15px;font-weight:700;">From today, ${accounts.length === 1 ? "this account is" : "these accounts are"} on ${accounts.length === 1 ? "its" : "their"} own:</p>
+    <table cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 22px;">
+      ${accounts
+        .map(
+          (a) => `<tr><td style="padding:10px 14px;border:1px solid #fde2e0;border-radius:10px;background:#fff7f6;color:${TEXT_DARK};font-size:15px;font-weight:600;">
+        <span style="display:inline-block;width:20px;color:#b42318;font-weight:800;">✕</span>${a}<span style="float:right;color:#b42318;font-size:12px;font-weight:700;">Unprotected</span>
+      </td></tr><tr><td style="height:6px;"></td></tr>`,
+        )
+        .join("")}
+    </table>`
+        : ""
+    }
+
+    <div style="margin:0 0 22px;padding:18px 20px;border-radius:14px;background:#fdecea;border:1px solid #f9c9c4;">
+      <p style="margin:0 0 12px;color:#7a1a12;font-size:15px;font-weight:800;">What you no longer have</p>
+      <table cellpadding="0" cellspacing="0" width="100%" style="font-size:14px;line-height:1.55;">
+        ${lost
+          .map(
+            ([title, why]) => `<tr><td style="padding:0 10px 10px 0;vertical-align:top;color:#b42318;font-weight:800;">✕</td><td style="padding:0 0 10px;color:${TEXT_MID};"><strong style="color:${TEXT_DARK};">${title}</strong><br />${why}</td></tr>`,
+          )
+          .join("")}
+      </table>
+    </div>
+
+    <p style="margin:0 0 18px;color:${TEXT_MID};font-size:15px;line-height:1.7;">
+      Suspensions rarely come with a warning. The day it happens is the day you&rsquo;ll wish you were still covered.
+      It takes about a minute to come back, and your accounts are protected again as soon as you pay.
+    </p>
+    ${ctaButton("Bring my protection back", renewUrl)}
+    <p style="margin:12px 0 0;color:${TEXT_LIGHT};font-size:13px;text-align:center;">${planName} · ${price}${priceSuffix ? ` ${priceSuffix}` : ""}</p>
+
+    <p style="margin:26px 0 0;color:${TEXT_MID};font-size:15px;line-height:1.7;">
+      Whatever you decide, thank you for trusting us with your accounts. We&rsquo;ll be here if you need us.<br />
+      <strong style="color:${TEXT_DARK};">The MetaShield team</strong>
+    </p>
+    <p style="margin:16px 0 0;color:${TEXT_LIGHT};font-size:12px;line-height:1.6;">
+      Free recovery is for accounts that are still suspended; accounts that are already disabled aren&rsquo;t included.
+      Questions? Reply to this email or contact us at ${PORTAL_URL}/contact.
+    </p>
+  `);
+}
+
 export function packageRenewalEmail(opts: {
   name: string;
   planName: string;

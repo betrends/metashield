@@ -63,7 +63,15 @@ export async function GET() {
         planId: sub?.plan_id ?? null,
         amountKobo: Number(r.amount_kobo ?? 0),
         status: r.status,
-        method: r.paystack_reference ? "paystack" : r.korapay_reference ? "korapay" : r.recorded_by ? "admin" : "unknown",
+        // Online checkout references are all saved in paystack_reference; "msp-"
+        // ones are Paystack, the older "ms-" ones are Korapay.
+        method: r.korapay_reference || (r.paystack_reference && !r.paystack_reference.startsWith("msp-"))
+          ? "korapay"
+          : r.paystack_reference
+            ? "paystack"
+            : r.recorded_by
+              ? "admin"
+              : "unknown",
         reference: r.paystack_reference ?? r.korapay_reference ?? null,
         recordedBy: r.recorded_by,
         note: r.note,

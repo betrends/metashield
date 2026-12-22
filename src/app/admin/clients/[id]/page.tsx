@@ -354,12 +354,12 @@ function PackageHistory({ items }: { items: PackagePayment[] }) {
               <div className="min-w-0">
                 <p className="font-medium text-ink-900">
                   {p.method === "paystack"
-                    ? "Card payment (Paystack)"
+                    ? "Paid online (Paystack)"
                     : p.method === "korapay"
-                      ? "Card payment (Korapay)"
+                      ? "Paid online (Korapay)"
                       : p.method === "admin"
                         ? `Switched on by ${p.recordedBy}`
-                        : "Recorded (no details)"}
+                        : "Older record: no payment details saved"}
                 </p>
                 <p className="mt-0.5 text-xs text-ink-500">
                   {new Date(p.at).toLocaleString("en-GB", {
