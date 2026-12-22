@@ -1,6 +1,7 @@
 // Home page, testimonials, video reviews.
 export const home: Record<string, string> = {
   "accounts protected by MetaShield right now": "comptes protégés par MetaShield en ce moment",
+  "account protected by MetaShield right now": "compte protégé par MetaShield en ce moment",
   "Cases resolved": "Dossiers résolus",
   "Typical first response": "Première réponse habituelle",
   "Platforms supported": "Plateformes prises en charge",
