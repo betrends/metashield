@@ -7,7 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 import { recoveryPlatforms } from "@/lib/content/recovery";
 import { caseStudies } from "@/lib/content/case-studies";
-import { servicesNav, recoveryWhatsappUrl } from "@/lib/site-config";
+import { servicesNav, recoveryWhatsappUrl, securityAuditWhatsappUrl } from "@/lib/site-config";
 import dynamic from "next/dynamic";
 import { NoExtraCostBanner } from "@/components/NoExtraCostBanner";
 import { ProtectedCount } from "@/components/ProtectedCount";
@@ -501,6 +501,94 @@ export default async function Home() {
               </Card>
             </Link>
           ))}
+        </div>
+      </Section>
+
+      {/* Security audits: book a check of your accounts with the team */}
+      <Section id="security-audit">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+          <div>
+            <Eyebrow>{t("New: security audits")}</Eyebrow>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl text-balance">
+              {t("Book a social media account security audit")}
+            </h2>
+            <p className="mt-4 text-lg text-ink-500 text-balance">
+              {t("Our team goes through your Instagram, Facebook and Meta Business accounts with you on WhatsApp, finds the gaps hackers and bans get through, and helps you close them. We never ask for your password.")}
+            </p>
+            <p className="mt-6 text-sm font-semibold text-ink-900">{t("What we check")}</p>
+            <ul className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+              {[
+                "Two-factor login and password safety",
+                "Recovery email and phone number",
+                "Who has admin or partner access",
+                "Apps and websites connected to your account",
+                "Business Manager and ad account access",
+                "Posts or activity that could break the rules",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm text-ink-600">
+                  <svg viewBox="0 0 20 20" fill="none" className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true">
+                    <path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {t(item)}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <ButtonLink href={securityAuditWhatsappUrl} target="_blank" size="lg">
+                {t("Book a security audit")}
+              </ButtonLink>
+              <ButtonLink href="/account-protection" variant="outline" size="lg">
+                {t("About account protection")}
+              </ButtonLink>
+            </div>
+          </div>
+
+          {/* Example findings */}
+          <div
+            className="ms-dark relative overflow-hidden rounded-3xl p-6 text-white shadow-xl shadow-brand-900/20 sm:p-7"
+            style={{ background: "radial-gradient(120% 140% at 0% 0%, #2d55c4 0%, #14275f 52%, #0c1842 100%)" }}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-medium text-white/60">{t("Example audit")}</p>
+                <p className="mt-1 text-lg font-semibold">@yourbusiness</p>
+                <p className="text-sm text-white/60">Instagram · Facebook · Meta Business</p>
+              </div>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
+                <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                  <path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5-4-1.2-7-5-7-9.5V6l7-3z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                  <circle cx="11.5" cy="11" r="2.6" stroke="currentColor" strokeWidth="1.7" />
+                  <path d="M13.4 12.9l2.1 2.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+              </span>
+            </div>
+            <ul className="mt-6 divide-y divide-white/10 rounded-2xl bg-white/[0.06] ring-1 ring-white/10">
+              {[
+                { label: "Two-factor login", result: "Turned on", tone: "ok" },
+                { label: "Recovery email and phone", result: "Updated", tone: "ok" },
+                { label: "Admins and partners", result: "1 removed", tone: "fixed" },
+                { label: "Connected apps", result: "3 removed", tone: "fixed" },
+                { label: "Ad account access", result: "Checked", tone: "ok" },
+                { label: "Rule-breaking risks", result: "1 to fix", tone: "todo" },
+              ].map((row) => (
+                <li key={row.label} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <span className="text-white/85">{t(row.label)}</span>
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      row.tone === "ok"
+                        ? "bg-[#7ee2b8]/15 text-[#7ee2b8]"
+                        : row.tone === "fixed"
+                          ? "bg-[#b9ccff]/15 text-[#b9ccff]"
+                          : "bg-[#ffd48a]/15 text-[#ffd48a]"
+                    }`}
+                  >
+                    {t(row.result)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-xs text-white/50">{t("Example only. Every audit is done with you, live, on WhatsApp.")}</p>
+          </div>
         </div>
       </Section>
 

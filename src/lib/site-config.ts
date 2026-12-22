@@ -36,6 +36,11 @@ export type NavLink = {
   description?: string;
 };
 
+// Security audit booking: opens WhatsApp with the request filled in.
+export const securityAuditWhatsappUrl = `${contact.inquiriesWhatsapp}?text=${encodeURIComponent(
+  "Hello MetaShield, I'd like to book a social media account security audit.",
+)}`;
+
 export const servicesNav: NavLink[] = [
   {
     label: "Account Recovery",
