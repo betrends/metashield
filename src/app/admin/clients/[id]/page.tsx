@@ -31,6 +31,18 @@ type Detail = {
     createdAt: string;
   }[];
   subscription: { planId: PlanId; status: string; renewsOn: string | null } | null;
+  packageHistory?: PackagePayment[];
+};
+
+type PackagePayment = {
+  id: string;
+  at: string;
+  amountKobo: number;
+  status: string;
+  method: "paystack" | "korapay" | "admin" | "unknown";
+  reference: string | null;
+  recordedBy: string | null;
+  note: string | null;
 };
 
 function LevelPill({ level }: { level: "low" | "medium" | "high" }) {
@@ -119,6 +131,7 @@ export default function AdminClientDetailPage() {
       <PackageManager
         userId={client.id}
         subscription={subscription}
+        history={detail.packageHistory ?? []}
         onChanged={() => setReloadKey((k) => k + 1)}
       />
 
@@ -190,10 +203,12 @@ export default function AdminClientDetailPage() {
 function PackageManager({
   userId,
   subscription,
+  history,
   onChanged,
 }: {
   userId: string;
   subscription: Detail["subscription"];
+  history: PackagePayment[];
   onChanged: () => void;
 }) {
   const [planId, setPlanId] = useState<string>("");
@@ -315,6 +330,60 @@ function PackageManager({
           </p>
         ) : null}
       </div>
+
+      <PackageHistory items={history} />
+    </div>
+  );
+}
+
+// Every time this client's package was paid for or switched on, newest first.
+function PackageHistory({ items }: { items: PackagePayment[] }) {
+  return (
+    <div className="mt-5 border-t border-ink-100 pt-5">
+      <p className="text-sm font-semibold text-ink-900">Package history</p>
+      <p className="mt-0.5 text-xs text-ink-500">
+        Each time the package was paid for or switched on. &ldquo;Switched on by&rdquo; means an admin did it by hand: check you
+        received that payment.
+      </p>
+      {items.length === 0 ? (
+        <p className="mt-3 text-sm text-ink-400">Nothing yet.</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-ink-100 rounded-xl border border-ink-100">
+          {items.map((p) => (
+            <li key={p.id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm">
+              <div className="min-w-0">
+                <p className="font-medium text-ink-900">
+                  {p.method === "paystack"
+                    ? "Card payment (Paystack)"
+                    : p.method === "korapay"
+                      ? "Card payment (Korapay)"
+                      : p.method === "admin"
+                        ? `Switched on by ${p.recordedBy}`
+                        : "Recorded (no details)"}
+                </p>
+                <p className="mt-0.5 text-xs text-ink-500">
+                  {new Date(p.at).toLocaleString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    timeZone: "Africa/Lagos",
+                  })}
+                  {p.reference ? ` · ref ${p.reference}` : ""}
+                  {p.note ? ` · "${p.note}"` : ""}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="font-semibold text-ink-900">{formatNaira(p.amountKobo)}</span>
+                {p.status !== "paid" ? (
+                  <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[11px] font-semibold text-ink-500">{p.status}</span>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

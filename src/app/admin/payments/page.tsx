@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { formatNaira } from "@/lib/portal/case-fees";
 import { PaymentStatusBadge, PaymentSummaryLine } from "@/components/portal/PaymentStatusBadge";
 import { summarizePayment, type PaymentKind, type PaymentRecord } from "@/lib/portal/payments";
-import { BrandLoader } from "@/components/BrandLoader";
+import { PackagePaymentsHistory } from "@/components/admin/PackagePaymentsHistory";
 
 type AdminCaseRow = {
   id: string;
@@ -145,20 +145,24 @@ export default function AdminPaymentsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">Pending Payments</h1>
-      <p className="mt-1 text-sm text-ink-500">
-        Deposits and final balances waiting on a bank transfer, newest first. Check the bank account before
-        confirming.
-      </p>
+      <h1 className="text-2xl font-semibold text-ink-900">Payments</h1>
+      <p className="mt-1 text-sm text-ink-500">Every package payment, newest first.</p>
 
-      {cases === "loading" ? (
-        <BrandLoader label="Loading…" />
-      ) : cases.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-ink-100 bg-surface p-10 text-center shadow-sm">
-          <p className="text-sm text-ink-400">Nothing pending — every case is paid up.</p>
-        </div>
-      ) : (
-        <div className="mt-8 space-y-4">
+      <div className="mt-6">
+        <PackagePaymentsHistory />
+      </div>
+
+      {/* Recovery case fees still waiting on a bank transfer: only shown when there are some */}
+      {cases === "loading" || cases.length === 0 ? null : (
+        <>
+          <h2 className="mt-12 text-lg font-semibold text-ink-900">Recovery case fees to check</h2>
+          <p className="mt-1 text-sm text-ink-500">
+            Deposits and final balances waiting on a bank transfer, newest first. Check the bank account before confirming.
+          </p>
+        </>
+      )}
+      {cases === "loading" || cases.length === 0 ? null : (
+        <div className="mt-6 space-y-4">
           {cases.map((c) => {
             const summary = summarizePayment(c.payment);
             const kind = pendingInstallment(c.payment);
