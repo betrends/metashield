@@ -592,8 +592,9 @@ html {
   background-color: #f3f5fb;
   color: var(--color-ink-900);
 }
-/* Primary buttons: navy. */
-.portal-theme .bg-brand-600 {
+/* Primary buttons: navy. A button that sets its own background (e.g. a
+   white "!bg-surface" button on a navy card) keeps it: no gradient on top. */
+.portal-theme .bg-brand-600:not([class*="!bg-"]) {
   background-image: linear-gradient(180deg, #23449c 0%, #16307a 100%);
 }
 
@@ -809,7 +810,7 @@ html {
   --color-surface: #111b35;
   background-color: #0a1226;
 }
-[data-theme="dark"] .portal-theme .bg-brand-600 {
+[data-theme="dark"] .portal-theme .bg-brand-600:not([class*="!bg-"]) {
   background-image: linear-gradient(180deg, #2f56c4 0%, #1f3f9e 100%);
 }
 [data-theme="dark"] .portal-theme .portal-nav .bg-brand-600 {
