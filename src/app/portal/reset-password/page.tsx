@@ -1,8 +1,8 @@
 "use client";
 
-// Where the reset link from the "Forgot password" email lands. Supabase
-// signs the client in from the link (for this one purpose); they choose a
-// new password and go on to their dashboard.
+// Where the reset link from the "Forgot password" email lands. The link's
+// token signs the client in (for this one purpose); they choose a new
+// password and go on to their dashboard.
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
@@ -35,6 +35,19 @@ export default function ResetPasswordPage() {
     const query = new URLSearchParams(window.location.search);
     if (hash.get("error") || query.get("error")) {
       setReady("no");
+      return;
+    }
+    // Our emailed link: verify its token to sign the client in for the reset.
+    const tokenHash = query.get("token_hash");
+    if (tokenHash) {
+      supabase.auth
+        .verifyOtp({ token_hash: tokenHash, type: "recovery" })
+        .then(({ data: v, error: err }) => {
+          setReady(!err && v.session ? "yes" : "no");
+          // Tidy the address so a refresh doesn't reuse the spent token.
+          window.history.replaceState(null, "", "/portal/reset-password");
+        })
+        .catch(() => setReady("no"));
       return;
     }
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
@@ -88,8 +101,7 @@ export default function ResetPasswordPage() {
     return (
       <AuthCard title="This link has expired">
         <p className="text-sm leading-relaxed text-ink-600">
-          Reset links work once, for about an hour, and only in the browser where you asked for them. Ask for a new link and open it
-          on this phone or computer.
+          Reset links work once and expire after about an hour. Ask for a new link and use the newest email.
         </p>
         <Link
           href="/portal/forgot-password"

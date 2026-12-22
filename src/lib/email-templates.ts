@@ -1028,6 +1028,23 @@ function freeMonthEndingEmail(opts: {
   `);
 }
 
+// ── Password reset ───────────────────────────────────────────────────────
+export function passwordResetEmail(opts: { name: string; resetUrl: string }) {
+  const first = firstNameOf(escapeHtml(opts.name));
+  const resetUrl = escapeHtml(opts.resetUrl);
+  return wrapper(`
+    <div style="margin-bottom:8px;">${statusBadge("Password reset", BRAND_PURPLE, BRAND_LIGHT)}</div>
+    <h1 style="margin:16px 0 8px;color:${BRAND_DARK};font-size:22px;font-weight:700;line-height:1.3;">Set a new password</h1>
+    <p style="margin:0 0 20px;color:${TEXT_MID};font-size:15px;line-height:1.7;">
+      Hi ${first || "there"}, someone (hopefully you) asked to reset the password for your MetaShield account. Tap the button to choose a new one.
+    </p>
+    ${ctaButton("Set a new password", resetUrl)}
+    <p style="margin:18px 0 0;color:${TEXT_LIGHT};font-size:13px;line-height:1.6;">
+      The link works once and expires in about an hour. If you didn&rsquo;t ask for this, ignore this email: your password stays the same.
+    </p>
+  `);
+}
+
 // ── Account health check results ─────────────────────────────────────────
 // Sent right after a signed-in client runs the account health check: their
 // score, each area's result, and (without a package) a bold pitch for
