@@ -135,13 +135,6 @@ export const home: Record<string, string> = {
   "Book a social media account security audit": "Réservez un audit de sécurité de vos comptes de réseaux sociaux",
   "Our team goes through your Instagram, Facebook and Meta Business accounts with you on WhatsApp, finds the gaps hackers and bans get through, and helps you close them. We never ask for your password.":
     "Notre équipe passe en revue vos comptes Instagram, Facebook et Meta Business avec vous sur WhatsApp, repère les failles par lesquelles passent les pirates et les suspensions, et vous aide à les combler. Nous ne demandons jamais votre mot de passe.",
-  "What we check": "Ce que nous vérifions",
-  "Two-factor login and password safety": "Double authentification et sécurité du mot de passe",
-  "Recovery email and phone number": "E-mail et numéro de récupération",
-  "Who has admin or partner access": "Qui a un accès administrateur ou partenaire",
-  "Apps and websites connected to your account": "Applications et sites connectés à votre compte",
-  "Business Manager and ad account access": "Accès au Business Manager et aux comptes publicitaires",
-  "Posts or activity that could break the rules": "Publications ou activités qui pourraient enfreindre les règles",
   "Book a security audit": "Réserver un audit de sécurité",
   "About account protection": "À propos de la protection de compte",
   "Example audit": "Exemple d'audit",

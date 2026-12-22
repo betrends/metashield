@@ -515,24 +515,6 @@ export default async function Home() {
             <p className="mt-4 text-lg text-ink-500 text-balance">
               {t("Our team goes through your Instagram, Facebook and Meta Business accounts with you on WhatsApp, finds the gaps hackers and bans get through, and helps you close them. We never ask for your password.")}
             </p>
-            <p className="mt-6 text-sm font-semibold text-ink-900">{t("What we check")}</p>
-            <ul className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-              {[
-                "Two-factor login and password safety",
-                "Recovery email and phone number",
-                "Who has admin or partner access",
-                "Apps and websites connected to your account",
-                "Business Manager and ad account access",
-                "Posts or activity that could break the rules",
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-sm text-ink-600">
-                  <svg viewBox="0 0 20 20" fill="none" className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true">
-                    <path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  {t(item)}
-                </li>
-              ))}
-            </ul>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <ButtonLink href={securityAuditWhatsappUrl} target="_blank" size="lg">
                 {t("Book a security audit")}
