@@ -426,22 +426,6 @@ export default async function Home() {
                 <ButtonLink href={recoveryWhatsappUrl()} target="_blank" variant="outline" size="lg" className="w-full sm:w-auto">{t("Start recovery")}</ButtonLink>
               </div>
               <ProtectedCount />
-
-              <div className="mt-7">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">{t("Supported Platforms")}</p>
-                </div>
-                <div className="mt-3 -mx-1 flex items-end gap-3 overflow-x-auto px-1 pb-1 scrollbar-none">
-                  {supportedPlatforms.map((p) => (
-                    <div key={p.name} className="flex shrink-0 flex-col items-center gap-1.5">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface shadow-sm shadow-ink-900/10 ring-1 ring-ink-100">
-                        {p.icon}
-                      </div>
-                      <span className="text-[11px] font-medium text-ink-500">{t(p.name)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
 
             <HeroGraphic />
