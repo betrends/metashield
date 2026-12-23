@@ -37,8 +37,19 @@ const kindOf = (platform: string) => {
   return p.includes("instagram") ? "instagram" : p.includes("facebook") ? "facebook" : "other";
 };
 
+type PaidNoAccount = {
+  client: { id: string; name: string | null; email: string | null };
+  packageName: string;
+  trial: boolean;
+  since: string;
+  renewsOn: string | null;
+  remindersSent: number;
+  daysSincePaid: number;
+};
+
 // Every account MetaShield protects, newest first. Instagram by default.
 export default function AdminProtectedAccountsPage() {
+  const [paidNoAccount, setPaidNoAccount] = useState<PaidNoAccount[]>([]);
   const [rows, setRows] = useState<Row[] | "loading" | "unauthorized" | "error">("loading");
   const [filter, setFilter] = useState<Filter>("instagram");
   const [onlyProtected, setOnlyProtected] = useState(true);
@@ -55,6 +66,7 @@ export default function AdminProtectedAccountsPage() {
         if (!res.ok) return setRows("error");
         const data = await res.json();
         setRows(data.accounts ?? []);
+        setPaidNoAccount(data.paidNoAccount ?? []);
       })
       .catch(() => setRows("error"));
   }, [reloadKey]);
@@ -135,6 +147,39 @@ export default function AdminProtectedAccountsPage() {
           </div>
         ))}
       </div>
+
+      {/* Paid, but no account added yet */}
+      {paidNoAccount.length ? (
+        <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
+          <h2 className="text-base font-semibold text-ink-900">Paid but no account added yet ({paidNoAccount.length})</h2>
+          <p className="mt-0.5 text-sm text-ink-600">
+            These clients have an active package but haven&apos;t added the account to protect. They get up to three email reminders;
+            a quick WhatsApp message helps too.
+          </p>
+          <ul className="mt-4 divide-y divide-amber-100 overflow-hidden rounded-xl border border-amber-100 bg-surface">
+            {paidNoAccount.map((p) => {
+              const days = p.daysSincePaid;
+              return (
+                <li key={p.client.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm">
+                  <div className="min-w-0">
+                    <Link href={`/admin/clients/${p.client.id}`} className="font-medium text-ink-900 hover:text-brand-600">
+                      {p.client.name || p.client.email || "—"}
+                    </Link>
+                    {p.client.name && p.client.email ? <p className="text-xs text-ink-500">{p.client.email}</p> : null}
+                  </div>
+                  <div className="text-right text-xs text-ink-500">
+                    <p className="font-medium text-ink-700">
+                      {p.packageName}
+                      {p.trial ? " · free month" : ""} · started {days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} ago`}
+                    </p>
+                    <p>{p.remindersSent ? `${p.remindersSent} of 3 reminders sent` : "No reminder sent yet"}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
 
       {/* Waiting for check */}
       {list.some((r) => r.status === "waiting") ? (

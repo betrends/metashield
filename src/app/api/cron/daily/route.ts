@@ -27,6 +27,8 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { sendCaseUpdateEmail } from "@/lib/email/case-update";
 import { sendStaffAlert } from "@/lib/email/staff-alert";
 import {
+  addAccountReminderEmail,
+  addAccountReminderSubject,
   eligibilityFollowupEmail,
   monthlyCheckEmail,
   eligibilityFollowupSubject,
@@ -63,6 +65,7 @@ export async function GET(request: Request) {
     renewals: { sent: 0, skipped: 0, failed: 0 },
     unfinishedPayments: { emailed: 0, paid: 0, pending: 0 },
     monthlyChecks: { due: 0, reminders: 0, failed: 0 },
+    addAccountReminders: { sent: 0, failed: 0 },
   };
 
   // ── 1. Overdue balances ────────────────────────────────────────────
@@ -457,6 +460,81 @@ export async function GET(request: Request) {
       } catch (e) {
         console.error("[cron] monthly check email failed:", e);
         result.monthlyChecks.failed++;
+      }
+    }
+  }
+
+  // ── 6. Paid, but no account added yet ──────────────────────────────
+  // Up to three reminders per package period: the first a day after the
+  // package started, then every 3 days. Each is claimed in
+  // package_reminders first, so it's sent once.
+  {
+    const siteUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: subs, error: subsError } = await admin
+      .from("subscriptions")
+      .select("id, user_id, plan_id, status, renews_on, created_at")
+      .in("status", ["active", "trial"])
+      .or(`renews_on.is.null,renews_on.gte.${today}`)
+      .lt("created_at", new Date(Date.now() - DAY).toISOString())
+      .limit(500);
+    if (subsError) console.error("[cron] add-account query failed:", subsError);
+    const candidates = subs ?? [];
+    const userIds = [...new Set(candidates.map((c) => c.user_id as string))];
+    const withAccounts = new Set<string>();
+    for (let i = 0; i < userIds.length; i += 200) {
+      const { data: accts } = await admin.from("accounts").select("user_id").in("user_id", userIds.slice(i, i + 200));
+      for (const a of accts ?? []) withAccounts.add(a.user_id as string);
+    }
+    for (const sub of candidates) {
+      if (withAccounts.has(sub.user_id as string) || !isPlanId(sub.plan_id as string)) continue;
+      const periodEnd = (sub.renews_on as string | null) ?? "9999-12-31"; // Lifetime has no end date
+      const { data: sent } = await admin
+        .from("package_reminders")
+        .select("kind, created_at")
+        .eq("subscription_id", sub.id)
+        .eq("period_end", periodEnd)
+        .like("kind", "add_account_%")
+        .order("created_at", { ascending: false });
+      const count = sent?.length ?? 0;
+      if (count >= 3) continue;
+      if (count && Date.now() - new Date(sent![0].created_at as string).getTime() < 3 * DAY - 60 * 60 * 1000) continue;
+      const n = count + 1;
+      const { data: claim, error: claimError } = await admin
+        .from("package_reminders")
+        .insert({ subscription_id: sub.id, kind: `add_account_${n}`, period_end: periodEnd })
+        .select("id")
+        .maybeSingle();
+      if (claimError || !claim) {
+        if (claimError && claimError.code !== "23505") console.error("[cron] add-account claim failed:", claimError);
+        continue;
+      }
+      const mark = (status: string, error: string | null = null) =>
+        admin.from("package_reminders").update({ status, error }).eq("id", claim.id);
+      const { data: u } = await admin.auth.admin.getUserById(sub.user_id as string);
+      if (!u?.user?.email) {
+        await mark("skipped", "no email");
+        continue;
+      }
+      try {
+        const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+          from: senderFrom(),
+          to: u.user.email,
+          subject: addAccountReminderSubject(n),
+          html: addAccountReminderEmail({
+            name: (u.user.user_metadata?.full_name as string | undefined) || "",
+            planName: getPlan(sub.plan_id as Parameters<typeof getPlan>[0]).name,
+            n,
+            addUrl: `${siteUrl}/portal/accounts/new`,
+          }),
+        });
+        if (error) throw new Error(error.message);
+        await mark("sent");
+        result.addAccountReminders.sent++;
+      } catch (e) {
+        console.error("[cron] add-account email failed:", e);
+        await mark("failed", String(e).slice(0, 500));
+        result.addAccountReminders.failed++;
       }
     }
   }
