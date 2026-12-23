@@ -6,8 +6,7 @@
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { passwordResetEmail } from "@/lib/email-templates";
-import { senderFrom } from "@/lib/server/sender";
+import { sendPasswordResetEmail } from "@/lib/server/password-reset";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const recent = new Map<string, number>(); // email → last sent (per server instance)
@@ -22,40 +21,8 @@ export async function POST(request: Request) {
   recent.set(email, Date.now());
   if (recent.size > 5000) recent.clear();
 
-  const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey) {
-    console.error("[forgot-password] RESEND_API_KEY not configured");
-    return NextResponse.json({ ok: true });
-  }
-
   const site = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
-  const admin = createAdminClient();
-  const { data, error } = await admin.auth.admin.generateLink({
-    type: "recovery",
-    email,
-    options: { redirectTo: `${site}/portal/reset-password` },
-  });
-  // No account with that email (or another problem): same answer, no email.
-  if (error || !data?.properties?.hashed_token) {
-    if (error && !/not.?found|no user/i.test(error.message)) console.error("[forgot-password] link failed:", error.message);
-    return NextResponse.json({ ok: true });
-  }
-
-  const resetUrl = `${site}/portal/reset-password?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=recovery`;
-  try {
-    const { Resend } = await import("resend");
-    const { error: sendError } = await new Resend(resendKey).emails.send({
-      from: senderFrom(),
-      to: email,
-      subject: "Reset your MetaShield password",
-      html: passwordResetEmail({
-        name: (data.user?.user_metadata?.full_name as string | undefined) || "",
-        resetUrl,
-      }),
-    });
-    if (sendError) throw new Error(JSON.stringify(sendError));
-  } catch (err) {
-    console.error("[forgot-password] send failed:", err);
-  }
+  await sendPasswordResetEmail(createAdminClient(), email, site);
+  // Same answer whether or not the account exists.
   return NextResponse.json({ ok: true });
 }

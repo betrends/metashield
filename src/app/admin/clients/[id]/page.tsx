@@ -116,6 +116,7 @@ export default function AdminClientDetailPage() {
             {client.email}
             {client.phone ? ` · ${client.phone}` : ""}
           </p>
+          <ChangeEmail userId={client.id} currentEmail={client.email} onChanged={() => setReloadKey((k) => k + 1)} />
         </div>
         <p className="text-xs text-ink-400">
           Joined{" "}
@@ -384,6 +385,87 @@ function PackageHistory({ items }: { items: PackagePayment[] }) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+// Change the email a client signs in with (e.g. they lost the old inbox),
+// then email them a link to set a new password.
+function ChangeEmail({ userId, currentEmail, onChanged }: { userId: string; currentEmail: string | null; onChanged: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [sendReset, setSendReset] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function save() {
+    if (!window.confirm(`Change this client's login email from ${currentEmail ?? "—"} to ${email.trim()}?\n\nOnly do this after confirming it's really them.`)) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch(`/api/admin/clients/${userId}/email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), sendReset }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { error?: string; email?: string; resetSent?: boolean };
+      if (!res.ok) {
+        setMsg({ ok: false, text: body.error ?? "Couldn't change the email." });
+        return;
+      }
+      setMsg({
+        ok: true,
+        text: `Login email changed to ${body.email}.${sendReset ? (body.resetSent ? " A password reset link was sent there." : " The reset email couldn't be sent: ask them to use Forgot password.") : ""}`,
+      });
+      setEmail("");
+      setOpen(false);
+      onChanged();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-2">
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)} className="text-xs font-semibold text-brand-700 hover:text-brand-800">
+          Change login email
+        </button>
+      ) : (
+        <div className="mt-1 max-w-md rounded-xl border border-ink-200 bg-surface p-4">
+          <p className="text-sm font-semibold text-ink-900">Change login email</p>
+          <p className="mt-0.5 text-xs text-ink-500">
+            For a client who lost access to their email. Confirm it&apos;s really them first (phone number on file, payment details).
+          </p>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="new@email.com"
+            className="mt-3 w-full rounded-lg border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+          />
+          <label className="mt-3 flex items-center gap-2 text-xs text-ink-600">
+            <input type="checkbox" checked={sendReset} onChange={(e) => setSendReset(e.target.checked)} />
+            Email them a link to set a new password
+          </label>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              disabled={busy || !email.trim()}
+              onClick={save}
+              className="rounded-full bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+            >
+              {busy ? "Saving…" : "Change email"}
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-full px-3 py-1.5 text-xs font-semibold text-ink-500 hover:bg-ink-50">
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+      {msg ? (
+        <p className={`mt-2 rounded-lg px-3 py-2 text-xs font-medium ${msg.ok ? "bg-risk-low-bg text-risk-low" : "bg-risk-high-bg text-risk-high"}`}>{msg.text}</p>
+      ) : null}
     </div>
   );
 }
