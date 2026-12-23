@@ -1,7 +1,7 @@
 "use client";
 
 // Christmas on the public site: a festive bar above the header with a
-// holiday safety tip, a string of twinkling lights, and the snowfall
+// holiday safety tip, and the snowfall
 // (which visitors can switch off). Only shows in the Christmas season.
 
 import { useEffect, useState } from "react";
@@ -48,8 +48,7 @@ export function ChristmasBar() {
       {snow ? <ChristmasSnow /> : null}
       {barHidden ? null : (
         <div className="ms-dark relative overflow-hidden bg-[#0f1f4d] text-white">
-          <div className="ms-xmas-lights" aria-hidden="true" />
-          <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 pb-3 pt-4 text-sm sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 text-sm sm:px-6 lg:px-8">
             <span className="text-lg leading-none" aria-hidden="true">
               🎄
             </span>

@@ -2067,33 +2067,3 @@ html {
   .ms-live::before, .ms-live::after, .ms-live-dot::before { animation: none !important; display: none; }
   .ms-live-pill { animation: none !important; }
 }
-
-/* ── Christmas: a string of twinkling lights along the festive bar ── */
-.ms-xmas-lights {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 10px;
-  background-image:
-    radial-gradient(circle at 10px 6px, #ff5a5f 0 2.6px, transparent 3.2px),
-    radial-gradient(circle at 34px 6px, #ffd166 0 2.6px, transparent 3.2px),
-    radial-gradient(circle at 58px 6px, #7ee2b8 0 2.6px, transparent 3.2px),
-    radial-gradient(circle at 82px 6px, #8fb2ff 0 2.6px, transparent 3.2px);
-  background-size: 96px 10px;
-  background-repeat: repeat-x;
-  animation: ms-xmas-twinkle 2.4s ease-in-out infinite;
-}
-.ms-xmas-lights::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.18);
-  border-radius: 0 0 50% 50%;
-}
-@keyframes ms-xmas-twinkle {
-  0%, 100% { opacity: 1; filter: drop-shadow(0 0 3px rgb(255 214 102 / 0.7)); }
-  50% { opacity: 0.55; filter: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ms-xmas-lights { animation: none; }
-}
