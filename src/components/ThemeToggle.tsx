@@ -1,24 +1,36 @@
 "use client";
 
-// Light / dark switch. The choice is saved on this device (localStorage
-// "ms-theme") and applied before the page paints by the inline script in
-// app/layout.tsx, so there's no white flash. Default is light.
+// Light / dark switch. Until someone uses it, the site is dark unless the
+// device is set to light mode (and follows that setting live). Using the
+// switch saves the choice on this device (localStorage "ms-theme"); it's
+// applied before the page paints by the inline script in app/layout.tsx.
 
 import { useEffect, useState } from "react";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 
 type Theme = "light" | "dark";
 
-function applyTheme(theme: Theme) {
+function applyTheme(theme: Theme, save = true) {
   const root = document.documentElement;
   if (theme === "dark") root.setAttribute("data-theme", "dark");
   else root.removeAttribute("data-theme");
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch {
-    // Private mode etc.: the switch still works for this visit.
+  if (save) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Private mode etc.: the switch still works for this visit.
+    }
   }
   window.dispatchEvent(new CustomEvent("ms-theme", { detail: theme }));
+}
+
+function savedTheme(): Theme | null {
+  try {
+    const v = localStorage.getItem(THEME_STORAGE_KEY);
+    return v === "dark" || v === "light" ? v : null;
+  } catch {
+    return null;
+  }
 }
 
 function useTheme(): [Theme, () => void] {
@@ -30,7 +42,16 @@ function useTheme(): [Theme, () => void] {
     // Keep every switch on the page in step.
     const onChange = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
     window.addEventListener("ms-theme", onChange);
-    return () => window.removeEventListener("ms-theme", onChange);
+    // No saved choice: follow the device's light/dark setting as it changes.
+    const media = window.matchMedia?.("(prefers-color-scheme: light)");
+    const onSystem = () => {
+      if (!savedTheme()) applyTheme(media?.matches ? "light" : "dark", false);
+    };
+    media?.addEventListener?.("change", onSystem);
+    return () => {
+      window.removeEventListener("ms-theme", onChange);
+      media?.removeEventListener?.("change", onSystem);
+    };
   }, []);
   return [theme, () => applyTheme(theme === "dark" ? "light" : "dark")];
 }
