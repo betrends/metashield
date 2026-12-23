@@ -50,4 +50,11 @@ export const layout: Record<string, string> = {
   "Hello MetaShield, I need help with my account.": "Bonjour MetaShield, j'ai besoin d'aide avec mon compte.",
   "Chat with MetaShield support on WhatsApp": "Discuter avec le support MetaShield sur WhatsApp",
   "Chat with us on WhatsApp": "Discutez avec nous sur WhatsApp",
+  // Christmas
+  "Merry Christmas from MetaShield!": "Joyeux Noël de la part de MetaShield !",
+  "Scammers get busy over the holidays: Meta will never DM you about your account or ask for your password.":
+    "Les arnaqueurs sont très actifs pendant les fêtes : Meta ne vous enverra jamais de message privé au sujet de votre compte et ne vous demandera jamais votre mot de passe.",
+  "Meta will never DM you about your account.": "Meta ne vous enverra jamais de message privé au sujet de votre compte.",
+  "Stop the snow": "Arrêter la neige",
+  "Let it snow": "Faire tomber la neige",
 };

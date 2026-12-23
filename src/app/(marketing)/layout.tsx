@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { ChristmasBar } from "@/components/christmas/ChristmasBar";
 import { Footer } from "@/components/layout/Footer";
 import { InstallBanner } from "@/components/InstallBanner";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
@@ -14,6 +15,7 @@ export default async function MarketingLayout({
   const locale = await getLocale();
   return (
     <LocaleProvider locale={locale}>
+      <ChristmasBar />
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { brandName, servicesNav, recoveryWhatsappUrl } from "@/lib/site-config";
+import { SantaHat } from "@/components/christmas/ChristmasBar";
 import { ThemeToggle, ThemeToggleRow } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -31,7 +32,8 @@ function Logo() {
   const t = useT();
   return (
     <Link href="/" className="flex items-center gap-2 shrink-0">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-900/20">
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-900/20">
+        <SantaHat />
         <svg
           width="18"
           height="18"
