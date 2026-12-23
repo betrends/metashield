@@ -42,6 +42,7 @@ const navItems = [
   { label: "My Accounts", href: "/portal/accounts", icon: "user" },
   { label: "Protection checklist", href: "/portal/checklist", icon: "checklist" },
   { label: "Health check history", href: "/portal/health-checks", icon: "history" },
+  { label: "Share your badge", href: "/portal/badge", icon: "badge" },
   { label: "Messages", href: "/portal/messages", icon: "chat" },
   { label: "Packages", href: "/portal/billing", icon: "card" },
   { label: "AI Account Assistant", href: "/portal/assistant", icon: "sparkles" },
@@ -56,6 +57,13 @@ function NavIcon({ name }: { name: string }) {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
           <path d="M3.5 4.5v3.8h3.8M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "badge":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="9.5" r="6" stroke="currentColor" strokeWidth="1.7" />
+          <path d="m9.6 9.6 1.7 1.7 3.1-3.3M8.6 14.5 7.5 21l4.5-2.4 4.5 2.4-1.1-6.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "checklist":

@@ -1,6 +1,7 @@
 import { getT } from "@/lib/i18n/server";
+import Link from "next/link";
+import { guides } from "@/lib/content/guides";
 import type { Metadata } from "next";
-import { Card } from "@/components/ui/Card";
 import { Section, SectionHeading, Eyebrow } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 
@@ -15,52 +16,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // TODO before launch: replace with real published guides. Listed here as
 // a content roadmap so the Resources hub has a clear structure from day one.
-const resourceGroups = [
-  {
-    category: "Prevention",
-    items: [
-      {
-        title: "5 account behaviors that commonly trigger restrictions",
-        description:
-          "What tends to draw platform attention, and how to avoid it.",
-      },
-      {
-        title: "Setting up two-factor authentication the right way",
-        description: "A practical walkthrough for personal and business accounts.",
-      },
-      {
-        title: "A pre-launch checklist for new ad accounts",
-        description: "Reduce early flags before you start spending.",
-      },
-    ],
-  },
-  {
-    category: "Platform policy",
-    items: [
-      {
-        title: "Understanding Meta's account integrity system",
-        description: "A plain-language explainer of how enforcement generally works.",
-      },
-      {
-        title: "Business Manager verification, explained",
-        description: "What verification actually checks, and common failure points.",
-      },
-    ],
-  },
-  {
-    category: "If something's already wrong",
-    items: [
-      {
-        title: "What to do in the first hour after a disable notice",
-        description: "The steps that matter most before you appeal.",
-      },
-      {
-        title: "Preparing evidence for a stronger appeal",
-        description: "What to gather, and how to present it clearly.",
-      },
-    ],
-  },
-];
+// The guides, grouped as on the page (content in lib/content/guides.ts).
+const resourceGroups = (["Prevention", "Platform policy", "If something's already wrong"] as const).map((category) => ({
+  category,
+  items: guides.filter((g) => g.category === category),
+}));
 
 // Meta's own policy pages (official links, opened in a new tab).
 const metaPolicyGroups = [
@@ -183,13 +143,16 @@ export default async function ResourcesPage() {
           <SectionHeading title={t(group.category)} />
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {group.items.map((item) => (
-              <Card key={item.title} className="flex flex-col">
-                <span className="inline-flex w-fit items-center rounded-full bg-ink-100 px-2.5 py-1 text-xs font-medium text-ink-500">{t("Coming soon")}</span>
-                <h3 className="mt-3 text-base font-semibold text-ink-900">
-                  {t(item.title)}
-                </h3>
-                <p className="mt-2 text-sm text-ink-500">{t(item.description)}</p>
-              </Card>
+              <Link
+                key={item.slug}
+                href={`/resources/${item.slug}`}
+                className="group flex flex-col rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
+              >
+                <span className="text-xs font-medium text-brand-700">{item.minutes} min read</span>
+                <h3 className="mt-2 text-base font-semibold text-ink-900 group-hover:text-brand-700">{t(item.title)}</h3>
+                <p className="mt-2 flex-1 text-sm text-ink-500">{t(item.description)}</p>
+                <span className="mt-4 text-sm font-semibold text-brand-700">Read the guide →</span>
+              </Link>
             ))}
           </div>
         </Section>

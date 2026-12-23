@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { guides } from "@/lib/content/guides";
 
 const base = "https://metashield.online";
 
@@ -21,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: "/contact",               priority: 0.6, changeFrequency: "monthly" },
     { url: "/privacy",               priority: 0.3, changeFrequency: "yearly" },
     { url: "/terms",                 priority: 0.3, changeFrequency: "yearly" },
+    ...guides.map((g) => ({ url: `/resources/${g.slug}`, priority: 0.6, changeFrequency: "monthly" as const })),
   ];
 
   return routes.map(({ url, priority, changeFrequency }) => ({
