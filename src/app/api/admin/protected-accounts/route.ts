@@ -9,7 +9,7 @@ import { getPlan, isPlanId } from "@/lib/portal/billing";
 import { profileUrl } from "@/lib/portal/profile-links";
 
 type AccountRow = { id: string; user_id: string; handle: string; platform: string; health: number; level: string; created_at: string; verification?: string | null; verification_note?: string | null };
-type SubRow = { user_id: string; plan_id: string; status: string; renews_on: string | null };
+type SubRow = { id: string; user_id: string; plan_id: string; status: string; renews_on: string | null; created_at: string };
 
 export async function GET() {
   const supabase = await createServerClient();
@@ -24,7 +24,7 @@ export async function GET() {
   const admin = createAdminClient();
   const [{ data: accounts, error }, { data: subs }, { data: profiles }] = await Promise.all([
     admin.from("accounts").select("*").order("created_at", { ascending: false }),
-    admin.from("subscriptions").select("user_id, plan_id, status, renews_on"),
+    admin.from("subscriptions").select("id, user_id, plan_id, status, renews_on, created_at"),
     admin.from("profiles").select("id, full_name, email"),
   ]);
   if (error) {
@@ -32,8 +32,13 @@ export async function GET() {
     return NextResponse.json({ error: "query_failed" }, { status: 500 });
   }
 
+  // One package per client; if there are several records, the live one wins.
+  const isLive = (s: SubRow) => (s.status === "active" || s.status === "trial") && (!s.renews_on || new Date(s.renews_on).getTime() >= Date.now());
   const subByUser = new Map<string, SubRow>();
-  for (const s of (subs ?? []) as SubRow[]) subByUser.set(s.user_id, s);
+  for (const s of (subs ?? []) as SubRow[]) {
+    const prev = subByUser.get(s.user_id);
+    if (!prev || (isLive(s) && !isLive(prev))) subByUser.set(s.user_id, s);
+  }
   const profileById = new Map((profiles ?? []).map((p) => [p.id as string, p as { id: string; full_name: string | null; email: string }]));
 
   const byUser = new Map<string, AccountRow[]>();
@@ -82,5 +87,39 @@ export async function GET() {
     }
   }
   rows.sort((a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime());
-  return NextResponse.json({ accounts: rows });
+
+  // Clients with a live package who haven't added any account yet, with how
+  // many "add your account" reminders they've had this package period.
+  const noAccountSubs = [...subByUser.values()].filter((s) => isLive(s) && !byUser.has(s.user_id));
+  const reminders = new Map<string, number>();
+  if (noAccountSubs.length) {
+    const { data: sent } = await admin
+      .from("package_reminders")
+      .select("subscription_id, period_end, status")
+      .in("subscription_id", noAccountSubs.map((s) => s.id))
+      .like("kind", "add_account_%")
+      .eq("status", "sent");
+    for (const r of sent ?? []) {
+      const sub = noAccountSubs.find((s) => s.id === r.subscription_id);
+      if (sub && (r.period_end as string) === (sub.renews_on ?? "9999-12-31")) {
+        reminders.set(sub.id, (reminders.get(sub.id) ?? 0) + 1);
+      }
+    }
+  }
+  const paidNoAccount = noAccountSubs
+    .map((s) => {
+      const profile = profileById.get(s.user_id);
+      return {
+        client: { id: s.user_id, name: profile?.full_name || null, email: profile?.email || null },
+        packageName: isPlanId(s.plan_id) ? getPlan(s.plan_id).name : s.plan_id,
+        trial: s.status === "trial",
+        since: s.created_at,
+        renewsOn: s.renews_on,
+        remindersSent: reminders.get(s.id) ?? 0,
+        daysSincePaid: Math.max(0, Math.floor((Date.now() - new Date(s.created_at).getTime()) / (24 * 60 * 60 * 1000))),
+      };
+    })
+    .sort((a, b) => (a.since < b.since ? -1 : 1));
+
+  return NextResponse.json({ accounts: rows, paidNoAccount });
 }

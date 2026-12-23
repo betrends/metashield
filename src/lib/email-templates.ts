@@ -1028,6 +1028,51 @@ function freeMonthEndingEmail(opts: {
   `);
 }
 
+// ── Paid, but no account added yet ───────────────────────────────────────
+// Up to three nudges (n = 1, 2, 3) to clients whose package is active but
+// who haven't added the Instagram or Facebook account to protect.
+export function addAccountReminderSubject(n: number) {
+  return n === 1
+    ? "One step left: add the account you want protected"
+    : n === 2
+      ? "Your MetaShield protection is waiting for your account"
+      : "Last reminder: we can't protect an account we don't know about";
+}
+
+export function addAccountReminderEmail(opts: { name: string; planName: string; n: number; addUrl: string }) {
+  const { name, planName } = escapeOpts({ name: opts.name, planName: opts.planName });
+  const first = firstNameOf(name);
+  const addUrl = escapeHtml(opts.addUrl);
+  const lead =
+    opts.n === 1
+      ? `Thanks for choosing ${planName}. Your package is active, but you haven&rsquo;t added the Instagram or Facebook account you want us to protect yet.`
+      : opts.n === 2
+        ? `Your ${planName} package is active and paid for, but there&rsquo;s still no account on it, so we have nothing to watch.`
+        : `You&rsquo;re paying for ${planName}, but we still don&rsquo;t know which account to protect. Until you add it, it isn&rsquo;t covered.`;
+  return wrapper(`
+    <div style="margin-bottom:8px;">${statusBadge("Action needed", BRAND_PURPLE, BRAND_LIGHT)}</div>
+    <h1 style="margin:16px 0 8px;color:${BRAND_DARK};font-size:22px;font-weight:700;line-height:1.3;">
+      ${first ? `${first}, add` : "Add"} the account you want protected
+    </h1>
+    <p style="margin:0 0 18px;color:${TEXT_MID};font-size:15px;line-height:1.7;">${lead}</p>
+    <table cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 22px;">
+      ${[
+        ["Add your account", "Sign in and tap Add account. Answer a few quick questions (about 2 minutes)."],
+        ["We check it", "Our team confirms the account is live."],
+        ["You&rsquo;re protected", "Monthly security checks, and free recovery if it&rsquo;s ever hacked or suspended."],
+      ]
+        .map(
+          ([t, d], i) => `<tr><td style="padding:0 12px 12px 0;vertical-align:top;"><span style="display:inline-block;width:26px;height:26px;line-height:26px;border-radius:999px;background:${BRAND_LIGHT};color:${BRAND_PURPLE};font-size:13px;font-weight:800;text-align:center;">${i + 1}</span></td><td style="padding:0 0 12px;color:${TEXT_MID};font-size:14px;line-height:1.55;"><strong style="color:${TEXT_DARK};">${t}</strong><br />${d}</td></tr>`,
+        )
+        .join("")}
+    </table>
+    ${ctaButton("Add my account", addUrl)}
+    <p style="margin:16px 0 0;color:${TEXT_LIGHT};font-size:13px;line-height:1.6;">
+      We&rsquo;ll never ask for your password. Need help? Reply to this email or message us on WhatsApp.
+    </p>
+  `);
+}
+
 // ── Password reset ───────────────────────────────────────────────────────
 export function passwordResetEmail(opts: { name: string; resetUrl: string }) {
   const first = firstNameOf(escapeHtml(opts.name));
