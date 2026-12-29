@@ -1,119 +1,51 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/components.css";
+@import "../styles/scenes.css";
+@import "../styles/dark-utilities.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #101b29;
-
-  /* Brand — violet/indigo scale, matching the reference. 100/200 are the
-     tint used for backgrounds/badges; 600 is the accessible, deeper
-     violet used for buttons, links and anything that sits on white. */
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-200: #ddd6fe;
-  --color-brand-300: #c4b5fd;
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #7c3aed;
-  --color-brand-700: #6d28d9;
-  --color-brand-800: #5b21b6;
-  --color-brand-900: #4c1d95;
-
-  /* Ink — deep navy scale for headings, body text and dark surfaces. */
-  --color-ink-50: #f5f8fb;
-  --color-ink-100: #e7edf3;
-  --color-ink-200: #cbd8e4;
-  --color-ink-300: #a9bcce;
-  --color-ink-400: #7c93ac;
-  --color-ink-500: #57708c;
-  --color-ink-600: #3e5670;
-  --color-ink-700: #2b3f57;
-  --color-ink-800: #1c2c3f;
-  --color-ink-900: #101b29;
-  --color-ink-950: #0a1220;
-
-  /* Risk / status colors used across the health check, case status pills */
-  --color-risk-low: #1a9c6b;
-  --color-risk-low-bg: #e7f8f1;
-  --color-risk-medium: #b8860b;
-  --color-risk-medium-bg: #fdf5e2;
-  --color-risk-high: #c8402c;
-  --color-risk-high-bg: #fbe9e7;
-
-  /* Accent icon-badge colors used on feature cards throughout. Brand
-     (violet) already covers one card; these keep the other three
-     visually distinct from it and from each other. */
-  --color-accent-green: #17a672;
-  --color-accent-green-bg: #e7f8f1;
-  --color-accent-orange: #e28a1f;
-  --color-accent-orange-bg: #fdf2e2;
-  --color-accent-blue: #2f7fe0;
-  --color-accent-blue-bg: #e6f1fd;
-
-  /* Card / page colour: white here, dark in dark mode (see the end). */
-  --color-surface: #ffffff;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--color-surface);
-
-  --color-brand-50: var(--color-brand-50);
-  --color-brand-100: var(--color-brand-100);
-  --color-brand-200: var(--color-brand-200);
-  --color-brand-300: var(--color-brand-300);
-  --color-brand-400: var(--color-brand-400);
-  --color-brand-500: var(--color-brand-500);
-  --color-brand-600: var(--color-brand-600);
-  --color-brand-700: var(--color-brand-700);
-  --color-brand-800: var(--color-brand-800);
-  --color-brand-900: var(--color-brand-900);
-
-  --color-ink-50: var(--color-ink-50);
-  --color-ink-100: var(--color-ink-100);
-  --color-ink-200: var(--color-ink-200);
-  --color-ink-300: var(--color-ink-300);
-  --color-ink-400: var(--color-ink-400);
-  --color-ink-500: var(--color-ink-500);
-  --color-ink-600: var(--color-ink-600);
-  --color-ink-700: var(--color-ink-700);
-  --color-ink-800: var(--color-ink-800);
-  --color-ink-900: var(--color-ink-900);
-  --color-ink-950: var(--color-ink-950);
-
-  --color-risk-low: var(--color-risk-low);
-  --color-risk-low-bg: var(--color-risk-low-bg);
-  --color-risk-medium: var(--color-risk-medium);
-  --color-risk-medium-bg: var(--color-risk-medium-bg);
-  --color-risk-high: var(--color-risk-high);
-  --color-risk-high-bg: var(--color-risk-high-bg);
-
-  --color-accent-green: var(--color-accent-green);
-  --color-accent-green-bg: var(--color-accent-green-bg);
-  --color-accent-orange: var(--color-accent-orange);
-  --color-accent-orange-bg: var(--color-accent-orange-bg);
-  --color-accent-blue: var(--color-accent-blue);
-  --color-accent-blue-bg: var(--color-accent-blue-bg);
-
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
-}
-
-/* Prevent horizontal overflow on all screen sizes */
-html, body {
-  overflow-x: hidden;
-  max-width: 100%;
-}
-
-/* Subtle scrollbar-gutter to stop layout shift when dropdowns/menus open */
-html {
-  scrollbar-gutter: stable;
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    /* `clip`, never `hidden`: hidden makes a scroll container, which breaks
+       sticky headers and scroll-driven animation. */
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--color-brand-300);
+    color: var(--color-on-brand);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
+  }
+  /* iPhones zoom the page when a field's text is under 16px. */
+  @media (max-width: 640px) {
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
 }
 
 .container-page {
@@ -131,14 +63,6 @@ html {
 
 .text-balance {
   text-wrap: balance;
-}
-
-/* Soft violet hero / section backdrop */
-.bg-brand-glow {
-  background:
-    radial-gradient(60% 55% at 15% 10%, var(--color-brand-100) 0%, transparent 60%),
-    radial-gradient(50% 50% at 100% 0%, var(--color-brand-200) 0%, transparent 55%),
-    #ffffff;
 }
 
 /* ---- Animation keyframes, used across the homepage hero + icon graphics ---- */
@@ -305,10 +229,10 @@ html {
 @media (hover: hover) {
   .pkg-card:hover {
     transform: translateY(-6px);
-    box-shadow: 0 24px 48px -16px rgb(76 29 149 / 0.28);
+    box-shadow: 0 24px 48px -16px rgb(15 76 128 / 0.28);
   }
   .pkg-card:not(.pkg-featured):hover {
-    border-color: rgb(196 181 253);
+    border-color: var(--color-brand-300);
   }
   .pkg-card:hover .pkg-icon {
     transform: rotate(-6deg) scale(1.08);
@@ -328,7 +252,7 @@ html {
   z-index: -1;
   border-radius: inherit;
   padding: 2px;
-  background: conic-gradient(from var(--pkg-angle), #a78bfa, #e879f9, #22d3ee, #7c3aed, #a78bfa);
+  background: conic-gradient(from var(--pkg-angle), #62b8f7, #ff9557, #96d0fb, #0f74c4, #62b8f7);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -352,7 +276,7 @@ html {
   transform: translateX(120%);
 }
 .pkg-shine-auto::after {
-  background: linear-gradient(110deg, transparent 30%, rgb(167 139 250 / 0.35) 50%, transparent 70%);
+  background: linear-gradient(110deg, transparent 30%, rgb(98 184 247 / 0.35) 50%, transparent 70%);
   animation: pkg-sweep 3.6s ease-in-out infinite;
 }
 /* Soft ping behind the "recovery at no extra cost" shield */
@@ -361,7 +285,7 @@ html {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  background: rgb(16 185 129);
+  background: rgb(69 207 155);
   animation: pkg-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
   z-index: -1;
 }
@@ -443,7 +367,7 @@ html {
   width: 78%;
   height: 78%;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgb(139 92 246 / 0.45), rgb(139 92 246 / 0) 70%);
+  background: radial-gradient(circle, rgb(47 155 234 / 0.45), rgb(47 155 234 / 0) 70%);
   filter: blur(6px);
   animation: ms-loader-breathe 2.4s ease-in-out infinite;
 }
@@ -451,7 +375,7 @@ html {
   width: 100%;
   height: 100%;
   border-radius: 9999px;
-  background: conic-gradient(from 0deg, rgb(124 58 237 / 0) 0deg, #c4b5fd 120deg, #7c3aed 250deg, #4c1d95 330deg, rgb(124 58 237 / 0) 360deg);
+  background: conic-gradient(from 0deg, rgb(15 116 196 / 0) 0deg, #96d0fb 120deg, #0f74c4 250deg, #113f69 330deg, rgb(15 116 196 / 0) 360deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
   animation: ms-loader-spin 1.1s linear infinite;
@@ -472,17 +396,17 @@ html {
   height: 5px;
   margin: 0 auto;
   border-radius: 9999px;
-  background: #a78bfa;
-  box-shadow: 0 0 7px 1px rgb(167 139 250 / 0.8);
+  background: #62b8f7;
+  box-shadow: 0 0 7px 1px rgb(98 184 247 / 0.8);
 }
 .ms-loader-orbit--slow i {
   width: 4px;
   height: 4px;
-  background: #ede9fe;
+  background: #e1f1fe;
 }
 .ms-loader-shield {
   overflow: visible;
-  filter: drop-shadow(0 6px 14px rgb(91 33 182 / 0.35));
+  filter: drop-shadow(0 6px 14px rgb(15 76 128 / 0.35));
   animation: ms-loader-float 2.4s ease-in-out infinite;
 }
 .ms-loader-body {
@@ -500,7 +424,7 @@ html {
   animation: ms-loader-check 2.4s ease-in-out infinite;
 }
 .ms-loader-label {
-  background: linear-gradient(90deg, #8b98a9 0%, #8b98a9 35%, #7c3aed 50%, #8b98a9 65%, #8b98a9 100%);
+  background: linear-gradient(90deg, #8b98a9 0%, #8b98a9 35%, #0f74c4 50%, #8b98a9 65%, #8b98a9 100%);
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -559,93 +483,13 @@ html {
   }
 }
 
-/* ---- Client portal: white and navy blue --------------------------------
-   Inside <div class="portal-theme"> (the signed-in client portal) pages are
-   white with navy text and navy buttons; the sidebar and the AI bar are
-   solid navy (.portal-nav). The colour tokens are swapped here, so every
-   portal page follows without per-page changes. The public website is not
-   affected. */
-.portal-theme {
-  --color-ink-50: #f3f5fb;
-  --color-ink-100: #e3e8f3;
-  --color-ink-200: #cbd3e7;
-  --color-ink-300: #a5b0cc;
-  --color-ink-400: #7a86a6;
-  --color-ink-500: #56627f;
-  --color-ink-600: #3d4866;
-  --color-ink-700: #2a3454;
-  --color-ink-800: #1a2447;
-  --color-ink-900: #0f1b42;
-  --color-ink-950: #0a1433;
-
-  --color-brand-50: #eef2fb;
-  --color-brand-100: #dde5f7;
-  --color-brand-200: #bccbee;
-  --color-brand-300: #8fa6dd;
-  --color-brand-400: #5b7cc8;
-  --color-brand-500: #2f55b0;
-  --color-brand-600: #1b3a8c;
-  --color-brand-700: #1d3f99;
-  --color-brand-800: #142c6b;
-  --color-brand-900: #0f2152;
-
-  background-color: #f3f5fb;
-  color: var(--color-ink-900);
-}
-/* Primary buttons: navy. A button that sets its own background (e.g. a
-   white "!bg-surface" button on a navy card) keeps it: no gradient on top. */
-.portal-theme .bg-brand-600:not([class*="!bg-"]) {
-  background-image: linear-gradient(180deg, #23449c 0%, #16307a 100%);
-}
-
-/* Navy sidebar and AI bar: light text on navy. */
-.portal-theme .portal-nav {
-  --color-ink-50: #22397a;
-  --color-ink-100: #2b4386;
-  --color-ink-200: #385196;
-  --color-ink-300: #5068ac;
-  --color-ink-400: #8d9cc8;
-  --color-ink-500: #a9b6dc;
-  --color-ink-600: #c3cdea;
-  --color-ink-700: #d9e0f3;
-  --color-ink-800: #e9edf8;
-  --color-ink-900: #ffffff;
-  --color-brand-50: #24408a;
-  --color-brand-100: #2c4b9c;
-  --color-brand-600: #3b6cf0;
-  --color-brand-700: #a9c0ff;
-  background-color: #14275f;
-  color: #ffffff;
-}
-.portal-theme .portal-nav .bg-brand-600 {
-  background-image: linear-gradient(180deg, #4a7bff 0%, #2f5fe0 100%);
-}
-.portal-theme .portal-nav input {
-  background-color: #1f3574;
-  color: #ffffff;
-}
-.portal-theme .portal-nav input::placeholder {
-  color: #a9b6dc;
-}
-
-/* The featured package card is dark on every page: in the portal it takes
-   the navy gradient and keeps light text tokens. */
-.portal-theme .pkg-featured {
-  --color-brand-50: #eef3ff;
-  --color-brand-100: #e0e8ff;
-  --color-brand-200: #c7d6ff;
-  --color-brand-300: #a8c1ff;
-  --color-brand-400: #7ea3ff;
-  background-image: linear-gradient(180deg, #14275f 0%, #1b3478 55%, #22408f 100%);
-}
-
 /* ---- Protection celebration (portal) — see ProtectionCelebration.tsx ---- */
 .msc-backdrop { animation: msc-fade 0.3s ease-out both; }
 .msc-card {
-  background: radial-gradient(120% 70% at 50% 0%, #1f3d96 0%, #12225a 48%, #0a1434 100%);
+  background: radial-gradient(120% 70% at 50% 0%, #0f5a99 0%, #0c2c49 48%, #07121f 100%);
   animation: msc-card-in 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
 }
-.msc-card-protected { background: radial-gradient(120% 70% at 50% 0%, #26468f 0%, #14275e 46%, #0a1434 100%); }
+.msc-card-protected { background: radial-gradient(120% 70% at 50% 0%, #126bb3 0%, #0d3252 46%, #07121f 100%); }
 @keyframes msc-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes msc-card-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
 
@@ -657,8 +501,8 @@ html {
   opacity: 0;
   animation: msc-halo-in 0.9s ease-out 0.25s forwards, msc-spin 9s linear infinite;
 }
-.msc-halo-added { background: conic-gradient(from 0deg, #3b6bff, #7aa2ff, #1e3a8a, #3b6bff); }
-.msc-halo-protected { background: conic-gradient(from 0deg, #5f86e8, #a9c1ff, #7b9cf5, #5f86e8); }
+.msc-halo-added { background: conic-gradient(from 0deg, #2f9bea, #62b8f7, #0e4c80, #2f9bea); }
+.msc-halo-protected { background: conic-gradient(from 0deg, #2f9bea, #96d0fb, #62b8f7, #2f9bea); }
 @keyframes msc-halo-in { to { opacity: 0.55; } }
 @keyframes msc-spin { to { transform: rotate(360deg); } }
 
@@ -694,7 +538,7 @@ html {
   height: 120px;
   margin: -60px 0 0 -60px;
   border-radius: 9999px;
-  border: 2px solid rgb(169 193 255 / 0.7);
+  border: 2px solid rgb(150 208 251 / 0.7);
   opacity: 0;
   animation: msc-wave 1.1s ease-out var(--d) forwards;
 }
@@ -704,7 +548,7 @@ html {
   left: 50%;
   top: 50%;
   margin: -5px 0 0 -5px;
-  background: #dbe6ff;
+  background: #e1f1fe;
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   opacity: 0;
   animation: msc-spark 0.9s cubic-bezier(0.15, 0.75, 0.3, 1) var(--d) forwards;
@@ -751,1258 +595,6 @@ html {
   .msc-line { animation: none !important; transform: none; }
   .msc-wave, .msc-spark, .msc-scan, .msc-shine::after { display: none; }
   .msc-dots circle { animation: none; opacity: 0.8; }
-}
-
-/* ===================================================================
-   Dark mode — <html data-theme="dark">, set by the switch (ThemeToggle)
-   and applied before paint by the inline script in app/layout.tsx.
-
-   • Ink (greys) flip: headings/body text turn light, pale backgrounds and
-     borders turn dark. Hover/focus variants follow automatically.
-   • bg-surface is the card/page colour (white in light mode).
-   • Brand and status colours keep their strong shades (buttons stay solid);
-     only their pale tints darken and their dark text shades lighten.
-   • .ms-dark marks things that are dark in both modes (footer, banners,
-     the dark button, overlays): they keep their light-mode colours.
-   • .ms-light marks things that stay light (e.g. a WhatsApp chat mock-up).
-   =================================================================== */
-[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #0b1220;
-  --foreground: #e2e9f1;
-  --color-surface: #101a2c;
-  --color-ink-50: #152137;
-  --color-ink-100: #1c2a42;
-  --color-ink-200: #283a56;
-  --color-ink-300: #3b5070;
-  --color-ink-400: #8296b0;
-  --color-ink-500: #9cadc3;
-  --color-ink-600: #b8c6d7;
-  --color-ink-700: #cfdae6;
-  --color-ink-800: #e2e9f1;
-  --color-ink-900: #f1f5f9;
-  --color-ink-950: #f8fafc;
-  --color-risk-low: #23a173;
-  --color-risk-low-bg: #10291f;
-  --color-risk-medium: #d9a43a;
-  --color-risk-medium-bg: #2b2210;
-  --color-risk-high: #e5604a;
-  --color-risk-high-bg: #351915;
-  --color-accent-green: #2fbf86;
-  --color-accent-green-bg: #10291f;
-  --color-accent-orange: #f0a246;
-  --color-accent-orange-bg: #30230f;
-  --color-accent-blue: #5aa2f0;
-  --color-accent-blue-bg: #10233b;
-}
-[data-theme="dark"] .portal-theme {
-  --color-ink-50: #141e38;
-  --color-ink-100: #1b2747;
-  --color-ink-200: #273559;
-  --color-ink-300: #3b4b72;
-  --color-ink-400: #8190b4;
-  --color-ink-500: #9da9ca;
-  --color-ink-600: #b9c2de;
-  --color-ink-700: #d0d7ed;
-  --color-ink-800: #e3e8f6;
-  --color-ink-900: #f2f4fb;
-  --color-ink-950: #f8f9fd;
-  --color-surface: #111b35;
-  background-color: #0a1226;
-}
-[data-theme="dark"] .portal-theme .bg-brand-600:not([class*="!bg-"]) {
-  background-image: linear-gradient(180deg, #2f56c4 0%, #1f3f9e 100%);
-}
-[data-theme="dark"] .portal-theme .portal-nav .bg-brand-600 {
-  background-image: linear-gradient(180deg, #4a7bff 0%, #2f5fe0 100%);
-}
-[data-theme="dark"] .portal-theme .portal-nav {
-  --color-surface: #1f3574;
-}
-[data-theme="dark"] .ms-dark, [data-theme="dark"] .ms-light, [data-theme="dark"] .pkg-featured {
-  color-scheme: light;
-  --color-ink-50: #f5f8fb;
-  --color-ink-100: #e7edf3;
-  --color-ink-200: #cbd8e4;
-  --color-ink-300: #a9bcce;
-  --color-ink-400: #7c93ac;
-  --color-ink-500: #57708c;
-  --color-ink-600: #3e5670;
-  --color-ink-700: #2b3f57;
-  --color-ink-800: #1c2c3f;
-  --color-ink-900: #101b29;
-  --color-ink-950: #0a1220;
-  --color-surface: #ffffff;
-}
-[data-theme="dark"] .portal-theme .ms-dark, [data-theme="dark"] .portal-theme .ms-light, [data-theme="dark"] .portal-theme .pkg-featured {
-  --color-ink-50: #f3f5fb;
-  --color-ink-100: #e3e8f3;
-  --color-ink-200: #cbd3e7;
-  --color-ink-300: #a5b0cc;
-  --color-ink-400: #7a86a6;
-  --color-ink-500: #56627f;
-  --color-ink-600: #3d4866;
-  --color-ink-700: #2a3454;
-  --color-ink-800: #1a2447;
-  --color-ink-900: #0f1b42;
-  --color-ink-950: #0a1433;
-}
-[data-theme="dark"] .ms-light {
-  --color-risk-low-bg: #e7f8f1;
-  --color-risk-medium-bg: #fdf5e2;
-  --color-risk-high-bg: #fbe9e7;
-}
-[data-theme="dark"] .bg-brand-glow {
-  background:
-    radial-gradient(60% 55% at 15% 10%, color-mix(in srgb, var(--color-brand-500) 22%, transparent) 0%, transparent 60%),
-    radial-gradient(50% 50% at 100% 0%, color-mix(in srgb, var(--color-brand-500) 16%, transparent) 0%, transparent 55%),
-    var(--color-surface);
-}
-/* Dimmed backdrops behind pop-ups stay dark. */
-[data-theme="dark"] .bg-ink-900\/40 { background-color: rgb(2 6 16 / 0.6); }
-[data-theme="dark"] .bg-ink-900\/50 { background-color: rgb(2 6 16 / 0.65); }
-/* Shadows tinted with ink would glow light; keep them dark. */
-[data-theme="dark"] [class*="shadow-ink-"]:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-shadow-color: rgb(0 0 0 / 0.45);
-}
-[data-theme="dark"] img[src$=".svg"].ms-invert-dark {
-  filter: invert(1) hue-rotate(180deg);
-}
-[data-theme="dark"] .bg-brand-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-brand-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-brand-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-brand-50\/40:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface)) 40%, transparent);
-}
-[data-theme="dark"] .bg-brand-50\/50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface)) 50%, transparent);
-}
-[data-theme="dark"] .bg-brand-50\/60:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface)) 60%, transparent);
-}
-[data-theme="dark"] .bg-brand-50\/70:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface)) 70%, transparent);
-}
-[data-theme="dark"] .bg-brand-50\/80:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface)) 80%, transparent);
-}
-[data-theme="dark"] .bg-brand-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-brand-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-brand-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, var(--color-brand-500) 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-brand-100\/40:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 20%, var(--color-surface)) 40%, transparent);
-}
-[data-theme="dark"] .bg-brand-100\/50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 20%, var(--color-surface)) 50%, transparent);
-}
-[data-theme="dark"] .bg-brand-100\/60:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 20%, var(--color-surface)) 60%, transparent);
-}
-[data-theme="dark"] .bg-brand-100\/70:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 20%, var(--color-surface)) 70%, transparent);
-}
-[data-theme="dark"] .bg-brand-100\/80:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 20%, var(--color-surface)) 80%, transparent);
-}
-[data-theme="dark"] .bg-brand-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-brand-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-brand-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface));
-}
-[data-theme="dark"] .bg-brand-200\/40:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface)) 40%, transparent);
-}
-[data-theme="dark"] .bg-brand-200\/50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface)) 50%, transparent);
-}
-[data-theme="dark"] .bg-brand-200\/60:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface)) 60%, transparent);
-}
-[data-theme="dark"] .bg-brand-200\/70:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface)) 70%, transparent);
-}
-[data-theme="dark"] .bg-brand-200\/80:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface)) 80%, transparent);
-}
-[data-theme="dark"] .border-brand-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-brand-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface));
-}
-[data-theme="dark"] .ring-brand-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:ring-brand-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface));
-}
-[data-theme="dark"] .divide-brand-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) > :not(:last-child) {
-  border-color: color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-brand-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-brand-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, var(--color-brand-500) 38%, var(--color-surface));
-}
-[data-theme="dark"] .ring-brand-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:ring-brand-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, var(--color-brand-500) 38%, var(--color-surface));
-}
-[data-theme="dark"] .divide-brand-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) > :not(:last-child) {
-  border-color: color-mix(in srgb, var(--color-brand-500) 38%, var(--color-surface));
-}
-[data-theme="dark"] .border-brand-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-brand-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, var(--color-brand-500) 50%, var(--color-surface));
-}
-[data-theme="dark"] .ring-brand-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:ring-brand-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, var(--color-brand-500) 50%, var(--color-surface));
-}
-[data-theme="dark"] .divide-brand-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) > :not(:last-child) {
-  border-color: color-mix(in srgb, var(--color-brand-500) 50%, var(--color-surface));
-}
-[data-theme="dark"] .text-brand-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-brand-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-brand-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: color-mix(in srgb, var(--color-brand-400) 58%, #ffffff);
-}
-[data-theme="dark"] .text-brand-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-brand-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-brand-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: color-mix(in srgb, var(--color-brand-400) 58%, #ffffff);
-}
-[data-theme="dark"] .text-brand-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-brand-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-brand-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: color-mix(in srgb, var(--color-brand-400) 40%, #ffffff);
-}
-[data-theme="dark"] .text-brand-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-brand-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-brand-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: color-mix(in srgb, var(--color-brand-400) 30%, #ffffff);
-}
-[data-theme="dark"] .from-brand-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-brand-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, var(--color-brand-500) 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-brand-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-brand-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-brand-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, var(--color-brand-500) 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-brand-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-brand-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-brand-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, var(--color-brand-500) 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-brand-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, var(--color-brand-500) 28%, var(--color-surface));
-}
-[data-theme="dark"] .bg-emerald-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-emerald-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-emerald-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #10b981 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-emerald-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #10b981 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-emerald-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #10b981 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-emerald-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #10b981 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-emerald-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-emerald-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-emerald-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #10b981 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-emerald-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #10b981 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-emerald-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #10b981 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-emerald-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #10b981 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-emerald-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-emerald-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-emerald-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #10b981 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-emerald-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #10b981 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-emerald-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #10b981 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-emerald-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #10b981 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-emerald-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-emerald-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #10b981 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-emerald-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #10b981 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-emerald-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-emerald-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #10b981 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-emerald-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #10b981 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-emerald-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-emerald-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #10b981 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-emerald-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #10b981 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-emerald-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-emerald-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-emerald-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #34d399;
-}
-[data-theme="dark"] .text-emerald-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-emerald-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-emerald-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #6ee7b7;
-}
-[data-theme="dark"] .text-emerald-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-emerald-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-emerald-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #a7f3d0;
-}
-[data-theme="dark"] .text-emerald-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-emerald-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-emerald-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #a7f3d0;
-}
-[data-theme="dark"] .bg-green-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-green-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-green-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #22c55e 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-green-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #22c55e 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-green-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #22c55e 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-green-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #22c55e 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-green-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-green-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-green-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #22c55e 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-green-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #22c55e 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-green-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #22c55e 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-green-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #22c55e 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-green-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-green-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-green-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #22c55e 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-green-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #22c55e 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-green-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #22c55e 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-green-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #22c55e 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-green-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-green-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #22c55e 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-green-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #22c55e 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-green-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-green-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #22c55e 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-green-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #22c55e 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-green-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-green-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #22c55e 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-green-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #22c55e 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-green-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-green-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-green-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #4ade80;
-}
-[data-theme="dark"] .text-green-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-green-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-green-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #86efac;
-}
-[data-theme="dark"] .text-green-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-green-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-green-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #bbf7d0;
-}
-[data-theme="dark"] .text-green-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-green-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-green-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #bbf7d0;
-}
-[data-theme="dark"] .bg-amber-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-amber-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-amber-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #f59e0b 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-amber-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #f59e0b 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-amber-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #f59e0b 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-amber-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #f59e0b 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-amber-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-amber-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-amber-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #f59e0b 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-amber-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #f59e0b 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-amber-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #f59e0b 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-amber-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #f59e0b 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-amber-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-amber-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-amber-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #f59e0b 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-amber-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #f59e0b 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-amber-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #f59e0b 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-amber-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #f59e0b 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-amber-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-amber-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #f59e0b 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-amber-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #f59e0b 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-amber-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-amber-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #f59e0b 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-amber-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #f59e0b 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-amber-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-amber-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #f59e0b 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-amber-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #f59e0b 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-amber-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-amber-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-amber-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fbbf24;
-}
-[data-theme="dark"] .text-amber-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-amber-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-amber-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fcd34d;
-}
-[data-theme="dark"] .text-amber-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-amber-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-amber-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fde68a;
-}
-[data-theme="dark"] .text-amber-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-amber-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-amber-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fde68a;
-}
-[data-theme="dark"] .bg-red-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-red-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-red-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #ef4444 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-red-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #ef4444 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-red-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #ef4444 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-red-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #ef4444 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-red-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-red-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-red-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #ef4444 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-red-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #ef4444 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-red-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #ef4444 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-red-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #ef4444 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-red-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-red-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-red-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #ef4444 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-red-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #ef4444 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-red-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #ef4444 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-red-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #ef4444 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-red-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-red-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #ef4444 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-red-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #ef4444 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-red-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-red-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #ef4444 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-red-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #ef4444 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-red-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-red-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #ef4444 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-red-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #ef4444 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-red-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-red-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-red-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #f87171;
-}
-[data-theme="dark"] .text-red-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-red-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-red-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fca5a5;
-}
-[data-theme="dark"] .text-red-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-red-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-red-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fecaca;
-}
-[data-theme="dark"] .text-red-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-red-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-red-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fecaca;
-}
-[data-theme="dark"] .bg-slate-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-slate-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-slate-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #64748b 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-slate-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #64748b 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-slate-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #64748b 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-slate-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #64748b 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-slate-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-slate-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-slate-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #64748b 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-slate-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #64748b 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-slate-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #64748b 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-slate-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #64748b 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-slate-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-slate-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-slate-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #64748b 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-slate-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #64748b 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-slate-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #64748b 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-slate-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #64748b 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-slate-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-slate-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #64748b 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-slate-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #64748b 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-slate-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-slate-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #64748b 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-slate-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #64748b 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-slate-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-slate-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #64748b 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-slate-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #64748b 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-slate-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-slate-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-slate-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #94a3b8;
-}
-[data-theme="dark"] .text-slate-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-slate-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-slate-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #cbd5e1;
-}
-[data-theme="dark"] .text-slate-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-slate-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-slate-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #e2e8f0;
-}
-[data-theme="dark"] .text-slate-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-slate-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-slate-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #e2e8f0;
-}
-[data-theme="dark"] .bg-blue-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-blue-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-blue-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #3b82f6 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-blue-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #3b82f6 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-blue-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #3b82f6 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-blue-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #3b82f6 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-blue-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-blue-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-blue-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #3b82f6 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-blue-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #3b82f6 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-blue-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #3b82f6 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-blue-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #3b82f6 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-blue-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-blue-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-blue-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #3b82f6 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-blue-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #3b82f6 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-blue-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #3b82f6 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-blue-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #3b82f6 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-blue-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-blue-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #3b82f6 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-blue-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #3b82f6 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-blue-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-blue-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #3b82f6 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-blue-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #3b82f6 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-blue-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-blue-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #3b82f6 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-blue-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #3b82f6 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-blue-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-blue-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-blue-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #60a5fa;
-}
-[data-theme="dark"] .text-blue-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-blue-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-blue-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #93c5fd;
-}
-[data-theme="dark"] .text-blue-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-blue-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-blue-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #bfdbfe;
-}
-[data-theme="dark"] .text-blue-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-blue-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-blue-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #bfdbfe;
-}
-[data-theme="dark"] .bg-purple-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-purple-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-purple-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #a855f7 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-purple-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #a855f7 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-purple-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #a855f7 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-purple-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #a855f7 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-purple-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-purple-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-purple-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #a855f7 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-purple-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #a855f7 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-purple-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #a855f7 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-purple-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #a855f7 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-purple-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-purple-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-purple-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #a855f7 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-purple-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #a855f7 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-purple-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #a855f7 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-purple-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #a855f7 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-purple-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-purple-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #a855f7 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-purple-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #a855f7 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-purple-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-purple-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #a855f7 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-purple-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #a855f7 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-purple-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-purple-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #a855f7 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-purple-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #a855f7 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-purple-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-purple-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-purple-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #c084fc;
-}
-[data-theme="dark"] .text-purple-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-purple-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-purple-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #d8b4fe;
-}
-[data-theme="dark"] .text-purple-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-purple-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-purple-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #e9d5ff;
-}
-[data-theme="dark"] .text-purple-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-purple-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-purple-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #e9d5ff;
-}
-[data-theme="dark"] .bg-orange-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-orange-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-orange-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #f97316 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-orange-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #f97316 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-orange-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #f97316 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-orange-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #f97316 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-orange-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-orange-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-orange-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #f97316 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-orange-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #f97316 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-orange-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #f97316 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-orange-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #f97316 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-orange-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-orange-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-orange-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #f97316 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-orange-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #f97316 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-orange-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #f97316 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-orange-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #f97316 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-orange-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-orange-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #f97316 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-orange-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #f97316 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-orange-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-orange-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #f97316 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-orange-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #f97316 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-orange-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-orange-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #f97316 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-orange-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #f97316 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-orange-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-orange-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-orange-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fb923c;
-}
-[data-theme="dark"] .text-orange-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-orange-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-orange-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fdba74;
-}
-[data-theme="dark"] .text-orange-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-orange-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-orange-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fed7aa;
-}
-[data-theme="dark"] .text-orange-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-orange-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-orange-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #fed7aa;
-}
-[data-theme="dark"] .bg-teal-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-teal-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-teal-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #14b8a6 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-teal-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #14b8a6 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-teal-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #14b8a6 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-teal-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #14b8a6 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-teal-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-teal-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-teal-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #14b8a6 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-teal-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #14b8a6 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-teal-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #14b8a6 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-teal-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #14b8a6 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-teal-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-teal-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-teal-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #14b8a6 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-teal-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #14b8a6 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-teal-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #14b8a6 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-teal-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #14b8a6 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-teal-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-teal-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #14b8a6 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-teal-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #14b8a6 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-teal-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-teal-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #14b8a6 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-teal-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #14b8a6 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-teal-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-teal-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #14b8a6 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-teal-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #14b8a6 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-teal-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-teal-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-teal-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #2dd4bf;
-}
-[data-theme="dark"] .text-teal-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-teal-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-teal-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #5eead4;
-}
-[data-theme="dark"] .text-teal-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-teal-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-teal-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #99f6e4;
-}
-[data-theme="dark"] .text-teal-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-teal-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-teal-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #99f6e4;
-}
-[data-theme="dark"] .bg-sky-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-sky-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-sky-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #0ea5e9 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-sky-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #0ea5e9 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-sky-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #0ea5e9 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-sky-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #0ea5e9 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-sky-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-sky-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-sky-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #0ea5e9 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-sky-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #0ea5e9 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-sky-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #0ea5e9 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-sky-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #0ea5e9 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-sky-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-sky-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-sky-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #0ea5e9 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-sky-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #0ea5e9 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-sky-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #0ea5e9 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-sky-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #0ea5e9 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-sky-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-sky-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #0ea5e9 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-sky-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #0ea5e9 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-sky-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-sky-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #0ea5e9 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-sky-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #0ea5e9 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-sky-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-sky-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #0ea5e9 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-sky-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #0ea5e9 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-sky-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-sky-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-sky-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #38bdf8;
-}
-[data-theme="dark"] .text-sky-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-sky-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-sky-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #7dd3fc;
-}
-[data-theme="dark"] .text-sky-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-sky-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-sky-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #bae6fd;
-}
-[data-theme="dark"] .text-sky-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-sky-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-sky-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #bae6fd;
-}
-[data-theme="dark"] .bg-indigo-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-indigo-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-indigo-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #6366f1 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-indigo-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #6366f1 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-indigo-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #6366f1 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-indigo-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #6366f1 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-indigo-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-indigo-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-indigo-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #6366f1 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-indigo-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #6366f1 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-indigo-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #6366f1 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-indigo-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #6366f1 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-indigo-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-indigo-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-indigo-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #6366f1 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-indigo-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #6366f1 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-indigo-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #6366f1 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-indigo-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #6366f1 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-indigo-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-indigo-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #6366f1 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-indigo-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #6366f1 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-indigo-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-indigo-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #6366f1 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-indigo-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #6366f1 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-indigo-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-indigo-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #6366f1 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-indigo-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #6366f1 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-indigo-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-indigo-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-indigo-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #818cf8;
-}
-[data-theme="dark"] .text-indigo-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-indigo-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-indigo-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #a5b4fc;
-}
-[data-theme="dark"] .text-indigo-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-indigo-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-indigo-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #c7d2fe;
-}
-[data-theme="dark"] .text-indigo-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-indigo-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-indigo-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #c7d2fe;
-}
-[data-theme="dark"] .bg-cyan-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-cyan-50:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-cyan-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #06b6d4 14%, var(--color-surface));
-}
-[data-theme="dark"] .from-cyan-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #06b6d4 14%, var(--color-surface));
-}
-[data-theme="dark"] .via-cyan-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #06b6d4 14%, var(--color-surface));
-}
-[data-theme="dark"] .to-cyan-50:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #06b6d4 14%, var(--color-surface));
-}
-[data-theme="dark"] .bg-cyan-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-cyan-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-cyan-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #06b6d4 20%, var(--color-surface));
-}
-[data-theme="dark"] .from-cyan-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #06b6d4 20%, var(--color-surface));
-}
-[data-theme="dark"] .via-cyan-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #06b6d4 20%, var(--color-surface));
-}
-[data-theme="dark"] .to-cyan-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #06b6d4 20%, var(--color-surface));
-}
-[data-theme="dark"] .bg-cyan-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:bg-cyan-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:bg-cyan-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  background-color: color-mix(in srgb, #06b6d4 28%, var(--color-surface));
-}
-[data-theme="dark"] .from-cyan-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-from: color-mix(in srgb, #06b6d4 28%, var(--color-surface));
-}
-[data-theme="dark"] .via-cyan-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-via: color-mix(in srgb, #06b6d4 28%, var(--color-surface));
-}
-[data-theme="dark"] .to-cyan-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-gradient-to: color-mix(in srgb, #06b6d4 28%, var(--color-surface));
-}
-[data-theme="dark"] .border-cyan-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-cyan-100:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #06b6d4 30%, var(--color-surface));
-}
-[data-theme="dark"] .ring-cyan-100:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #06b6d4 30%, var(--color-surface));
-}
-[data-theme="dark"] .border-cyan-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-cyan-200:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #06b6d4 40%, var(--color-surface));
-}
-[data-theme="dark"] .ring-cyan-200:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #06b6d4 40%, var(--color-surface));
-}
-[data-theme="dark"] .border-cyan-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:border-cyan-300:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  border-color: color-mix(in srgb, #06b6d4 52%, var(--color-surface));
-}
-[data-theme="dark"] .ring-cyan-300:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  --tw-ring-color: color-mix(in srgb, #06b6d4 52%, var(--color-surface));
-}
-[data-theme="dark"] .text-cyan-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-cyan-600:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-cyan-600:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #22d3ee;
-}
-[data-theme="dark"] .text-cyan-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-cyan-700:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-cyan-700:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #67e8f9;
-}
-[data-theme="dark"] .text-cyan-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-cyan-800:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-cyan-800:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #a5f3fc;
-}
-[data-theme="dark"] .text-cyan-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .hover\:text-cyan-900:hover:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *),
-[data-theme="dark"] .group:hover .group-hover\:text-cyan-900:not(:is(.portal-nav, .pkg-featured, .ms-dark, .ms-light) *) {
-  color: #a5f3fc;
 }
 
 /* ---- Dashboard motion: count-up, live status, cards settle, bars fill ---- */

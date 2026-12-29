@@ -101,23 +101,23 @@ export default function AdminAppealsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">Appeals</h1>
+      <h1 className="dash-title">Appeals</h1>
       <p className="mt-1 text-sm text-ink-500">Cases where the platform already rejected an appeal.</p>
 
       {cases === "loading" ? (
         <BrandLoader label="Loading…" />
       ) : cases.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-ink-100 bg-surface p-10 text-center shadow-sm">
+        <div className="mt-8 rounded-[1.25rem] border border-ink-100 bg-surface p-10 text-center ">
           <p className="text-sm text-ink-400">No appeal cases right now.</p>
         </div>
       ) : (
         <div className="mt-8 space-y-4">
           {cases.map((c) => (
-            <div key={c.id} className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
+            <div key={c.id} className="rounded-[1.25rem] border border-ink-100 bg-surface p-6 ">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold text-brand-600">
+                    <span className="text-xs font-semibold text-brand-600">
                       Case #{c.id.slice(0, 8).toUpperCase()}
                     </span>
                     <PaymentStatusBadge payment={c.payment} />
@@ -133,7 +133,7 @@ export default function AdminAppealsPage() {
                 </div>
                 <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-end">
                   <div className="flex flex-col items-start gap-1">
-                    <label className="text-[10px] font-semibold uppercase tracking-wide text-ink-400">Agent</label>
+                    <label className="text-xs font-semibold text-ink-500">Agent</label>
                     <select
                       value=""
                       disabled={busyId === c.id}
@@ -152,7 +152,7 @@ export default function AdminAppealsPage() {
                     </select>
                   </div>
                   <div className="flex flex-col items-start gap-1">
-                    <label className="text-[10px] font-semibold uppercase tracking-wide text-ink-400">Stage</label>
+                    <label className="text-xs font-semibold text-ink-500">Stage</label>
                     <select
                       value={c.stage}
                       disabled={busyId === c.id || !!c.cancelledAt}

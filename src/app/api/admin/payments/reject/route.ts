@@ -9,15 +9,15 @@
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { notifyClient } from "@/lib/server/notifications";
+import { logActivity } from "@/lib/server/audit";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import type { PaymentKind } from "@/lib/portal/payments";
 import { postCaseMessage } from "@/lib/server/case-events";
 
 export async function POST(request: Request) {
-  const role = await getAdminRole();
-  if (!role || role.type !== "admin") {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   let body: { caseId?: unknown; kind?: unknown; reason?: unknown };
   try {
@@ -84,6 +84,17 @@ export async function POST(request: Request) {
       reason ? ` (${reason})` : ""
     }. Please check the transfer details and upload the correct receipt from your case page — nothing else on your case has changed.`,
   });
+
+  await notifyClient(admin, {
+    userId: updated.user_id,
+    kind: "payment_problem",
+    severity: "critical",
+    title: `We couldn't verify your ${label} receipt`,
+    body: `${reason ? `${reason}. ` : ""}Check the transfer and send us the correct receipt on WhatsApp.`,
+    href: `/portal/cases/${caseId}`,
+    dedupeKey: pendingRow ? `receipt:${pendingRow.id}` : undefined,
+  });
+  await logActivity(admin, role, { action: "payment.receipt_rejected", targetType: "case", targetId: caseId, detail: { kind, reason } });
 
   return NextResponse.json({ ok: true, kind });
 }

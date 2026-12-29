@@ -108,20 +108,20 @@ export function ProtectionCelebration({
               <linearGradient id={`msc-fill-${variant}`} x1="0" y1="0" x2="0" y2="1">
                 {done ? (
                   <>
-                    <stop offset="0%" stopColor="#bccdff" />
-                    <stop offset="55%" stopColor="#6a8ff0" />
-                    <stop offset="100%" stopColor="#3f60c9" />
+                    <stop offset="0%" stopColor="#c3e4fd" />
+                    <stop offset="55%" stopColor="#62b8f7" />
+                    <stop offset="100%" stopColor="#0f74c4" />
                   </>
                 ) : (
                   <>
-                    <stop offset="0%" stopColor="#7aa2ff" stopOpacity="0.55" />
-                    <stop offset="100%" stopColor="#2a4fd0" stopOpacity="0.35" />
+                    <stop offset="0%" stopColor="#62b8f7" stopOpacity="0.55" />
+                    <stop offset="100%" stopColor="#0f74c4" stopOpacity="0.35" />
                   </>
                 )}
               </linearGradient>
               <linearGradient id={`msc-line-${variant}`} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="100%" stopColor={done ? "#cddaff" : "#b9ccff"} />
+                <stop offset="100%" stopColor={done ? "#c3e4fd" : "#96d0fb"} />
               </linearGradient>
               <clipPath id={`msc-clip-${variant}`}>
                 <path d="M60 6 14 24v34c0 30 19.6 54.5 46 62 26.4-7.5 46-32 46-62V24L60 6Z" />
@@ -135,8 +135,8 @@ export function ProtectionCelebration({
                 <rect className="msc-scan" x="0" y="-30" width="120" height="30" fill="url(#msc-scan-grad)" />
                 <defs>
                   <linearGradient id="msc-scan-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#bcd0ff" stopOpacity="0" />
-                    <stop offset="80%" stopColor="#dbe6ff" stopOpacity="0.55" />
+                    <stop offset="0%" stopColor="#c3e4fd" stopOpacity="0" />
+                    <stop offset="80%" stopColor="#e1f1fe" stopOpacity="0.55" />
                     <stop offset="100%" stopColor="#ffffff" stopOpacity="0.9" />
                   </linearGradient>
                 </defs>
@@ -167,7 +167,7 @@ export function ProtectionCelebration({
         {/* Badge */}
         <div className="msc-badge mx-auto -mt-1 inline-flex" style={v("--d", done ? "1.15s" : "0.95s")}>
           {done ? (
-            <span className="msc-shine relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#6a8ff0] to-[#4c6fd8] px-3.5 py-1.5 text-sm font-bold text-white shadow-lg shadow-[#4c6fd8]/30">
+            <span className="msc-shine relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#62b8f7] to-[#4c6fd8] px-3.5 py-1.5 text-sm font-bold text-white shadow-lg shadow-[#4c6fd8]/30">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
                 <path d="m8.6 12.1 2.3 2.3 4.5-4.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -175,10 +175,10 @@ export function ProtectionCelebration({
               Protected
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-[#cfdcff] ring-1 ring-white/15">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-[#c3e4fd] ring-1 ring-white/15">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8fb0ff] opacity-70 motion-reduce:hidden" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8fb0ff]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#62b8f7] opacity-70 motion-reduce:hidden" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#62b8f7]" />
               </span>
               Added · checking it&apos;s live
             </span>
@@ -188,7 +188,7 @@ export function ProtectionCelebration({
         <h2 id="protection-celebration-title" className="msc-rise mt-4 text-[1.35rem] font-semibold leading-snug" style={v("--d", done ? "1.25s" : "1.05s")}>
           {done ? (
             <>
-              {handle} is now <span className="text-[#a9c1ff]">protected</span>
+              {handle} is now <span className="text-[#96d0fb]">protected</span>
             </>
           ) : (
             <>{handle} is added for protection</>
@@ -208,9 +208,9 @@ export function ProtectionCelebration({
                 <span
                   className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
                     s.state === "done"
-                      ? "msc-step-done bg-[#5f86e8] text-white"
+                      ? "msc-step-done bg-[#62b8f7] text-on-brand"
                       : s.state === "now"
-                        ? "msc-step bg-white/10 text-white ring-2 ring-[#8fb0ff]"
+                        ? "msc-step bg-white/10 text-white ring-2 ring-[#62b8f7]"
                         : "msc-step bg-white/5 text-white/40 ring-1 ring-white/10"
                   }`}
                   style={v("--d", `${s.delay}s`)}
@@ -220,13 +220,13 @@ export function ProtectionCelebration({
                       <path className="msc-tick" pathLength={100} d="m5 13 4 4L19 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={v("--d", `${s.delay + 0.12}s`)} />
                     </svg>
                   ) : s.state === "now" ? (
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#8fb0ff] motion-reduce:animate-none" />
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#62b8f7] motion-reduce:animate-none" />
                   ) : (
                     i + 1
                   )}
                 </span>
                 <span
-                  className={`msc-label text-[11px] font-semibold leading-tight ${s.state === "next" ? "text-white/40" : "text-white/85"}`}
+                  className={`msc-label text-xs font-semibold leading-tight ${s.state === "next" ? "text-white/40" : "text-white/85"}`}
                   style={v("--d", `${s.delay}s`)}
                 >
                   {s.label}
@@ -235,7 +235,7 @@ export function ProtectionCelebration({
               {i < steps.length - 1 ? (
                 <span className="relative mt-4 h-0.5 w-6 shrink-0 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
                   {steps[i + 1].state !== "next" ? (
-                    <span className="msc-line absolute inset-0 rounded-full bg-[#5f86e8]" style={v("--d", `${steps[i + 1].delay - 0.12}s`)} />
+                    <span className="msc-line absolute inset-0 rounded-full bg-[#62b8f7]" style={v("--d", `${steps[i + 1].delay - 0.12}s`)} />
                   ) : null}
                 </span>
               ) : null}
@@ -247,12 +247,12 @@ export function ProtectionCelebration({
           <Link
             href={`/portal/accounts/${accountId}`}
             onClick={onClose}
-            className="inline-flex w-full items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-[#0f1b42] shadow-lg shadow-black/20 transition-colors hover:bg-[#eef3ff] sm:w-auto"
+            className="inline-flex w-full items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-[#0c1c2f] shadow-lg shadow-black/20 transition-colors hover:bg-[#eef3ff] sm:w-auto"
           >
             View this account
           </Link>
           {done ? null : (
-            <Link href="/portal/accounts/new" className="text-sm font-semibold text-[#b9ccff] hover:text-white">
+            <Link href="/portal/accounts/new" className="text-sm font-semibold text-[#96d0fb] hover:text-white">
               Add another account
             </Link>
           )}

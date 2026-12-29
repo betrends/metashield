@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
+import { Icon } from "@/components/site/Icon";
 import { ButtonLink } from "@/components/ui/Button";
 import { AccountsList } from "@/components/portal/AccountsList";
 import { ProtectionCelebration } from "@/components/portal/ProtectionCelebration";
@@ -22,7 +23,6 @@ import {
 import { fetchSubscription, type ClientSubscription } from "@/lib/portal/subscriptions";
 import { createClient } from "@/lib/supabase/client";
 import { BrandLoader } from "@/components/BrandLoader";
-import { recoveryWhatsappUrl } from "@/lib/site-config";
 import { getPlan } from "@/lib/portal/billing";
 import { CHECKLIST_DO } from "@/lib/protection-steps";
 import { coveredAccountIds } from "@/lib/portal/account-limits";
@@ -161,10 +161,10 @@ export default function PortalOverviewPage() {
       {/* Welcome */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-900 sm:text-[1.75rem]">
-            {userName ? `Welcome back, ${userName}` : "Welcome back"} <span aria-hidden="true">✨</span>
+          <h1 className="dash-title">
+            {userName ? `Welcome back, ${userName}` : "Welcome back"}
           </h1>
-          <p className="mt-1 text-sm text-ink-500">Here&apos;s the status of your protected accounts.</p>
+          <p className="mt-1 text-sm text-ink-500">Here&apos;s how your accounts are doing.</p>
         </div>
       </div>
 
@@ -172,18 +172,15 @@ export default function PortalOverviewPage() {
       {isProtected ? (
         <Link
           href="/portal/accounts"
-          className="ms-settle ms-dark group mt-6 block overflow-hidden rounded-3xl bg-[radial-gradient(120%_140%_at_0%_0%,#2d55c4_0%,#14275f_52%,#0c1842_100%)] p-5 text-white shadow-lg shadow-ink-900/20 ring-1 ring-white/10 sm:p-6"
+          className="ms-settle ms-dark deep group mt-6 block overflow-hidden rounded-3xl p-5 sm:p-7"
           style={{ "--i": 0 } as React.CSSProperties}
         >
           <div className="flex items-center gap-4">
             <span className="ms-live ms-live-light relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                <path d="m8.5 12.2 2.4 2.4 4.6-4.9" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <Icon name="shield" className="h-7 w-7 text-brand-400" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 text-xl font-semibold sm:text-2xl">
+              <p className="flex items-center gap-2 text-xl font-semibold text-white sm:text-2xl">
                 {isPaid ? "You're protected" : "Free trial active"}
                 <span aria-hidden="true" className="ms-live-dot text-[#7ee2b8]" />
               </p>
@@ -192,17 +189,17 @@ export default function PortalOverviewPage() {
                 {renewDate ? ` · ${inFreeMonth ? "ends" : "renews"} ${renewDate}` : " · no renewal needed"}
               </p>
             </div>
-            <span className="hidden shrink-0 text-sm font-semibold text-white/70 group-hover:text-white sm:inline">My accounts →</span>
+            <span className="hidden shrink-0 text-sm font-semibold text-white/70 group-hover:text-white sm:inline">My accounts</span>
           </div>
           {(() => {
             // "Being checked" and "Not covered" only show while they apply.
             const stats = [
               { label: "Protected", value: covered.size, tone: "text-white", always: true },
-              { label: "Being checked", value: accounts.filter((x) => x.verification === "pending").length, tone: "text-[#b9ccff]", always: false },
+              { label: "Being checked", value: accounts.filter((x) => x.verification === "pending").length, tone: "text-brand-300", always: false },
               {
                 label: "Not covered",
                 value: accounts.filter((x) => x.verification !== "pending" && x.verification !== "rejected" && !covered.has(x.id)).length,
-                tone: "text-[#ffd48a]",
+                tone: "text-signal-300",
                 always: false,
               },
             ].filter((st) => st.always || st.value > 0);
@@ -214,7 +211,7 @@ export default function PortalOverviewPage() {
                     <p className={`text-2xl font-semibold leading-none sm:text-3xl ${stat.value ? stat.tone : "text-white/35"}`}>
                       <CountUp value={stat.value} />
                     </p>
-                    <p className="mt-1.5 text-[11px] font-medium text-white/60 sm:text-xs">{stat.label}</p>
+                    <p className="mt-1.5 text-xs font-medium text-white/60 sm:text-xs">{stat.label}</p>
                   </div>
                 ))}
               </div>
@@ -226,10 +223,7 @@ export default function PortalOverviewPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="flex min-w-0 flex-1 items-center gap-4">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink-100 text-ink-400 ring-1 ring-ink-200">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                  <path d="M12 8v5M12 16.2v.3" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-                </svg>
+                <Icon name="shieldAlert" className="h-7 w-7" />
               </span>
               <div className="min-w-0">
                 <p className="text-xl font-semibold text-ink-900">Not protected yet</p>
@@ -258,7 +252,7 @@ export default function PortalOverviewPage() {
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                 <p className="text-sm font-medium text-ink-600">Protection checklist</p>
                 <p className="text-xs text-brand-700 group-hover:underline">
-                  {doneCount === CHECKLIST_TOTAL ? "All done — well protected" : "Each step raises your health →"}
+                  {doneCount === CHECKLIST_TOTAL ? "All done — well protected" : "Each step raises your health"}
                 </p>
               </div>
               <p className="mt-1 text-2xl font-semibold text-ink-900">
@@ -284,7 +278,7 @@ export default function PortalOverviewPage() {
                 score={hasScore ? averageHealth : null}
                 hint={
                   !hasScore
-                    ? "Run a health check →"
+                    ? "Run a health check"
                     : checklistBoost > 0
                         ? `+${checklistBoost} from your checklist`
                         : "Tick off your checklist to raise it"
@@ -313,31 +307,22 @@ export default function PortalOverviewPage() {
         />
       </div>
 
-      {/* Recovery — handled on WhatsApp */}
-      <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="dash-card mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-green-800">Locked out of an account?</p>
-          <p className="mt-0.5 text-sm text-ink-700">
-            Recovery is handled on WhatsApp.{" "}
-            {isPaid ? "Your package covers it for your registered accounts." : "With a paid package, there's no recovery fee."}
+          <p className="text-lg font-semibold text-ink-900">Locked out of an account?</p>
+          <p className="mt-0.5 text-ink-600">
+            Tell us what happened, then carry on with a person on WhatsApp.{" "}
+            {isPaid ? "Your package covers your registered accounts." : "With a paid package there's no recovery fee."}{" "}
             {cases.length > 0 ? (
-              <>
-                {" "}
-                <Link href="/portal/cases" className="font-semibold text-brand-700 underline">
-                  View cases ({cases.length})
-                </Link>
-              </>
+              <Link href="/portal/cases" className="link">
+                Your cases ({cases.length})
+              </Link>
             ) : null}
           </p>
         </div>
-        <a
-          href={recoveryWhatsappUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shrink-0 rounded-full bg-[#25D366] px-4 py-2 text-center text-sm font-bold text-white hover:bg-[#1fb957]"
-        >
+        <Link href="/portal/cases/new" className="btn btn-signal shrink-0">
           Start recovery
-        </a>
+        </Link>
       </div>
 
       {(() => {

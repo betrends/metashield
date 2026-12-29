@@ -4,6 +4,7 @@
 // /api/paystack/webhook (Paystack's own notifications), so both follow the
 // same rules and a payment is never counted twice.
 
+import { notifyClient, resolveNotifications } from "@/lib/server/notifications";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addFreeTrial, hasBonusMonth, planEndsOn, type Plan } from "@/lib/portal/billing";
 import { subscriptionWelcomeEmail } from "@/lib/email-templates";
@@ -110,6 +111,16 @@ export async function activatePaidPackage(
     paystack_reference: reference,
   });
   await markPaymentAttempt(admin, reference, "paid");
+  await resolveNotifications(admin, userId, "payment_problem");
+  await notifyClient(admin, {
+    userId,
+    kind: "package_active",
+    severity: "success",
+    title: `${plan.name} is active`,
+    body: renewsOn ? "Your accounts are covered. Tick off your protection checklist next." : "Your accounts are covered for good.",
+    href: "/portal/checklist",
+    dedupeKey: `package:${reference}`,
+  });
   if (invoiceError) {
     // The plan is active; only the history row is missing.
     console.error("Subscription activated but invoice insert failed:", invoiceError, { reference });

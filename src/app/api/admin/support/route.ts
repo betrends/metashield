@@ -4,22 +4,17 @@
 // ADMIN_EMAIL.
 
 import { NextResponse } from "next/server";
-import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { denied, requireStaff } from "@/lib/admin/auth";
 
 export async function GET() {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!user || !adminEmail || user.email !== adminEmail) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("tickets.manage");
+  if (!role) return denied();
 
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("contact_submissions")
-    .select("id, source, name, email, phone, message, status, created_at")
+    .select("id, source, name, email, phone, message, status, metadata, created_at")
     .order("created_at", { ascending: false });
 
   if (error) {

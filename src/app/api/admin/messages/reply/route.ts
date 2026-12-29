@@ -5,10 +5,10 @@
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { canAccessCase, canAccessClient, getAdminRole } from "@/lib/admin/auth";
+import { canAccessCase, canAccessClient, requireStaff } from "@/lib/admin/auth";
 
 export async function POST(request: Request) {
-  const role = await getAdminRole();
+  const role = await requireStaff("messages.reply");
   if (!role) {
     return NextResponse.json({ error: "not_authorized" }, { status: 403 });
   }
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const text = typeof body.text === "string" ? body.text.trim() : "";
   const requestedName =
     typeof body.authorName === "string" && body.authorName.trim() ? body.authorName.trim() : "MetaShield Team";
-  const authorName = role.type === "agent" ? role.agentName : requestedName;
+  const authorName = role.type !== "admin" ? role.agentName : requestedName;
   if (!userId || !text) {
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
   }

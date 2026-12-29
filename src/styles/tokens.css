@@ -1,0 +1,200 @@
+/* ==========================================================================
+   MetaShield colours and fonts, light and dark. This is the only file that
+   defines them: change a value here and the whole product follows (public
+   site, sign-in, client portal, admin). The rules are in DESIGN.md.
+   ========================================================================== */
+
+:root {
+  /* Sky: the light blue. 400 is the signature; 600+ is for text and links. */
+  --color-brand-50: #f2f9ff;
+  --color-brand-100: #e1f1fe;
+  --color-brand-200: #c3e4fd;
+  --color-brand-300: #96d0fb;
+  --color-brand-400: #62b8f7;
+  --color-brand-500: #2f9bea;
+  --color-brand-600: #0f74c4;
+  --color-brand-700: #0c5c9e;
+  --color-brand-800: #0e4c80;
+  --color-brand-900: #113f69;
+
+  /* Signal: orange, sky's complement. Emergencies and "act now" only. */
+  --color-signal-100: #ffeee4;
+  --color-signal-200: #ffd6bf;
+  --color-signal-300: #ffb88f;
+  --color-signal-400: #ff9557;
+  --color-signal-500: #f57a33;
+  --color-signal-600: #b94a0c;
+  --color-signal-700: #933a0a;
+
+  /* Ink: navy on the same hue as sky. Text, borders and quiet surfaces. */
+  --color-ink-50: #f4f8fc;
+  --color-ink-100: #e2ebf4;
+  --color-ink-200: #c9d7e5;
+  --color-ink-300: #a3b7cb;
+  --color-ink-400: #56708a;
+  --color-ink-500: #4c647d;
+  --color-ink-600: #3a5069;
+  --color-ink-700: #293d54;
+  --color-ink-800: #182a3f;
+  --color-ink-900: #0c1c2f;
+  --color-ink-950: #07121f;
+
+  /* Status. Always shown with a word or icon, never colour alone. */
+  --color-risk-low: #0f7550;
+  --color-risk-low-bg: #e2f6ed;
+  --color-risk-medium: #855f00;
+  --color-risk-medium-bg: #fdf3d8;
+  --color-risk-high: #b3311f;
+  --color-risk-high-bg: #fdeae6;
+  --color-accent-green: #0f7550;
+  --color-accent-green-bg: #e2f6ed;
+  --color-accent-orange: #b94a0c;
+  --color-accent-orange-bg: #ffeee4;
+  --color-accent-blue: #0c5c9e;
+  --color-accent-blue-bg: #e1f1fe;
+  /* Chart series, checked for colour-blind safety and contrast. */
+  --color-chart-1: #0f74c4;
+  --color-chart-2: #e56a24;
+
+  /* Pages, cards, and text on sky or orange buttons (dark in both modes). */
+  --background: #ffffff;
+  --foreground: #0c1c2f;
+  --color-surface: #ffffff;
+  --color-canvas: #f5f9fd;
+  --color-on-brand: #0c1c2f;
+
+  --shadow-soft: 0 1px 2px rgb(12 28 47 / 0.04), 0 12px 32px -12px rgb(15 76 128 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(12 28 47 / 0.04), 0 32px 64px -24px rgb(15 76 128 / 0.32);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark mode: <html data-theme="dark">, set by ThemeToggle and applied before
+   the first paint by the script in app/layout.tsx. Ink flips; sky and orange
+   keep their strong shades, and dark-utilities.css darkens their pale tints. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #081422;
+  --foreground: #e5edf5;
+  --color-surface: #0f2033;
+  --color-canvas: #081422;
+  --color-ink-50: #14283e;
+  --color-ink-100: #1b334c;
+  --color-ink-200: #284460;
+  --color-ink-300: #3e5c7a;
+  --color-ink-400: #8fa7be;
+  --color-ink-500: #a1b6ca;
+  --color-ink-600: #bccbda;
+  --color-ink-700: #d3deea;
+  --color-ink-800: #e5edf5;
+  --color-ink-900: #f3f7fb;
+  --color-ink-950: #fafcfe;
+  --color-risk-low: #45cf9b;
+  --color-risk-low-bg: #0f3028;
+  --color-risk-medium: #e6b84f;
+  --color-risk-medium-bg: #332a12;
+  --color-risk-high: #ff8f7c;
+  --color-risk-high-bg: #3b1e1c;
+  --color-accent-green: #45cf9b;
+  --color-accent-green-bg: #0f3028;
+  --color-accent-orange: #ffa36c;
+  --color-accent-orange-bg: #38241a;
+  --color-accent-blue: #84c8fa;
+  --color-accent-blue-bg: #11304b;
+  --color-chart-1: #3b9be6;
+  --color-chart-2: #d9682b;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 32px 64px -24px rgb(0 0 0 / 0.7);
+}
+
+/* .ms-dark: a panel that is dark in both modes (footer, banners).
+   .ms-light: one that stays light. Both keep light mode's ink inside. */
+[data-theme="dark"] :is(.ms-dark, .ms-light) {
+  color-scheme: light;
+  --color-ink-50: #f4f8fc;
+  --color-ink-100: #e2ebf4;
+  --color-ink-200: #c9d7e5;
+  --color-ink-300: #a3b7cb;
+  --color-ink-400: #56708a;
+  --color-ink-500: #4c647d;
+  --color-ink-600: #3a5069;
+  --color-ink-700: #293d54;
+  --color-ink-800: #182a3f;
+  --color-ink-900: #0c1c2f;
+  --color-ink-950: #07121f;
+  --color-surface: #ffffff;
+  --color-risk-low: #0f7550;
+  --color-risk-low-bg: #e2f6ed;
+  --color-risk-medium: #855f00;
+  --color-risk-medium-bg: #fdf3d8;
+  --color-risk-high: #b3311f;
+  --color-risk-high-bg: #fdeae6;
+}
+
+/* .deep-ink: normal page content (cards, lists) placed on a navy .deep panel. */
+.deep-ink.deep-ink {
+  --color-ink-100: #22384f;
+  --color-ink-500: #a3b7cb;
+  --color-ink-600: #b9c9d9;
+  --color-ink-700: #d3dfea;
+  --color-ink-800: #e2ebf4;
+  --color-ink-900: #ffffff;
+  --color-brand-50: #14304a;
+  --color-brand-100: #18405f;
+  --color-brand-600: #84c8fa;
+  --color-brand-800: #c3e4fd;
+  --color-risk-high: #ff8f7c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand-50: var(--color-brand-50);
+  --color-brand-100: var(--color-brand-100);
+  --color-brand-200: var(--color-brand-200);
+  --color-brand-300: var(--color-brand-300);
+  --color-brand-400: var(--color-brand-400);
+  --color-brand-500: var(--color-brand-500);
+  --color-brand-600: var(--color-brand-600);
+  --color-brand-700: var(--color-brand-700);
+  --color-brand-800: var(--color-brand-800);
+  --color-brand-900: var(--color-brand-900);
+  --color-signal-100: var(--color-signal-100);
+  --color-signal-200: var(--color-signal-200);
+  --color-signal-300: var(--color-signal-300);
+  --color-signal-400: var(--color-signal-400);
+  --color-signal-500: var(--color-signal-500);
+  --color-signal-600: var(--color-signal-600);
+  --color-signal-700: var(--color-signal-700);
+  --color-ink-50: var(--color-ink-50);
+  --color-ink-100: var(--color-ink-100);
+  --color-ink-200: var(--color-ink-200);
+  --color-ink-300: var(--color-ink-300);
+  --color-ink-400: var(--color-ink-400);
+  --color-ink-500: var(--color-ink-500);
+  --color-ink-600: var(--color-ink-600);
+  --color-ink-700: var(--color-ink-700);
+  --color-ink-800: var(--color-ink-800);
+  --color-ink-900: var(--color-ink-900);
+  --color-ink-950: var(--color-ink-950);
+  --color-risk-low: var(--color-risk-low);
+  --color-risk-low-bg: var(--color-risk-low-bg);
+  --color-risk-medium: var(--color-risk-medium);
+  --color-risk-medium-bg: var(--color-risk-medium-bg);
+  --color-risk-high: var(--color-risk-high);
+  --color-risk-high-bg: var(--color-risk-high-bg);
+  --color-accent-green: var(--color-accent-green);
+  --color-accent-green-bg: var(--color-accent-green-bg);
+  --color-accent-orange: var(--color-accent-orange);
+  --color-accent-orange-bg: var(--color-accent-orange-bg);
+  --color-accent-blue: var(--color-accent-blue);
+  --color-accent-blue-bg: var(--color-accent-blue-bg);
+  --color-chart-1: var(--color-chart-1);
+  --color-chart-2: var(--color-chart-2);
+  --color-surface: var(--color-surface);
+  --color-canvas: var(--color-canvas);
+  --color-on-brand: var(--color-on-brand);
+
+  --font-sans: var(--font-dm-ext), var(--font-dm), system-ui, sans-serif;
+  --font-display: var(--font-grotesk-ext), var(--font-grotesk), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

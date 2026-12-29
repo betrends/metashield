@@ -28,7 +28,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import {
   buildActivePackageRecipients,
   buildRecipients,
@@ -87,8 +87,8 @@ function emailFor(r: Pick<Recipient, "email" | "name" | "kind">, subject: string
 }
 
 export async function GET(request: Request) {
-  const role = await getAdminRole();
-  if (!role || role.type !== "admin") return NextResponse.json({ error: "not_authorized" }, { status: 403 });
+  const role = await requireStaff("admin");
+  if (!role) return denied();
   const url = new URL(request.url);
   if (url.searchParams.get("preview") === "checklist") {
     // The protection checklist as clients with a package receive it (sample name).
@@ -134,8 +134,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const role = await getAdminRole();
-  if (!role || role.type !== "admin") return NextResponse.json({ error: "not_authorized" }, { status: 403 });
+  const role = await requireStaff("admin");
+  if (!role) return denied();
   let body: Record<string, unknown>;
   try {
     body = await request.json();

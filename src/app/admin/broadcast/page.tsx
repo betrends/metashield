@@ -224,7 +224,7 @@ export default function AdminBroadcastPage() {
   if (info === "unauthorized") return <p className="text-sm text-ink-500">Only the admin can send emails to users.</p>;
   if (info === "error") {
     return (
-      <div className="rounded-2xl border border-ink-100 bg-surface p-8 text-center shadow-sm">
+      <div className="rounded-[1.25rem] border border-ink-100 bg-surface p-8 text-center ">
         <p className="text-sm font-semibold text-ink-900">Couldn&apos;t load this page.</p>
         <button onClick={load} className="mt-3 text-sm font-semibold text-brand-700 hover:underline">
           Try again
@@ -336,7 +336,7 @@ export default function AdminBroadcastPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <div>
-        <h1 className="text-2xl font-semibold text-ink-900">Email users</h1>
+        <h1 className="dash-title">Email users</h1>
         <p className="mt-1 text-sm text-ink-500">
           Send one email to your clients, people who asked to be emailed, and any other emails you add. People who unsubscribed are always left out.
         </p>
@@ -358,7 +358,7 @@ export default function AdminBroadcastPage() {
       <section className="mt-6 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-50 to-surface p-5 shadow-sm sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-red-600">Compulsory</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-risk-high">Compulsory</p>
             <h2 className="mt-1 text-base font-semibold text-ink-900">Send the protection checklist to clients with an active package</h2>
             <p className="mt-1 text-sm text-ink-500">
               The &ldquo;do these / don&apos;t do these&rdquo; email. New clients get it automatically when their package starts — use this
@@ -374,7 +374,7 @@ export default function AdminBroadcastPage() {
               type="button"
               onClick={() => setConfirmChecklist(true)}
               disabled={blocked || info.activePackageCount === 0 || checklist.kind === "busy" || sending}
-              className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-600/25 transition hover:bg-brand-700 disabled:opacity-50"
+              className="rounded-full bg-brand-400 px-5 py-2.5 text-sm font-bold text-on-brand shadow-md shadow-brand-600/25 transition hover:bg-brand-300 disabled:opacity-50"
             >
               {checklist.kind === "busy" && checklist.action === "send_checklist" ? "Sending…" : `Send to ${info.activePackageCount.toLocaleString("en-NG")}`}
             </button>
@@ -397,7 +397,7 @@ export default function AdminBroadcastPage() {
           </div>
         </div>
         {showChecklistPreview ? (
-          <div className="mt-5 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
+          <div className="mt-5 overflow-hidden rounded-[1.25rem] border border-ink-100 bg-surface ">
             <div className="border-b border-ink-100 px-4 py-3">
               <p className="truncate text-sm font-semibold text-ink-900">Compulsory: do these 6 things to keep your account protected</p>
               <p className="text-xs text-ink-400">From {info.sender.from || "MetaShield"} · sample client shown as &ldquo;Sample&rdquo;</p>
@@ -406,12 +406,12 @@ export default function AdminBroadcastPage() {
               title="Protection checklist email preview"
               src="/api/admin/broadcast?preview=checklist"
               sandbox=""
-              className="mx-auto block h-[720px] w-full max-w-[640px] bg-[#f5f3ff]"
+              className="mx-auto block h-[720px] w-full max-w-[640px] bg-[#f0f8ff]"
             />
           </div>
         ) : null}
         {checklist.kind === "ok" || checklist.kind === "error" ? (
-          <p className={`mt-3 text-sm ${checklist.kind === "ok" ? "text-emerald-700" : "text-amber-800"}`}>{checklist.text}</p>
+          <p className={`mt-3 text-sm ${checklist.kind === "ok" ? "text-risk-low" : "text-risk-medium"}`}>{checklist.text}</p>
         ) : null}
       </section>
 
@@ -440,7 +440,7 @@ export default function AdminBroadcastPage() {
                   setConfirmChecklist(false);
                   checklistAction("send_checklist");
                 }}
-                className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700"
+                className="rounded-full bg-brand-400 px-5 py-2.5 text-sm font-bold text-on-brand hover:bg-brand-300"
               >
                 Yes, send to {info.activePackageCount.toLocaleString("en-NG")}
               </button>
@@ -452,7 +452,7 @@ export default function AdminBroadcastPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_24rem]">
         <div className="min-w-0 space-y-6">
           {/* 1. Who */}
-          <section className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm sm:p-6">
+          <section className="rounded-[1.25rem] border border-ink-100 bg-surface p-5  sm:p-6">
             <StepTitle n={1} title="Who gets it" />
             <div className="mt-4 space-y-2">
               {clientOptions.map((o) => (
@@ -516,7 +516,7 @@ export default function AdminBroadcastPage() {
                     {extraValid >= 2000 ? " (the most you can add at once)" : ""}
                   </p>
                   {extraCheck && extraCheck.invalid.length > 0 ? (
-                    <p className="rounded-lg bg-amber-50 px-3 py-2 text-amber-900">
+                    <p className="rounded-lg bg-risk-medium-bg px-3 py-2 text-risk-medium">
                       {extraCheck.invalid.length} {extraCheck.invalid.length === 1 ? "doesn't" : "don't"} look like an email and will be skipped:{" "}
                       <span className="break-all font-medium">{extraCheck.invalid.slice(0, 5).join(", ")}{extraCheck.invalid.length > 5 ? "…" : ""}</span>
                     </p>
@@ -549,28 +549,28 @@ export default function AdminBroadcastPage() {
           </section>
 
           {/* 2. The email */}
-          <section className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm sm:p-6">
+          <section className="rounded-[1.25rem] border border-ink-100 bg-surface p-5  sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <StepTitle n={2} title="Write the email" />
               <button type="button" onClick={resetEmail} className="shrink-0 text-xs font-semibold text-brand-700 hover:underline">
                 Reset to the original
               </button>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 ring-1 ring-emerald-200">
-              <span className="text-xs font-semibold text-emerald-800">Ready-made:</span>
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-risk-low-bg px-3.5 py-2.5 ring-1 ring-risk-low/30">
+              <span className="text-xs font-semibold text-risk-low">Ready-made:</span>
               <button
                 type="button"
                 onClick={loadFreeMonthEmail}
-                className="rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+                className="rounded-full bg-brand-400 px-3.5 py-1.5 text-xs font-bold text-on-brand shadow-sm hover:bg-brand-300"
               >
-                🛡️ Use the protection email
+                Use the protection email
               </button>
               <button
                 type="button"
                 onClick={loadAutopayEmail}
-                className="rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+                className="rounded-full bg-brand-400 px-3.5 py-1.5 text-xs font-bold text-on-brand shadow-sm hover:bg-brand-300"
               >
-                🔁 Use the automatic payment email
+                Use the automatic payment email
               </button>
             </div>
             <p className="mt-2 text-xs text-ink-500">
@@ -659,7 +659,7 @@ export default function AdminBroadcastPage() {
           </section>
 
           {/* 3. Send */}
-          <section className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm sm:p-6">
+          <section className="rounded-[1.25rem] border border-ink-100 bg-surface p-5  sm:p-6">
             <StepTitle n={3} title="Test, then send" />
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <button
@@ -674,17 +674,17 @@ export default function AdminBroadcastPage() {
                 type="button"
                 onClick={() => setConfirming(true)}
                 disabled={!canSend}
-                className="flex-1 rounded-full bg-brand-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-brand-600/25 transition hover:bg-brand-700 disabled:opacity-50"
+                className="flex-1 rounded-full bg-brand-400 px-5 py-3 text-sm font-bold text-on-brand shadow-md shadow-brand-600/25 transition hover:bg-brand-300 disabled:opacity-50"
               >
                 {sending ? "Sending…" : `Send to ${nothingSelected ? 0 : count.toLocaleString("en-NG")} people`}
               </button>
             </div>
             <p className="mt-2 text-xs text-ink-400">The test goes only to {info.adminEmail}.</p>
             {needsConsent ? (
-              <p className="mt-2 text-xs font-semibold text-amber-700">Tick the box under &ldquo;Add other emails&rdquo; to send.</p>
+              <p className="mt-2 text-xs font-semibold text-risk-medium">Tick the box under &ldquo;Add other emails&rdquo; to send.</p>
             ) : null}
             {testState.kind === "ok" || testState.kind === "error" ? (
-              <p className={`mt-3 text-sm ${testState.kind === "ok" ? "text-emerald-700" : "text-risk-high"}`}>{testState.text}</p>
+              <p className={`mt-3 text-sm ${testState.kind === "ok" ? "text-risk-low" : "text-risk-high"}`}>{testState.text}</p>
             ) : null}
             {sending ? (
               <div className="mt-4 flex items-center gap-3 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
@@ -695,7 +695,7 @@ export default function AdminBroadcastPage() {
             {result ? (
               <div
                 className={`mt-4 rounded-xl px-4 py-3 text-sm ${
-                  result.kind === "ok" ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200" : "bg-amber-50 text-amber-900 ring-1 ring-amber-200"
+                  result.kind === "ok" ? "bg-risk-low-bg text-risk-low ring-1 ring-risk-low/30" : "bg-risk-medium-bg text-risk-medium ring-1 ring-risk-medium/30"
                 }`}
               >
                 {result.text}
@@ -715,16 +715,16 @@ export default function AdminBroadcastPage() {
 
         {/* Preview */}
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-400">Preview</p>
-          <div className="overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
+          <p className="mb-2 text-xs font-semibold text-ink-500">Preview</p>
+          <div className="overflow-hidden rounded-[1.25rem] border border-ink-100 bg-surface ">
             <div className="border-b border-ink-100 px-4 py-3">
               <p className="truncate text-sm font-semibold text-ink-900">{subject || info.defaultSubject}</p>
               <p className="text-xs text-ink-400">From {info.sender.from || "MetaShield"}</p>
             </div>
             {previewHtml ? (
-              <iframe title="Email preview" srcDoc={previewHtml} sandbox="" className="h-[640px] w-full bg-[#f5f3ff]" />
+              <iframe title="Email preview" srcDoc={previewHtml} sandbox="" className="h-[640px] w-full bg-[#f0f8ff]" />
             ) : (
-              <iframe title="Email preview" src="/api/admin/broadcast?preview=1" sandbox="" className="h-[640px] w-full bg-[#f5f3ff]" />
+              <iframe title="Email preview" src="/api/admin/broadcast?preview=1" sandbox="" className="h-[640px] w-full bg-[#f0f8ff]" />
             )}
           </div>
         </aside>
@@ -749,8 +749,8 @@ export default function AdminBroadcastPage() {
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-3 text-xs">
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">{h.sent_count} sent</span>
-                    {h.failed_count ? <span className="rounded-full bg-red-50 px-2.5 py-1 font-semibold text-red-700">{h.failed_count} failed</span> : null}
+                    <span className="rounded-full bg-risk-low-bg px-2.5 py-1 font-semibold text-risk-low">{h.sent_count} sent</span>
+                    {h.failed_count ? <span className="rounded-full bg-risk-high-bg px-2.5 py-1 font-semibold text-risk-high">{h.failed_count} failed</span> : null}
                     {h.status === "sending" ? <span className="font-semibold text-brand-700">Sending…</span> : null}
                     {unfinished && h.status !== "sending" ? (
                       <button
@@ -796,7 +796,7 @@ export default function AdminBroadcastPage() {
                   setConfirming(false);
                   post({ action: "send", subject, content, clients, leads, extra: extraText, extraConsent, requestId: requestId.current });
                 }}
-                className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700"
+                className="rounded-full bg-brand-400 px-5 py-2.5 text-sm font-bold text-on-brand hover:bg-brand-300"
               >
                 Yes, send to {count.toLocaleString("en-NG")}
               </button>
@@ -835,13 +835,13 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
 }
 
 function Code({ children }: { children: ReactNode }) {
-  return <code className="rounded bg-ink-100 px-1 py-0.5 font-mono text-[11px] text-ink-700">{children}</code>;
+  return <code className="rounded bg-ink-100 px-1 py-0.5 font-mono text-xs text-ink-700">{children}</code>;
 }
 
 function StepTitle({ n, title }: { n: number; title: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">{n}</span>
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-400 text-xs font-bold text-on-brand">{n}</span>
       <h2 className="text-base font-semibold text-ink-900">{title}</h2>
     </div>
   );
@@ -849,7 +849,7 @@ function StepTitle({ n, title }: { n: number; title: string }) {
 
 function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+    <div className="mt-4 rounded-2xl border border-risk-medium/30 bg-risk-medium-bg px-5 py-4 text-sm text-risk-medium">
       <p className="font-semibold">{title}</p>
       <p className="mt-1 leading-relaxed">{children}</p>
     </div>

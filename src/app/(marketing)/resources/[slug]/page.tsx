@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Container } from "@/components/ui/Container";
-import { ButtonLink } from "@/components/ui/Button";
+import { Action } from "@/components/site/ui";
+import { Icon } from "@/components/site/Icon";
 import { guideBySlug, guides, type GuideBlock } from "@/lib/content/guides";
-import { recoveryWhatsappUrl } from "@/lib/site-config";
+import { RECOVERY_PATH } from "@/lib/site-config";
 
 export const dynamicParams = false;
 
@@ -39,7 +39,7 @@ function Block({ block }: { block: GuideBlock }) {
         <ol className="mt-5 space-y-3">
           {block.items.map((item, i) => (
             <li key={item} className="flex gap-4 text-[17px] leading-7 text-ink-700">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700 ring-1 ring-brand-200">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700 ">
                 {i + 1}
               </span>
               <span className="pt-0.5">{item}</span>
@@ -49,7 +49,7 @@ function Block({ block }: { block: GuideBlock }) {
       );
     case "note":
       return (
-        <p className="mt-6 rounded-2xl border border-brand-200 bg-brand-50 px-5 py-4 text-[15px] leading-7 text-brand-900">{block.text}</p>
+        <p className="mt-6 rounded-2xl border border-brand-200 bg-brand-50 px-5 py-4 text-[15px] leading-7 text-ink-800">{block.text}</p>
       );
   }
 }
@@ -62,21 +62,22 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
   return (
     <article className="py-14 sm:py-20">
-      <Container>
+      <div className="container-page">
         <div className="mx-auto max-w-[44rem]">
-          <Link href="/resources" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
-            ← All guides
+          <Link href="/resources" className="inline-flex items-center gap-2 font-semibold text-brand-700">
+            <Icon name="back" className="h-4 w-4" />
+            All guides
           </Link>
           <p className="mt-8 text-sm font-medium text-brand-700">
             {guide.category} · {guide.minutes} min read
           </p>
-          <h1 className="mt-3 text-balance text-3xl font-semibold leading-tight tracking-tight text-ink-900 sm:text-[2.6rem]">{guide.title}</h1>
-          <p className="mt-5 text-lg leading-8 text-ink-600">{guide.intro}</p>
+          <h1 className="t-page mt-3 !text-[clamp(2rem,1.4rem+2.6vw,3.25rem)]">{guide.title}</h1>
+          <p className="t-lead mt-5">{guide.intro}</p>
 
           <div className="mt-10 border-t border-ink-100">
             {guide.sections.map((section) => (
               <section key={section.heading} className="mt-10">
-                <h2 className="text-xl font-semibold tracking-tight text-ink-900 sm:text-2xl">{section.heading}</h2>
+                <h2 className="t-card !text-2xl">{section.heading}</h2>
                 {section.blocks.map((block, i) => (
                   <Block key={i} block={block} />
                 ))}
@@ -91,7 +92,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                 {guide.sources.map((s) => (
                   <li key={s.href}>
                     <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-sm text-brand-700 underline-offset-2 hover:underline">
-                      {s.label} ↗
+                      {s.label}
                     </a>
                   </li>
                 ))}
@@ -100,18 +101,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </div>
           ) : null}
 
-          <div className="ms-dark mt-12 rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 px-6 py-8 text-center text-white sm:px-10">
-            <h2 className="text-2xl font-semibold tracking-tight">Need help with your account?</h2>
-            <p className="mx-auto mt-2 max-w-md text-brand-100">
-              Our team recovers hacked and suspended accounts, and protects them every month with a MetaShield package.
-            </p>
-            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <ButtonLink href="/pricing#packages" size="lg" className="!bg-surface !text-brand-700 hover:!bg-brand-50">
-                See the packages
-              </ButtonLink>
-              <ButtonLink href={recoveryWhatsappUrl()} target="_blank" size="lg" variant="outline" className="!border-white/40 !bg-transparent !text-white hover:!bg-white/10">
-                Start recovery on WhatsApp
-              </ButtonLink>
+          <div className="deep ms-dark mt-14 rounded-3xl px-6 py-9 sm:px-10">
+            <h2 className="t-section !text-3xl">Need help with your account?</h2>
+            <p className="mt-3 max-w-md">We recover hacked and suspended accounts, and protect them every month with a package.</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Action href="/pricing#packages">See the packages</Action>
+              <Action href={RECOVERY_PATH} tone="ghost-light">
+                Start recovery
+              </Action>
             </div>
           </div>
 
@@ -127,7 +124,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </div>
           </div>
         </div>
-      </Container>
+      </div>
     </article>
   );
 }

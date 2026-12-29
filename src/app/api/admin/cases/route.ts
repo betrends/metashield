@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { requireStaff } from "@/lib/admin/auth";
 import { PAYMENT_COLUMNS, pickPaymentRecord } from "@/lib/portal/payments";
 import { allowedNextStages } from "@/lib/portal/workflow";
 import type { CaseStage } from "@/lib/portal/mock-data";
 
 export async function GET() {
-  const role = await getAdminRole();
+  const role = await requireStaff("cases.view");
   if (!role) return NextResponse.json({ error: "not_authorized" }, { status: 403 });
 
   const admin = createAdminClient();

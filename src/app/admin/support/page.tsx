@@ -2,139 +2,156 @@
 
 import { useEffect, useState } from "react";
 import { BrandLoader } from "@/components/BrandLoader";
+import { Notice } from "@/components/portal/AuthCard";
+import { Icon } from "@/components/site/Icon";
+import { PlatformMark } from "@/components/site/PlatformMark";
+import { whatsappTo } from "@/lib/admin/whatsapp";
 
 type Ticket = {
   id: string;
-  source: "contact_form" | "health_check" | "recovery_eligibility" | "payment_receipt";
+  source: string;
   name: string;
   email: string;
   phone: string | null;
   message: string | null;
   status: "open" | "resolved";
   created_at: string;
+  metadata: Record<string, unknown> | null;
 };
 
-const SOURCE_LABEL: Record<Ticket["source"], string> = {
+const SOURCE: Record<string, string> = {
   contact_form: "Contact form",
-  health_check: "Account Health Check",
-  recovery_eligibility: "Recovery Eligibility Checker",
+  health_check: "Account health check",
+  recovery_eligibility: "Recovery request",
   payment_receipt: "Payment receipt",
 };
+const DETAILS = [
+  ["platform", "Platform"],
+  ["username", "Account"],
+  ["problem", "Problem"],
+  ["followers", "Followers"],
+] as const;
+
+// Same reference the client's WhatsApp message carries.
+const reference = (id: string) => id.slice(0, 8).toUpperCase();
 
 export default function AdminSupportPage() {
-  const [tickets, setTickets] = useState<Ticket[] | "loading" | "unauthorized">("loading");
-  const [filter, setFilter] = useState<"open" | "all">("open");
+  const [tickets, setTickets] = useState<Ticket[] | null | "failed">(null);
+  const [filter, setFilter] = useState<"open" | "recovery" | "all">("open");
+  const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    async function load() {
-      const res = await fetch("/api/admin/support");
-      if (res.status === 403) {
-        setTickets("unauthorized");
-        return;
-      }
-      const data = await res.json();
-      setTickets(data.tickets ?? []);
-    }
-    load();
+    fetch("/api/admin/support", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => setTickets(d.tickets ?? []))
+      .catch(() => setTickets("failed"));
   }, []);
 
-  async function toggleStatus(t: Ticket) {
+  async function toggle(t: Ticket) {
+    const status = t.status === "open" ? "resolved" : "open";
     setBusyId(t.id);
-    const nextStatus = t.status === "open" ? "resolved" : "open";
-    try {
-      const res = await fetch("/api/admin/support/resolve", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: t.id, status: nextStatus }),
-      });
-      if (res.ok) {
-        setTickets((prev) =>
-          Array.isArray(prev) ? prev.map((x) => (x.id === t.id ? { ...x, status: nextStatus } : x)) : prev
-        );
-      }
-    } finally {
-      setBusyId(null);
-    }
+    const res = await fetch("/api/admin/support/resolve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: t.id, status }),
+    }).catch(() => null);
+    setError(!res?.ok);
+    if (res?.ok) setTickets((prev) => (Array.isArray(prev) ? prev.map((x) => (x.id === t.id ? { ...x, status } : x)) : prev));
+    setBusyId(null);
   }
 
-  if (tickets === "unauthorized") {
-    return <p className="text-sm text-ink-500">You don&apos;t have access to this page.</p>;
-  }
-
-  const visible = tickets === "loading" ? [] : tickets.filter((t) => filter === "all" || t.status === "open");
+  const all = Array.isArray(tickets) ? tickets : [];
+  const q = search.trim().toLowerCase().replace(/^#/, "");
+  const visible = all.filter(
+    (t) =>
+      (filter === "all" || (t.status === "open" && (filter === "open" || t.source === "recovery_eligibility"))) &&
+      (!q || [reference(t.id), t.name, t.email, t.phone, t.message, t.metadata?.username].some((v) => String(v ?? "").toLowerCase().includes(q))),
+  );
+  const open = all.filter((t) => t.status === "open");
+  const tabs = [
+    ["open", `Open (${open.length})`],
+    ["recovery", `Recovery (${open.filter((t) => t.source === "recovery_eligibility").length})`],
+    ["all", "All"],
+  ] as const;
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-ink-900">Support Tickets</h1>
-          <p className="mt-1 text-sm text-ink-500">Contact form, health check and recovery submissions.</p>
-        </div>
-        <div className="flex rounded-lg border border-ink-200 p-1">
-          {(["open", "all"] as const).map((f) => (
+      <h1 className="dash-title">Support tickets</h1>
+      <p className="mt-1 text-ink-600">Recovery requests and messages from the website. Search the reference from a client&apos;s WhatsApp message to find theirs.</p>
+      <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex gap-1 rounded-full bg-ink-100 p-1" role="group" aria-label="Filter tickets">
+          {tabs.map(([id, label]) => (
             <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium capitalize ${
-                filter === f ? "bg-brand-600 text-white" : "text-ink-500 hover:bg-ink-50"
-              }`}
+              key={id}
+              type="button"
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
+              className={`min-h-10 flex-1 rounded-full px-4 text-[0.95rem] font-semibold whitespace-nowrap ${filter === id ? "bg-surface text-ink-900 shadow-(--shadow-soft)" : "text-ink-600 hover:text-ink-900"}`}
             >
-              {f}
+              {label}
             </button>
           ))}
         </div>
+        <label className="relative md:w-80">
+          <span className="sr-only">Search tickets</span>
+          <Icon name="search" className="absolute top-1/2 left-4 h-4.5 w-4.5 -translate-y-1/2 text-ink-500" />
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Reference, name or username" className="field !pl-11" />
+        </label>
       </div>
-
-      <div className="mt-6 space-y-3">
-        {tickets === "loading" ? (
-          <BrandLoader label="Loading…" />
-        ) : visible.length === 0 ? (
-          <div className="rounded-2xl border border-ink-100 bg-surface p-10 text-center shadow-sm">
-            <p className="text-sm text-ink-400">
-              {filter === "open" ? "No open tickets — you're all caught up." : "No tickets yet."}
-            </p>
-          </div>
-        ) : (
-          visible.map((t) => (
-            <div key={t.id} className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-semibold text-ink-600">
-                      {SOURCE_LABEL[t.source]}
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                        t.status === "open" ? "bg-risk-medium-bg text-risk-medium" : "bg-risk-low-bg text-risk-low"
-                      }`}
-                    >
-                      {t.status === "open" ? "Open" : "Resolved"}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm font-semibold text-ink-900">{t.name}</p>
-                  <p className="text-xs text-ink-500">
-                    {t.email}
-                    {t.phone ? ` · ${t.phone}` : ""}
-                  </p>
-                  {t.message ? <p className="mt-2 text-sm text-ink-600">{t.message}</p> : null}
-                </div>
-                <div className="flex flex-col items-end gap-2">
-                  <p className="text-xs text-ink-400">
-                    {new Date(t.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                  </p>
-                  <button
-                    onClick={() => toggleStatus(t)}
-                    disabled={busyId === t.id}
-                    className="rounded-lg border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-600 hover:bg-ink-50 disabled:opacity-50"
-                  >
-                    {t.status === "open" ? "Mark resolved" : "Reopen"}
-                  </button>
-                </div>
+      {error ? (
+        <div className="mt-4">
+          <Notice tone="bad">Couldn&apos;t update that ticket. Please try again.</Notice>
+        </div>
+      ) : null}
+      <div className="mt-5 space-y-3">
+        {tickets === null ? <BrandLoader label="Loading…" /> : null}
+        {tickets === "failed" ? <Notice tone="bad">Couldn&apos;t load the tickets. Reload the page.</Notice> : null}
+        {Array.isArray(tickets) && !visible.length ? (
+          <p className="dash-card py-12 text-center text-ink-600">{q ? "No ticket matches that." : filter === "all" ? "No tickets yet." : "Nothing open. You're all caught up."}</p>
+        ) : null}
+        {visible.map((t) => {
+          const wa = whatsappTo(t.phone, `Hello ${t.name.split(" ")[0]}, this is MetaShield about your request ${reference(t.id)}.`);
+          const details = DETAILS.filter(([k]) => typeof t.metadata?.[k] === "string" && t.metadata[k]);
+          return (
+            <article key={t.id} className="dash-card">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-500">
+                <span className="t-num font-semibold text-ink-900">#{reference(t.id)}</span>
+                <span>{t.metadata?.type === "delete_request" ? "Account deletion" : (SOURCE[t.source] ?? "Message")}</span>
+                <span className="ml-auto">{new Date(t.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
               </div>
-            </div>
-          ))
-        )}
+              <h2 className="mt-2 text-lg font-semibold text-ink-900">{t.name}</h2>
+              <p className="break-words text-ink-600">{[t.email, t.phone].filter(Boolean).join(", ")}</p>
+              {details.length ? (
+                <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-ink-100 pt-4 sm:grid-cols-4">
+                  {details.map(([k, label]) => (
+                    <div key={k} className="min-w-0">
+                      <dt className="text-sm text-ink-500">{label}</dt>
+                      <dd className="font-medium break-words text-ink-900">{String(t.metadata![k])}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              {t.message ? <p className="mt-4 max-w-3xl whitespace-pre-line text-ink-700">{t.message}</p> : null}
+              <div className="mt-5 flex flex-wrap gap-2">
+                {wa ? (
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+                    <PlatformMark name="whatsapp" className="h-4.5 w-4.5" />
+                    Reply on WhatsApp
+                  </a>
+                ) : null}
+                <a href={`mailto:${t.email}?subject=${encodeURIComponent(`MetaShield request ${reference(t.id)}`)}`} className="btn btn-quiet btn-sm">
+                  <Icon name="mail" className="h-4.5 w-4.5" />
+                  Email
+                </a>
+                <button type="button" onClick={() => toggle(t)} disabled={busyId === t.id} className="btn btn-quiet btn-sm">
+                  {t.status === "open" ? "Mark resolved" : "Reopen"}
+                </button>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   );

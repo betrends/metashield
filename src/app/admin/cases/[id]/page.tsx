@@ -99,7 +99,7 @@ const DOC_STATUS: Record<string, string> = {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
+    <section className="rounded-[1.25rem] border border-ink-100 bg-surface p-6 ">
       <h2 className="text-sm font-semibold text-ink-900">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -160,11 +160,11 @@ export default function AdminCaseDetailPage() {
         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold text-brand-600">Case #{c.id.slice(0, 8).toUpperCase()}</span>
-              <span className="rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-semibold text-ink-700">{c.stage}</span>
+              <span className="text-xs font-semibold text-brand-600">Case #{c.id.slice(0, 8).toUpperCase()}</span>
+              <span className="rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-700">{c.stage}</span>
               <PaymentStatusBadge payment={data.payment} />
               {c.cancelledAt ? (
-                <span className="ms-dark rounded-full bg-ink-800 px-2.5 py-1 text-[11px] font-semibold text-white">Cancelled</span>
+                <span className="ms-dark rounded-full bg-ink-800 px-2.5 py-1 text-xs font-semibold text-white">Cancelled</span>
               ) : null}
             </div>
             <h1 className="mt-1 text-2xl font-semibold text-ink-900">{c.title}</h1>
@@ -246,7 +246,7 @@ export default function AdminCaseDetailPage() {
             <button
               disabled={busy || !nextStage}
               onClick={() => post("/api/admin/cases/advance", { caseId: c.id, stage: nextStage }, `Moved to ${nextStage}.`).then(() => setNextStage(""))}
-              className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+              className="rounded-full bg-brand-400 px-4 py-2 text-sm font-semibold text-on-brand disabled:opacity-40"
             >
               Move
             </button>
@@ -300,17 +300,17 @@ export default function AdminCaseDetailPage() {
         <div className="mt-3 flex flex-wrap gap-4 text-xs">
           {data.receipts.deposit ? (
             <a href={data.receipts.deposit} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-600">
-              Deposit receipt →
+              Deposit receipt
             </a>
           ) : null}
           {data.receipts.balance ? (
             <a href={data.receipts.balance} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-600">
-              Balance receipt →
+              Balance receipt
             </a>
           ) : null}
           {isAdmin ? (
             <Link href="/admin/payments" className="font-semibold text-ink-500">
-              Confirm or reject in Payments →
+              Confirm or reject in Payments
             </Link>
           ) : (
             <span className="text-ink-400">Only the admin can confirm payments.</span>
@@ -383,7 +383,7 @@ export default function AdminCaseDetailPage() {
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-ink-900">
                     {documentTypeLabel(d.category)}{" "}
-                    <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${DOC_STATUS[d.reviewStatus]}`}>{d.reviewStatus}</span>
+                    <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-semibold ${DOC_STATUS[d.reviewStatus]}`}>{d.reviewStatus}</span>
                   </p>
                   <p className="truncate text-xs text-ink-500">
                     {d.url ? (
@@ -408,7 +408,7 @@ export default function AdminCaseDetailPage() {
                     <button
                       disabled={busy || d.reviewStatus === "approved"}
                       onClick={() => post("/api/admin/documents/review", { documentId: d.id, decision: "approve" }, "Document approved.")}
-                      className="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-30"
+                      className="rounded-full bg-brand-400 px-3 py-1.5 text-xs font-semibold text-on-brand disabled:opacity-30"
                     >
                       Approve
                     </button>
@@ -432,7 +432,7 @@ export default function AdminCaseDetailPage() {
         {c.screenshotUrl ? (
           <p className="mt-3 text-xs">
             <a href={c.screenshotUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-600">
-              Screenshot from the eligibility check →
+              Screenshot from the eligibility check
             </a>
           </p>
         ) : null}
@@ -453,7 +453,7 @@ export default function AdminCaseDetailPage() {
                   by {h.actor_role}
                   {h.actor ? ` (${h.actor})` : ""}
                 </span>
-                {h.is_correction ? <span className="ml-1 rounded bg-risk-medium-bg px-1.5 text-[10px] font-semibold text-risk-medium">correction</span> : null}
+                {h.is_correction ? <span className="ml-1 rounded bg-risk-medium-bg px-1.5 text-xs font-semibold text-risk-medium">correction</span> : null}
                 {h.reason ? <span className="text-ink-500"> — {h.reason}</span> : null}
               </li>
             ))}

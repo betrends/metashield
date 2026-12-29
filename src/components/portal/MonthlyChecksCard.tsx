@@ -80,7 +80,7 @@ export function MonthlyChecksCard() {
         <div className="min-w-0 flex-1">
           <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink-900">
             Monthly compliance check
-            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${s.cls}`}>{s.label}</span>
+            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${s.cls}`}>{s.label}</span>
           </h2>
           <p className="mt-1 text-sm text-ink-500">
             {needsClientAction(overall)

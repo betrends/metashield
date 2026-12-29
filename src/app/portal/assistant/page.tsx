@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/site/Icon";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/Card";
@@ -107,21 +108,13 @@ function PortalAssistantPageInner() {
   return (
     <div className="flex h-[calc(100vh-8rem)] max-h-[820px] flex-col">
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 4.9 4.9M17.7 17.7l1.4 1.4M6.3 17.7l-1.4 1.4M17.7 6.3l1.4-1.4"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-            <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
-          </svg>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-400 text-on-brand">
+          <Icon name="sparkles" className="h-5.5 w-5.5" />
         </span>
         <div>
-          <h1 className="text-xl font-semibold text-ink-900">AI Account Assistant</h1>
+          <h1 className="dash-title">AI assistant</h1>
           <p className="text-sm text-ink-500">
-            Automated, always watching — for anything complex, message our team.
+            Automatic answers about your accounts. For anything complex, message our team.
           </p>
         </div>
       </div>
@@ -134,7 +127,7 @@ function PortalAssistantPageInner() {
               <div key={m.id} className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
                 <div
                   className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm sm:max-w-[70%] ${
-                    isUser ? "bg-brand-600 text-white" : "bg-ink-50 text-ink-800"
+                    isUser ? "bg-brand-400 text-on-brand" : "bg-ink-50 text-ink-800"
                   }`}
                 >
                   {m.text}

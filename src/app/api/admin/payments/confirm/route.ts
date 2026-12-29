@@ -16,10 +16,12 @@
 // being paid, so a repeated request, double click or second admin gets
 // { alreadyPaid: true } and nothing is logged, messaged or emailed twice.
 
+import { logActivity } from "@/lib/server/audit";
+import { notifyClient, resolveNotifications } from "@/lib/server/notifications";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { sendCaseUpdateEmail } from "@/lib/email/case-update";
-import { getAdminRole } from "@/lib/admin/auth";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { paymentConfirmationUpdate } from "@/lib/portal/case-rules";
 import { formatNaira } from "@/lib/portal/case-fees";
 import {
@@ -36,10 +38,8 @@ import { postCaseMessage, recordStageChange } from "@/lib/server/case-events";
 import { FORM_REQUEST_MESSAGE, RECOVERY_FORM_VERSION } from "@/lib/portal/recovery-form";
 
 export async function POST(request: Request) {
-  const role = await getAdminRole();
-  if (!role || role.type !== "admin") {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   let body: { caseId?: unknown; kind?: unknown; reference?: unknown };
   try {
@@ -194,6 +194,18 @@ export async function POST(request: Request) {
       agentName: updated.agent_name,
     });
   }
+
+  await resolveNotifications(admin, updated.user_id, "payment_problem");
+  await notifyClient(admin, {
+    userId: updated.user_id,
+    kind: "payment_confirmed",
+    severity: "success",
+    title: `${formatNaira(amount)} received`,
+    body: kind === "deposit" ? "Your deposit is confirmed. The recovery form is waiting in your case." : "Your case is paid in full.",
+    href: `/portal/cases/${caseId}`,
+    dedupeKey: `confirmed:${caseId}:${kind}`,
+  });
+  await logActivity(admin, role, { action: "payment.confirmed", targetType: "case", targetId: caseId, detail: { kind, amountKobo: amount } });
 
   return NextResponse.json({
     ok: true,

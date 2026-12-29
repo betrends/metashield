@@ -2,16 +2,13 @@
 
 import { useT } from "@/lib/i18n/client";
 import { FormEvent, useState } from "react";
+import { Icon } from "@/components/site/Icon";
 import { Button } from "@/components/ui/Button";
 
 const platforms = ["Instagram", "Facebook", "Meta Business", "TikTok", "Google Ads", "Other"];
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phoneRe = /^\+?[\d\s\-().]{7,20}$/;
-
-const fieldCls = "mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-sm text-ink-900 outline-none focus:ring-2";
-const validCls = `${fieldCls} border-ink-200 focus:border-brand-400 focus:ring-brand-100`;
-const errorCls = `${fieldCls} border-risk-high focus:border-risk-high focus:ring-risk-high-bg`;
 
 export function ContactForm() {
   const t = useT();
@@ -67,68 +64,60 @@ export function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="rounded-xl border border-ink-100 bg-surface p-8 text-center">
+      <div className="panel p-8 text-center">
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-risk-low-bg text-risk-low">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path
-              d="m5 13 4 4L19 7"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Icon name="check" className="h-6 w-6" />
         </span>
         <h3 className="mt-4 text-lg font-semibold text-ink-900">{t("Thanks — we've got your message")}</h3>
-        <p className="mt-2 text-sm text-ink-500">{t("Our team typically responds within 24 hours. We'll reach out using the contact details you provided.")}</p>
+        <p className="mt-2">{t("Our team typically responds within 24 hours. We'll reach out using the contact details you provided.")}</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-ink-100 bg-surface p-7 space-y-5">
+    <form onSubmit={handleSubmit} className="panel space-y-5 p-5 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block text-sm">
-          <span className="font-medium text-ink-700">{t("Full name")}</span>
+        <label className="block">
+          <span className="mb-2 block font-medium text-ink-900">{t("Full name")}</span>
           <input
             required
             type="text"
             name="name"
-            className="mt-1.5 w-full rounded-lg border border-ink-200 px-3.5 py-2.5 text-sm text-ink-900 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+            className="field"
             placeholder={t("Your name")}
           />
         </label>
-        <label className="block text-sm">
-          <span className="font-medium text-ink-700">{t("Email")}</span>
+        <label className="block">
+          <span className="mb-2 block font-medium text-ink-900">{t("Email")}</span>
           <input
             required
             type="email"
             name="email"
             onChange={() => setEmailError(null)}
-            className={emailError ? errorCls : validCls}
+            className="field" aria-invalid={!!emailError}
             placeholder={t("you@example.com")}
           />
-          {emailError ? <span className="mt-1 block text-xs text-risk-high">{t(emailError)}</span> : null}
+          {emailError ? <span className="mt-1 block text-sm text-risk-high">{t(emailError)}</span> : null}
         </label>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block text-sm">
-          <span className="font-medium text-ink-700">{t("Phone / WhatsApp")}</span>
+        <label className="block">
+          <span className="mb-2 block font-medium text-ink-900">{t("Phone / WhatsApp")}</span>
           <input
             type="tel"
             name="phone"
             onChange={() => setPhoneError(null)}
-            className={phoneError ? errorCls : validCls}
+            className="field" aria-invalid={!!phoneError}
             placeholder="+234 803 123 4567"
           />
-          {phoneError ? <span className="mt-1 block text-xs text-risk-high">{t(phoneError)}</span> : null}
+          {phoneError ? <span className="mt-1 block text-sm text-risk-high">{t(phoneError)}</span> : null}
         </label>
-        <label className="block text-sm">
-          <span className="font-medium text-ink-700">{t("Platform")}</span>
+        <label className="block">
+          <span className="mb-2 block font-medium text-ink-900">{t("Platform")}</span>
           <select
             name="platform"
-            className="mt-1.5 w-full rounded-xl border border-ink-200 bg-surface px-3.5 py-2.5 text-sm text-ink-900 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+            className="field"
             defaultValue=""
           >
             <option value="" disabled>{t("Select a platform")}</option>
@@ -141,21 +130,21 @@ export function ContactForm() {
         </label>
       </div>
 
-      <label className="block text-sm">
-        <span className="font-medium text-ink-700">{t("What's going on with your account?")}</span>
+      <label className="block">
+        <span className="mb-2 block font-medium text-ink-900">{t("What's going on with your account?")}</span>
         <textarea
           required
           name="message"
           rows={5}
-          className="mt-1.5 w-full rounded-lg border border-ink-200 px-3.5 py-2.5 text-sm text-ink-900 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+          className="field"
           placeholder={t("Tell us what happened, and when.")}
         />
       </label>
 
-      <p className="text-xs text-ink-400">{t("We will never ask for your social media password — do not include it here or in any attachment.")}</p>
+      <p className="text-sm text-ink-500">{t("We will never ask for your social media password — do not include it here or in any attachment.")}</p>
 
       {error ? (
-        <p className="rounded-xl bg-risk-high-bg px-3.5 py-2.5 text-xs font-medium text-risk-high">
+        <p className="rounded-xl bg-risk-high-bg px-3.5 py-2.5 font-medium text-risk-high">
           {t(error)}
         </p>
       ) : null}

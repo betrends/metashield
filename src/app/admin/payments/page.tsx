@@ -1,5 +1,9 @@
 "use client";
 
+import { Icon } from "@/components/site/Icon";
+import { PlatformMark } from "@/components/site/PlatformMark";
+import { whatsappTo } from "@/lib/admin/whatsapp";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatNaira } from "@/lib/portal/case-fees";
 import { PaymentStatusBadge, PaymentSummaryLine } from "@/components/portal/PaymentStatusBadge";
@@ -37,6 +41,8 @@ function formatDateTime(iso: string | null | undefined): string | null {
   });
 }
 
+type ProblemRow = { id: string; kind: string; clientId: string; clientName: string; phone: string | null; plan: string; at: string };
+
 // The payment timeline for one case, oldest first; only steps that happened.
 function PaymentDates({ c }: { c: AdminCaseRow }) {
   const p = c.payment;
@@ -69,8 +75,54 @@ function pendingInstallment(payment: PaymentRecord): PaymentKind {
   return summarizePayment(payment).depositConfirmed ? "balance" : "deposit";
 }
 
+const PROBLEM: Record<string, string> = {
+  renewal_failed: "Card declined on renewal",
+  checkout_failed: "Payment failed",
+  checkout_unfinished: "Started paying, didn't finish",
+};
+
+function FailedPayments({ rows }: { rows: ProblemRow[] }) {
+  if (!rows.length) return null;
+  return (
+    <section id="problems" className="dash-card mt-6 scroll-mt-20 !border-risk-high/35">
+      <h2 className="flex items-center gap-2.5 text-lg font-semibold text-ink-900">
+        <Icon name="alert" className="h-5.5 w-5.5 text-risk-high" />
+        Didn&apos;t go through ({rows.length})
+      </h2>
+      <p className="mt-1 text-ink-600">Clients see this in their dashboard until they pay. It clears by itself after a successful payment.</p>
+      <ul className="mt-3 divide-y divide-ink-100">
+        {rows.map((r) => {
+          const link = whatsappTo(r.phone, `Hello ${r.clientName.split(" ")[0]}, this is MetaShield. Your ${r.plan} payment didn't go through. Can we help you finish it?`);
+          return (
+            <li key={r.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="truncate font-medium text-ink-900">{r.clientName}</p>
+                <p className="text-sm text-ink-600">
+                  {PROBLEM[r.kind] ?? "Payment problem"}, {r.plan}, {formatDateTime(r.at)}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                {link ? (
+                  <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+                    <PlatformMark name="whatsapp" className="h-4.5 w-4.5" />
+                    Remind on WhatsApp
+                  </a>
+                ) : null}
+                <Link href={`/admin/clients/${r.clientId}`} className="btn btn-quiet btn-sm">
+                  Open client
+                </Link>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export default function AdminPaymentsPage() {
   const [cases, setCases] = useState<AdminCaseRow[] | "loading" | "unauthorized">("loading");
+  const [problems, setProblems] = useState<ProblemRow[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<{ caseId: string; message: string } | null>(null);
 
@@ -82,6 +134,7 @@ export default function AdminPaymentsPage() {
     }
     const data = await res.json();
     setCases(data.cases ?? []);
+    setProblems(data.problems ?? []);
   }
 
   useEffect(() => {
@@ -145,8 +198,10 @@ export default function AdminPaymentsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">Payments</h1>
-      <p className="mt-1 text-sm text-ink-500">Every package payment, newest first.</p>
+      <h1 className="dash-title">Payments</h1>
+      <p className="mt-1 text-ink-600">Package payments, newest first, and recovery fees to check.</p>
+
+      <FailedPayments rows={problems} />
 
       <div className="mt-6">
         <PackagePaymentsHistory />
@@ -171,11 +226,11 @@ export default function AdminPaymentsPage() {
             const underReview =
               kind === "deposit" ? summary.depositStatus === "pending_review" : summary.balanceStatus === "pending_review";
             return (
-              <div key={c.id} className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
+              <div key={c.id} className="rounded-[1.25rem] border border-ink-100 bg-surface p-6 ">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-semibold text-brand-600">
+                      <span className="text-xs font-semibold text-brand-600">
                         Case #{c.id.slice(0, 8).toUpperCase()}
                       </span>
                       <PaymentStatusBadge payment={c.payment} />
@@ -193,7 +248,7 @@ export default function AdminPaymentsPage() {
                     <PaymentDates c={c} />
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">
+                    <p className="text-xs font-semibold text-ink-500">
                       {kind === "deposit" ? "Deposit (50%)" : "Final balance (50%)"}
                     </p>
                     <p className="text-lg font-semibold text-ink-900">{formatNaira(amountKobo)}</p>
@@ -204,7 +259,7 @@ export default function AdminPaymentsPage() {
                         rel="noopener noreferrer"
                         className="text-xs font-semibold text-brand-600 hover:text-brand-700"
                       >
-                        View receipt →
+                        View receipt
                       </a>
                     ) : null}
                     <div className="flex gap-2">
@@ -220,7 +275,7 @@ export default function AdminPaymentsPage() {
                       <button
                         disabled={busyId === c.id}
                         onClick={() => act("confirm", c)}
-                        className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-400 px-4 py-2 text-sm font-semibold text-on-brand transition-all hover:bg-brand-300 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {busyId === c.id ? "Saving…" : kind === "deposit" ? "Confirm Deposit" : "Confirm Balance"}
                       </button>

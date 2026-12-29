@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { Icon } from "@/components/site/Icon";
 import { contact } from "@/lib/site-config";
 
 // Also shown on the client dashboard's "Need help?" card.
@@ -52,54 +53,25 @@ export const supportChannels = [
   },
 ];
 
-// Small popover on the sidebar's "Contact Support" item, so reaching a
+// Opens under the sidebar's "Contact Support" item, so reaching a
 // human doesn't require a trip to the marketing contact page.
 export function ContactSupportMenu() {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function handleClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    }
-    function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", handleClick);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleClick);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [open]);
-
   return (
-    <div ref={ref} className="relative">
+    <div>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
-          open ? "bg-brand-50 text-brand-700" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900"
-        }`}
+        className="dash-nav w-full text-left"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path d="M4 13v-1a8 8 0 0 1 16 0v1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-          <rect x="3" y="13" width="4.5" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-          <rect x="16.5" y="13" width="4.5" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-          <path d="M18 19v.5a2.5 2.5 0 0 1-2.5 2.5H13" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
-        Contact Support
+        <Icon name="headset" />
+        Contact support
+        <Icon name="chevron" className={`!ml-auto h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open ? (
-        <div className="absolute bottom-full left-0 z-50 mb-2 w-64 rounded-2xl border border-ink-100 bg-surface p-2 shadow-lg shadow-ink-900/10">
-          <p className="px-3 pt-1.5 pb-1 text-xs font-semibold uppercase tracking-wide text-ink-400">
-            Chat with us
-          </p>
+        <div className="mt-1 mb-2">
           {supportChannels.map((channel) => (
             <a
               key={channel.label}

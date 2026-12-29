@@ -1,5 +1,4 @@
 import type { Locale } from "./config";
-import { fr } from "./fr";
 
 export type TranslateVars = Record<string, string | number>;
 export type T = (text: string | undefined, vars?: TranslateVars) => string;
@@ -10,7 +9,9 @@ const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
 
 const dictionaries: Record<Locale, Map<string, string> | null> = {
   en: null,
-  fr: new Map(Object.entries(fr).map(([k, v]) => [normalize(k), v])),
+  // The site is English only. To bring French back, load ./fr on the server
+  // (it is large, so keep it out of what browsers download).
+  fr: null,
 };
 
 const warned = new Set<string>();

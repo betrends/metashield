@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { recoveryWhatsappUrl } from "@/lib/site-config";
 
-// Recovery now happens on WhatsApp. Old cases stay visible here for the
+// Recovery happens on WhatsApp. Cases stay visible here for the
 // client's records, but nothing can be done on them from the website
 // (no payments, uploads, forms or cancelling). Nothing is deleted.
 const CASES_READ_ONLY = true;
@@ -146,7 +146,7 @@ export default function PortalCaseDetailPage() {
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="text-[11px] font-semibold text-brand-700">
+          <span className="text-xs font-semibold text-brand-700">
             Case #{displayId}
           </span>
           <h1 className="mt-1 text-2xl font-semibold text-ink-900">{portalCase.title}</h1>
@@ -175,18 +175,18 @@ export default function PortalCaseDetailPage() {
           <span className="font-semibold">This case has been cancelled.</span> It stays in your history for your records.
         </div>
       ) : CASES_READ_ONLY ? (
-        <div className="mt-6 flex flex-col gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p className="text-ink-700">
-            <span className="font-semibold text-green-800">Recovery is now handled on WhatsApp.</span> This page is kept
-            for your records. To continue this case, message us and mention case #{displayId}.
+            <span className="font-semibold text-ink-900">We handle this case with you on WhatsApp.</span> Your messages there start with
+            case #{displayId}, so we know it&apos;s you.
           </p>
           <a
             href={recoveryWhatsappUrl(`my account (case #${displayId})`)}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 rounded-full bg-[#25D366] px-4 py-2 text-center text-sm font-bold text-white hover:bg-[#1fb957]"
+            className="shrink-0 rounded-full bg-brand-400 px-4 py-2 text-center text-sm font-bold text-on-brand hover:bg-brand-300"
           >
-            WhatsApp us
+            Open WhatsApp
           </a>
         </div>
       ) : (
@@ -207,7 +207,7 @@ export default function PortalCaseDetailPage() {
                 .join("")}
             </span>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">
+              <p className="text-xs font-semibold text-ink-500">
                 Your agent
               </p>
               <p className="text-sm font-semibold text-ink-900">{portalCase.agentName}</p>
@@ -443,7 +443,7 @@ function BankDetails({ locked = false, onUnlock }: { locked?: boolean; onUnlock?
           <button
             type="button"
             onClick={onUnlock}
-            className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
+            className="rounded-full bg-brand-400 px-5 py-2 text-sm font-semibold text-on-brand shadow-sm hover:bg-brand-300"
           >
             Read terms and show payment details
           </button>

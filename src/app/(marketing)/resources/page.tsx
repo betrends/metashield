@@ -2,8 +2,9 @@ import { getT } from "@/lib/i18n/server";
 import Link from "next/link";
 import { guides } from "@/lib/content/guides";
 import type { Metadata } from "next";
-import { Section, SectionHeading, Eyebrow } from "@/components/ui/Section";
-import { Container } from "@/components/ui/Container";
+import { EmergencyBand } from "@/components/site/EmergencyBand";
+import { Icon } from "@/components/site/Icon";
+import { Band, Heading, PageHero } from "@/components/site/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -14,8 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// TODO before launch: replace with real published guides. Listed here as
-// a content roadmap so the Resources hub has a clear structure from day one.
 // The guides, grouped as on the page (content in lib/content/guides.ts).
 const resourceGroups = (["Prevention", "Platform policy", "If something's already wrong"] as const).map((category) => ({
   category,
@@ -81,82 +80,63 @@ const metaPolicyGroups = [
   },
 ];
 
-function hostOf(href: string) {
-  return new URL(href).hostname.replace(/^www\./, "");
-}
-
 export default async function ResourcesPage() {
   const t = await getT();
   return (
     <>
-      <section className="bg-brand-glow">
-        <Container className="py-16 sm:py-20">
-          <div className="max-w-2xl">
-            <Eyebrow>{t("Resources")}</Eyebrow>
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl text-balance">{t("Practical guidance on account security & platform policy.")}</h1>
-            <p className="mt-5 text-lg text-ink-600 text-balance">{t("Free guides to help you reduce risk on your own — and to give you context before you ever need a recovery case.")}</p>
-          </div>
-        </Container>
-      </section>
+      <PageHero title="Protect it yourself" lead="Free guides on account security and platform rules. Useful before you ever need us." />
 
-      {/* Meta's official policies */}
-      <Section id="meta-policies">
-        <SectionHeading
-          eyebrow={t("Official sources")}
-          title={t("Meta's policies")}
-          description={t("The rules Meta uses when it restricts or disables accounts, straight from Meta's own websites.")}
-        />
-        <div className="mt-10 space-y-10">
-          {metaPolicyGroups.map((group) => (
-            <div key={group.category}>
-              <h3 className="text-sm font-semibold text-ink-900">{t(group.category)}</h3>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Band className="!pt-4">
+        <div className="space-y-16">
+          {resourceGroups.map((group) => (
+            <div key={group.category} className="grid gap-x-14 gap-y-6 lg:grid-cols-[0.5fr_1.5fr]">
+              <h2 className="t-section reveal !text-3xl lg:sticky lg:top-28 lg:self-start">{t(group.category)}</h2>
+              <ul>
                 {group.items.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex flex-col rounded-2xl border border-ink-100 bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
-                  >
-                    <span className="flex items-start justify-between gap-3">
-                      <span className="text-base font-semibold text-ink-900 group-hover:text-brand-700">{t(item.title)}</span>
-                      <svg viewBox="0 0 20 20" fill="none" className="mt-1 h-4 w-4 shrink-0 text-ink-400 group-hover:text-brand-600" aria-hidden="true">
-                        <path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3M11 4h5v5M16 4l-7 7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                    <span className="mt-2 flex-1 text-sm text-ink-500">{t(item.description)}</span>
-                    <span className="mt-4 text-xs font-medium text-ink-400">{hostOf(item.href)}</span>
-                  </a>
+                  <li key={item.slug} className="reveal border-t border-ink-200">
+                    <Link href={`/resources/${item.slug}`} className="group flex items-start justify-between gap-6 py-6">
+                      <span>
+                        <span className="t-card font-display block group-hover:text-brand-700">{t(item.title)}</span>
+                        <span className="mt-1.5 block max-w-xl">{t(item.description)}</span>
+                        <span className="mt-2 block text-sm text-ink-500">{item.minutes} min read</span>
+                      </span>
+                      <Icon name="arrow" className="mt-1 h-5 w-5 text-brand-600 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           ))}
         </div>
-        <p className="mt-8 text-xs text-ink-400">
-          {t("These links open Meta's own websites in a new tab. MetaShield is not affiliated with Meta, and Meta can change its policies at any time.")}
-        </p>
-      </Section>
+      </Band>
 
-      {resourceGroups.map((group, index) => (
-        <Section key={group.category} className={index % 2 === 0 ? "bg-ink-50/50" : ""}>
-          <SectionHeading title={t(group.category)} />
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {group.items.map((item) => (
-              <Link
-                key={item.slug}
-                href={`/resources/${item.slug}`}
-                className="group flex flex-col rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
-              >
-                <span className="text-xs font-medium text-brand-700">{item.minutes} min read</span>
-                <h3 className="mt-2 text-base font-semibold text-ink-900 group-hover:text-brand-700">{t(item.title)}</h3>
-                <p className="mt-2 flex-1 text-sm text-ink-500">{t(item.description)}</p>
-                <span className="mt-4 text-sm font-semibold text-brand-700">Read the guide →</span>
-              </Link>
-            ))}
-          </div>
-        </Section>
-      ))}
+      <Band id="meta-policies" tone="tint">
+        <Heading title="Meta's own rules" className="mb-12">
+          What Meta checks against when it restricts or disables an account, on Meta&apos;s own websites.
+        </Heading>
+        <div className="grid gap-x-10 gap-y-12 lg:grid-cols-3">
+          {metaPolicyGroups.map((group) => (
+            <div key={group.category}>
+              <h3 className="t-card">{t(group.category)}</h3>
+              <ul className="mt-4">
+                {group.items.map((item) => (
+                  <li key={item.href} className="border-t border-ink-200">
+                    <a href={item.href} target="_blank" rel="noopener noreferrer" className="group block py-4">
+                      <span className="flex items-start justify-between gap-3 font-semibold text-ink-900 group-hover:text-brand-700">
+                        {t(item.title)}
+                        <Icon name="external" className="mt-1 h-4 w-4 text-brand-600" />
+                      </span>
+                      <span className="mt-1 block text-[0.95rem]">{t(item.description)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="mt-8 text-sm text-ink-500">MetaShield is not affiliated with Meta, and Meta can change its policies at any time.</p>
+      </Band>
+      <EmergencyBand t={t} />
     </>
   );
 }

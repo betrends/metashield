@@ -14,10 +14,10 @@ export const INQUIRIES_WHATSAPP_TEXT = `Questions? WhatsApp us: ${contact.inquir
 // Beautiful HTML email templates for client recovery notifications.
 // Each template uses inline styles for maximum email client compatibility.
 
-const BRAND_PURPLE = "#6d28d9";
-const BRAND_LIGHT = "#ede9fe";
+const BRAND_PURPLE = "#0c5c9e";
+const BRAND_LIGHT = "#e1f1fe";
 const BRAND_DARK = "#1e1b4b";
-const BG = "#f5f3ff";
+const BG = "#f0f8ff";
 const WHITE = "#ffffff";
 const TEXT_DARK = "#1e293b";
 const TEXT_MID = "#475569";
@@ -65,23 +65,23 @@ function wrapper(content: string) {
     :root{color-scheme:light only;supported-color-schemes:light;}
     /* Outlook app dark mode recolours backgrounds and text separately:
        keep the 'Compulsory' box a dark box with light text there. */
-    [data-ogsb] .ms-hero{background-color:#2e1065 !important;border-color:#4c1d95 !important;}
+    [data-ogsb] .ms-hero{background-color:#0c1c2f !important;border-color:#0b3a63 !important;}
     [data-ogsc] .ms-hero-title{color:#ffffff !important;}
-    [data-ogsc] .ms-hero-text{color:#ede9fe !important;}
-    [data-ogsb] .ms-card{background-color:#1c1830 !important;border-color:#3b3355 !important;}
+    [data-ogsc] .ms-hero-text{color:#e1f1fe !important;}
+    [data-ogsb] .ms-card{background-color:#0c1c2f !important;border-color:#33475b !important;}
     [data-ogsc] .ms-card-title{color:#ffffff !important;}
     [data-ogsc] .ms-card-text{color:#d4d4d8 !important;}
     /* Phones in dark mode (Apple Mail and others that read this): the
        'Compulsory' box and the step cards turn into dark cards with light
        text, so they stay readable whatever the mail app does. */
     @media (prefers-color-scheme: dark) {
-      .ms-hero{background-color:#2e1065 !important;border-color:#4c1d95 !important;}
+      .ms-hero{background-color:#0c1c2f !important;border-color:#0b3a63 !important;}
       .ms-hero-title{color:#ffffff !important;}
-      .ms-hero-text{color:#ede9fe !important;}
-      .ms-hl{color:#c4b5fd !important;}
+      .ms-hero-text{color:#e1f1fe !important;}
+      .ms-hl{color:#96d0fb !important;}
       .ms-hl-red{color:#fca5a5 !important;}
-      .ms-card{background-color:#1c1830 !important;border-color:#3b3355 !important;}
-      .ms-card-label{color:#c4b5fd !important;}
+      .ms-card{background-color:#0c1c2f !important;border-color:#33475b !important;}
+      .ms-card-label{color:#96d0fb !important;}
       .ms-card-title{color:#ffffff !important;}
       .ms-card-text{color:#d4d4d8 !important;}
     }
@@ -303,7 +303,7 @@ export function contactAutoReplyEmail(opts: {
 
     <div style="background:${BRAND_LIGHT};border-left:4px solid ${BRAND_PURPLE};border-radius:8px;padding:16px 20px;margin-bottom:24px;">
       <p style="margin:0;color:${BRAND_PURPLE};font-size:14px;font-weight:600;">What happens next?</p>
-      <p style="margin:6px 0 0;color:#4c1d95;font-size:13px;line-height:1.7;">
+      <p style="margin:6px 0 0;color:#0b3a63;font-size:13px;line-height:1.7;">
         Our team will review your message and get back to you with an assessment of your situation. You do not need to send another message.
       </p>
     </div>
@@ -431,7 +431,7 @@ export function agentAssignedEmail(opts: {
 }) {
   const { clientName, caseTitle, agentName, agentPhone } = escapeOpts(opts);
   return wrapper(`
-    <div style="margin-bottom:8px;">${statusBadge("Agent Assigned", "#7c3aed", "#ede9fe")}</div>
+    <div style="margin-bottom:8px;">${statusBadge("Agent Assigned", "#0f74c4", "#e1f1fe")}</div>
     <h1 style="margin:16px 0 8px;color:${BRAND_DARK};font-size:24px;font-weight:700;line-height:1.3;">
       Meet your recovery agent 👋
     </h1>
@@ -476,10 +476,10 @@ export function stageChangedEmail(opts: {
   const { clientName, caseTitle, stage, agentName } = escapeOpts(opts);
 
   const stageConfig: Record<string, { emoji: string; color: string; bg: string; message: string }> = {
-    "Getting Started": { emoji: "🚀", color: "#7c3aed", bg: "#ede9fe", message: "Your case is now active and recovery work is beginning." },
+    "Getting Started": { emoji: "🚀", color: "#0f74c4", bg: "#e1f1fe", message: "Your case is now active and recovery work is beginning." },
     "Under Review": { emoji: "🔍", color: "#d97706", bg: "#fef3c7", message: "Our team is reviewing your case details and platform evidence." },
     "Recovery Process": { emoji: "⚙️", color: "#2563eb", bg: "#dbeafe", message: "Active recovery work is underway. Your agent is working on it now." },
-    "Awaiting Platform Response": { emoji: "⏳", color: "#7c3aed", bg: "#ede9fe", message: "We're waiting for the platform to respond. This can take a few days." },
+    "Awaiting Platform Response": { emoji: "⏳", color: "#0f74c4", bg: "#e1f1fe", message: "We're waiting for the platform to respond. This can take a few days." },
     "Recovered": { emoji: "🎉", color: GREEN, bg: GREEN_BG, message: "Excellent news — your account has been successfully recovered!" },
     "Closed": { emoji: "📁", color: "#64748b", bg: "#f1f5f9", message: "Your case has been closed. Contact us if you need further support." },
   };
@@ -596,11 +596,11 @@ export function subscriptionWelcomeEmail(opts: {
     <div style="background:${BRAND_LIGHT};border-radius:12px;padding:20px 24px;margin-bottom:24px;">
       <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:16px;">
         <span style="color:${BRAND_PURPLE};font-size:22px;font-weight:700;">${planPrice}</span>
-        <span style="color:#6d28d9;font-size:14px;">${priceSuffix}</span>
+        <span style="color:#0c5c9e;font-size:14px;">${priceSuffix}</span>
       </div>
       <ul style="margin:0;padding:0;list-style:none;">
         ${features.map(f => `
-        <li style="display:flex;align-items:center;gap:10px;padding:6px 0;color:#4c1d95;font-size:14px;">
+        <li style="display:flex;align-items:center;gap:10px;padding:6px 0;color:#0b3a63;font-size:14px;">
           <span style="color:${GREEN};font-weight:700;font-size:16px;">✓</span>
           ${f}
         </li>`).join("")}
@@ -715,12 +715,12 @@ export function packageEndedEmail(opts: {
     ["Your recovery agent on standby", "No one on our team is assigned to you if something goes wrong."],
   ];
   return wrapper(`
-    <div style="margin:-8px -8px 24px;padding:32px 24px;border-radius:18px;background:#14275f;background-image:linear-gradient(135deg,#2d55c4 0%,#14275f 55%,#0c1842 100%);text-align:center;">
+    <div style="margin:-8px -8px 24px;padding:32px 24px;border-radius:18px;background:#0c2c4a;background-image:linear-gradient(135deg,#0f74c4 0%,#0c2c4a 55%,#081a2d 100%);text-align:center;">
       <div style="font-size:44px;line-height:1;">💔</div>
       <h1 style="margin:16px 0 8px;color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;">
         We&rsquo;re sad to see you go${first ? `, ${first}` : ""}.
       </h1>
-      <p style="margin:0;color:#c7d4ff;font-size:15px;line-height:1.6;">
+      <p style="margin:0;color:#c3e4fd;font-size:15px;line-height:1.6;">
         Your ${planName} package ended on <strong style="color:#ffffff;">${date}</strong>.<br />Your accounts are no longer protected by MetaShield.
       </p>
     </div>
@@ -855,7 +855,7 @@ export function paymentNotCompletedEmail(opts: {
     ${failed ? paymentHelpBlock() : ""}
     ${ctaButton(failed ? "Try again" : "Finish my payment", retryUrl)}
     <p style="margin:18px 0 0;color:${TEXT_MID};font-size:14px;line-height:1.6;">
-      ${failed ? "Still not working?" : "Having trouble paying?"} <a href="${whatsappUrl}" style="color:#7c3aed;font-weight:600;">Message us on WhatsApp</a> and we'll sort it out with you.
+      ${failed ? "Still not working?" : "Having trouble paying?"} <a href="${whatsappUrl}" style="color:#0f74c4;font-weight:600;">Message us on WhatsApp</a> and we'll sort it out with you.
     </p>
     ${
       failed
@@ -924,7 +924,7 @@ export function monthlyCheckEmail(opts: {
   const many = opts.accounts.length > 1;
   const reminder = opts.kind === "reminder";
   return wrapper(`
-    <div style="margin-bottom:8px;">${reminder ? statusBadge("Reminder", "#b45309", "#fef3c7") : statusBadge("Monthly check", "#6d28d9", "#f3e8ff")}</div>
+    <div style="margin-bottom:8px;">${reminder ? statusBadge("Reminder", "#b45309", "#fef3c7") : statusBadge("Monthly check", "#0c5c9e", "#e1f1fe")}</div>
     <h1 style="margin:16px 0 8px;color:${BRAND_DARK};font-size:22px;font-weight:700;line-height:1.3;">
       ${reminder ? "Your monthly check is still waiting" : "Your monthly check is due"}
     </h1>
@@ -974,7 +974,7 @@ export function autopayFailedEmail(opts: {
     ${paymentHelpBlock()}
     ${ctaButton("Update my card", updateCardUrl)}
     <p style="margin:18px 0 0;color:${TEXT_MID};font-size:14px;line-height:1.6;">
-      Or pay from your <a href="${packagesUrl}" style="color:#7c3aed;font-weight:600;">Packages page</a>. Need help? <a href="${whatsappUrl}" style="color:#7c3aed;font-weight:600;">Message us on WhatsApp</a>.
+      Or pay from your <a href="${packagesUrl}" style="color:#0f74c4;font-weight:600;">Packages page</a>. Need help? <a href="${whatsappUrl}" style="color:#0f74c4;font-weight:600;">Message us on WhatsApp</a>.
     </p>
   `);
 }
@@ -1004,7 +1004,7 @@ function freeMonthEndingEmail(opts: {
     ${preheader(ended ? `Your free trial has ended. Pay ${price} to keep your account protected.` : `Your free trial ends on ${date}. Pay ${price} to keep your account protected.`)}
     ${urgencyHero(
       ended ? "Free trial ended" : "Free trial ending",
-      ended ? "#dc2626" : "#7c3aed",
+      ended ? "#dc2626" : "#0f74c4",
       ended ? withName(first, `your free trial has ended.`) : withName(first, `your free trial ends on ${date}.`),
       ended
         ? `Your account is no longer protected by ${planName}. Pay to switch your protection back on.`
@@ -1135,10 +1135,10 @@ export function healthCheckResultsEmail(opts: {
         <p style="margin:0;color:#14532d;font-size:15px;font-weight:700;">You&rsquo;re protected with ${escapeHtml(opts.protectedBy)}.</p>
         <p style="margin:6px 0 0;color:${TEXT_MID};font-size:14px;line-height:1.6;">Work through your protection checklist in the portal to raise this score. If an account is ever hacked or suspended, we recover it at no extra cost.</p>
       </div>`
-    : `<div style="margin:28px 0 0;padding:28px 24px;border-radius:18px;background:#14275f;background-image:linear-gradient(135deg,#2d55c4 0%,#14275f 55%,#0c1842 100%);text-align:center;">
+    : `<div style="margin:28px 0 0;padding:28px 24px;border-radius:18px;background:#0c2c4a;background-image:linear-gradient(135deg,#0f74c4 0%,#0c2c4a 55%,#081a2d 100%);text-align:center;">
         <p style="margin:0;color:#ffd48a;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;">${opts.level === "low" ? "Keep it this way" : "Don&rsquo;t wait for a suspension"}</p>
         <h2 style="margin:10px 0 8px;color:#ffffff;font-size:24px;font-weight:800;line-height:1.25;">Protect ${handle} with MetaShield</h2>
-        <p style="margin:0 auto;max-width:420px;color:#c7d4ff;font-size:15px;line-height:1.6;">${
+        <p style="margin:0 auto;max-width:420px;color:#c3e4fd;font-size:15px;line-height:1.6;">${
           opts.level === "low"
             ? "Healthy today doesn&rsquo;t mean safe tomorrow. Hacks and suspensions come without warning."
             : `We found ${flagged} area${flagged === 1 ? "" : "s"} that could get this account restricted. One problem is all it takes.`
@@ -1152,8 +1152,8 @@ export function healthCheckResultsEmail(opts: {
             .map((x) => `<tr><td style="padding:4px 10px 4px 0;color:#7ee2b8;font-size:15px;font-weight:800;vertical-align:top;">✓</td><td style="padding:4px 0;color:#ffffff;font-size:14px;line-height:1.5;">${x}</td></tr>`)
             .join("")}
         </table>
-        <a href="${subscribeUrl}" style="display:inline-block;margin-top:22px;padding:15px 30px;border-radius:999px;background:#ffffff;color:#14275f;font-size:16px;font-weight:800;text-decoration:none;">Subscribe to Account Protection &rarr;</a>
-        <p style="margin:12px 0 0;color:#c7d4ff;font-size:13px;">From ₦10,000/month (≈ $7). Accounts already disabled aren&rsquo;t included.</p>
+        <a href="${subscribeUrl}" style="display:inline-block;margin-top:22px;padding:15px 30px;border-radius:999px;background:#ffffff;color:#0c2c4a;font-size:16px;font-weight:800;text-decoration:none;">Subscribe to Account Protection &rarr;</a>
+        <p style="margin:12px 0 0;color:#c3e4fd;font-size:13px;">From ₦10,000/month (≈ $7). Accounts already disabled aren&rsquo;t included.</p>
       </div>`;
   return wrapper(`
     <div style="margin-bottom:8px;">${statusBadge("Account health results", BRAND_PURPLE, BRAND_LIGHT)}</div>
@@ -1187,19 +1187,19 @@ function preheader(text: string) {
 
 function urgencyHero(chip: string, chipColor: string, headline: string, sub: string) {
   return `
-    <div style="background-color:#2e1065;border-radius:14px;padding:28px 26px;margin:0 0 24px;">
+    <div style="background-color:#0c1c2f;border-radius:14px;padding:28px 26px;margin:0 0 24px;">
       <span style="display:inline-block;background:${chipColor};color:#ffffff;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border-radius:999px;padding:6px 12px;">${chip}</span>
       <h1 style="margin:16px 0 10px;color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;">${headline}</h1>
-      <p style="margin:0;color:#ddd6fe;font-size:15px;line-height:1.6;">${sub}</p>
+      <p style="margin:0;color:#c3e4fd;font-size:15px;line-height:1.6;">${sub}</p>
     </div>`;
 }
 
 // A light lavender version of urgencyHero (the protection checklist).
 function lightHero(chip: string, chipColor: string, headline: string, sub: string) {
   return `
-    <div class="ms-hero" style="background-color:#f5f3ff;border:1px solid #ddd6fe;border-radius:14px;padding:28px 26px;margin:0 0 24px;">
+    <div class="ms-hero" style="background-color:#f0f8ff;border:1px solid #c3e4fd;border-radius:14px;padding:28px 26px;margin:0 0 24px;">
       <span style="display:inline-block;background:${chipColor};color:#ffffff;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border-radius:999px;padding:6px 12px;">${chip}</span>
-      <h1 class="ms-hero-title" style="margin:16px 0 10px;color:#2e1065;font-size:26px;font-weight:800;line-height:1.25;">${headline}</h1>
+      <h1 class="ms-hero-title" style="margin:16px 0 10px;color:#0c1c2f;font-size:26px;font-weight:800;line-height:1.25;">${headline}</h1>
       <p class="ms-hero-text" style="margin:0;color:${TEXT_DARK};font-size:15px;line-height:1.6;">${sub}</p>
     </div>`;
 }
@@ -1243,7 +1243,7 @@ function richTextLight(raw: string): string {
           </tr>`;
           })
           .join("");
-        return `<table class="ms-card" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 18px;background-color:#f5f3ff;border:1px solid #ede9fe;border-radius:18px;">
+        return `<table class="ms-card" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 18px;background-color:#f0f8ff;border:1px solid #e1f1fe;border-radius:18px;">
         <tr><td style="padding:18px 20px 14px;">
           ${heading ? `<div class="ms-card-label" style="margin:0 0 8px;color:${BRAND_PURPLE};font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;">${heading.replace(/\*\*/g, "")}</div>` : ""}
           <table cellpadding="0" cellspacing="0" width="100%">${rows}</table>
@@ -1379,10 +1379,10 @@ export function protectionFollowupEmail(opts: {
   const risky = opts.riskLevel === "high" || opts.riskLevel === "medium";
   const pkg = (n: string, price: string, covers: string, tag = "") => `
       <tr>
-        <td style="padding:12px 14px;border:1px solid #ede9fe;border-radius:10px;background:#faf8ff;">
+        <td style="padding:12px 14px;border:1px solid #e1f1fe;border-radius:10px;background:#f7fbff;">
           <table cellpadding="0" cellspacing="0" width="100%"><tr>
             <td style="color:${TEXT_DARK};font-size:15px;font-weight:800;">${n}${
-              tag ? ` <span style="font-size:10px;font-weight:800;color:${BRAND_PURPLE};background:#ede9fe;border-radius:999px;padding:3px 8px;margin-left:4px;">${tag}</span>` : ""
+              tag ? ` <span style="font-size:10px;font-weight:800;color:${BRAND_PURPLE};background:#e1f1fe;border-radius:999px;padding:3px 8px;margin-left:4px;">${tag}</span>` : ""
             }<div style="color:${TEXT_MID};font-size:12px;font-weight:400;margin-top:3px;">${covers}</div></td>
             <td align="right" style="color:${BRAND_PURPLE};font-size:15px;font-weight:800;white-space:nowrap;">${price}</td>
           </tr></table>
@@ -1393,7 +1393,7 @@ export function protectionFollowupEmail(opts: {
     ${preheader("One subscription. Account recovery at no extra cost — from ₦10,000/month (≈ $7).")}
     ${urgencyHero(
       opts.final ? "Last reminder" : risky ? "⚠️ Risk found on your account" : "🛡️ Account recovery at no extra cost",
-      opts.final || risky ? "#dc2626" : "#7c3aed",
+      opts.final || risky ? "#dc2626" : "#0f74c4",
       opts.final
         ? withName(first, `${acct} is still unprotected. Account recovery at no extra cost is one step away.`)
         : withName(first, `if ${acct} is ever hacked or suspended, we recover it — at no extra cost.`),
@@ -1426,8 +1426,6 @@ export function protectionFollowupEmail(opts: {
       ${pkg("Watch", "₦10,000/mo · ≈ $7", "Instagram + Facebook")}
       ${pkg("Elite", "₦15,000/mo · ≈ $11", "2 Instagram + Facebook + Meta ad account")}
       ${pkg("Business", "₦25,000/mo · ≈ $18", "Up to 3 Instagram + 3 Facebook + 3 Meta ad accounts")}
-      ${pkg("Annual Plan", "₦120,000/yr · ≈ $86", "2 Instagram + 2 Facebook")}
-      ${pkg("Lifetime Plan", "₦500,000 once · ≈ $357", "Instagram + Facebook + Meta ad account", "No renewals")}
     </table>
     ${bigButton("Get recovery at no extra cost →", `${PORTAL_URL}/pricing#packages`)}
     <p style="margin:0 0 16px;color:${TEXT_DARK};font-size:14px;line-height:1.7;">
@@ -1483,14 +1481,14 @@ export function broadcastEmail(opts: {
   const c = opts.content ?? DEFAULT_BROADCAST_CONTENT;
   const unsubscribeUrl = escapeHtml(opts.unsubscribeUrl);
   const headline = escapeHtml(fillName(c.headline, opts.name));
-  const intro = richText(fillName(c.intro, opts.name), "#ddd6fe").replace(/margin:0 0 14px/g, "margin:0 0 10px");
+  const intro = richText(fillName(c.intro, opts.name), "#c3e4fd").replace(/margin:0 0 14px/g, "margin:0 0 10px");
   const href = escapeHtml(broadcastButtonHref(c, PORTAL_URL));
   const row = (n: string, price: string, covers: string, tag = "") => `
       <tr>
-        <td style="padding:12px 14px;border:1px solid #ede9fe;border-radius:10px;background:#faf8ff;">
+        <td style="padding:12px 14px;border:1px solid #e1f1fe;border-radius:10px;background:#f7fbff;">
           <table cellpadding="0" cellspacing="0" width="100%"><tr>
             <td style="color:${TEXT_DARK};font-size:15px;font-weight:800;">${n}${
-              tag ? ` <span style="display:inline-block;white-space:nowrap;font-size:10px;font-weight:800;color:${c.lightLook ? "#be185d" : BRAND_PURPLE};background:${c.lightLook ? "#fce7f3" : "#ede9fe"};border-radius:999px;padding:3px 8px;margin:2px 0 0 4px;">${tag}</span>` : ""
+              tag ? ` <span style="display:inline-block;white-space:nowrap;font-size:10px;font-weight:800;color:${c.lightLook ? "#be185d" : BRAND_PURPLE};background:${c.lightLook ? "#fce7f3" : "#e1f1fe"};border-radius:999px;padding:3px 8px;margin:2px 0 0 4px;">${tag}</span>` : ""
             }<div style="color:${TEXT_MID};font-size:12px;font-weight:400;margin-top:3px;">${covers}</div></td>
             <td align="right" style="color:${BRAND_PURPLE};font-size:15px;font-weight:800;white-space:nowrap;">${price}</td>
           </tr></table>
@@ -1522,7 +1520,7 @@ export function broadcastEmail(opts: {
     .replace(/margin:0 0 14px/g, "margin:0 0 10px")
     .replace(/<p style=/g, '<p class="ms-card-text" style=');
   const hero = c.lightLook
-    ? `<table class="ms-card" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 24px;border:1px solid #ede9fe;border-radius:22px;background-color:#ffffff;box-shadow:0 10px 30px -14px rgba(76,29,149,0.25);">
+    ? `<table class="ms-card" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 24px;border:1px solid #e1f1fe;border-radius:22px;background-color:#ffffff;box-shadow:0 10px 30px -14px rgba(76,29,149,0.25);">
       <tr><td align="center" style="padding:28px 24px 18px;">
         <div style="width:64px;height:64px;line-height:64px;border-radius:18px;background-color:#dd2a7b;background-image:linear-gradient(135deg,#f58529 0%,#dd2a7b 50%,#8134af 100%);font-size:30px;text-align:center;margin:0 auto;">🛡️</div>
         ${c.label ? `<div class="ms-card-label" style="margin-top:16px;color:${BRAND_PURPLE};font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;">${escapeHtml(c.label.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, ""))}</div>` : ""}
@@ -1530,7 +1528,7 @@ export function broadcastEmail(opts: {
         ${lightIntro}
       </td></tr>
     </table>`
-    : `<div style="background-color:#2e1065;border-radius:14px;padding:28px 26px;margin:0 0 24px;">
+    : `<div style="background-color:#0c1c2f;border-radius:14px;padding:28px 26px;margin:0 0 24px;">
       ${c.label ? `<span style="display:inline-block;background:#16a34a;color:#ffffff;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border-radius:999px;padding:6px 12px;margin:0 0 16px;">${escapeHtml(c.label)}</span>` : ""}
       <h1 style="margin:0 0 10px;color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;">${headline}</h1>
       ${intro}
@@ -1562,8 +1560,6 @@ export function broadcastEmail(opts: {
       ${row("Watch", "₦10,000/mo · ≈ $7", "Instagram + Facebook", c.freeMonthTags ? "2 weeks free" : "")}
       ${row("Elite", "₦15,000/mo · ≈ $11", "2 Instagram + Facebook + Meta ad account", c.freeMonthTags ? "2 weeks free" : "Recommended")}
       ${row("Business", "₦25,000/mo · ≈ $18", "Up to 3 Instagram + 3 Facebook + 3 Meta ad accounts", c.freeMonthTags ? "2 weeks free" : "")}
-      ${row("Annual Plan", "₦120,000/yr · ≈ $86", "2 Instagram + 2 Facebook", c.freeMonthTags ? "+2 weeks free" : "")}
-      ${row("Lifetime Plan", "₦500,000 once · ≈ $357", "Instagram + Facebook + Meta ad account", "No renewals")}
     </table>`
         : ""
     }
@@ -1602,7 +1598,7 @@ export function broadcastText(opts: { name: string; unsubscribeUrl: string; cont
   if (c.showPackages) {
     const free = c.freeMonthTags ? " — 2 weeks free" : "";
     parts.push(
-      `Packages:\n- Watch: ₦10,000/month (≈ $7) (Instagram + Facebook)${free}\n- Elite: ₦15,000/month (≈ $11) (2 Instagram + Facebook + Meta ad account)${free}\n- Business: ₦25,000/month (≈ $18) (up to 3 Instagram + 3 Facebook + 3 Meta ad accounts)${free}\n- Annual Plan: ₦120,000/year (≈ $86) (2 Instagram + 2 Facebook)${c.freeMonthTags ? " — +2 weeks free" : ""}\n- Lifetime Plan: ₦500,000 once (≈ $357) (Instagram + Facebook + Meta ad account)`
+      `Packages:\n- Watch: ₦10,000/month (≈ $7) (Instagram + Facebook)${free}\n- Elite: ₦15,000/month (≈ $11) (2 Instagram + Facebook + Meta ad account)${free}\n- Business: ₦25,000/month (≈ $18) (up to 3 Instagram + 3 Facebook + 3 Meta ad accounts)${free}`
     );
   }
   if (c.buttonText) parts.push(`${c.buttonText.replace(/\s*→\s*$/, "")}: ${broadcastButtonHref(c, PORTAL_URL)}`);
@@ -1652,7 +1648,7 @@ export function protectionChecklistEmail(opts: { clientName: string; planName: s
     (s, i) => `
       <tr>
         <td style="padding:0 0 14px;">
-          <table class="ms-card" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #ede9fe;border-radius:20px;background-color:#ffffff;box-shadow:0 8px 24px -12px rgba(76,29,149,0.18);">
+          <table class="ms-card" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #e1f1fe;border-radius:20px;background-color:#ffffff;box-shadow:0 8px 24px -12px rgba(76,29,149,0.18);">
             <tr>
               <td align="center" style="padding:24px 22px 22px;">
                 <div style="width:56px;height:56px;line-height:56px;border-radius:16px;background:linear-gradient(135deg,#f58529 0%,#dd2a7b 50%,#8134af 100%);background-color:#dd2a7b;font-size:28px;text-align:center;margin:0 auto;">${s.icon}</div>

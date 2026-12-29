@@ -86,7 +86,7 @@ export default function PortalDocumentsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">Document Center</h1>
+      <h1 className="dash-title">Document Center</h1>
       <p className="mt-1 text-sm text-ink-500">
         Government ID, business registration, screenshots and platform emails for your cases.
       </p>
@@ -132,7 +132,7 @@ export default function PortalDocumentsPage() {
       <Card className="mt-6 overflow-hidden p-0">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">
+            <thead className="border-b border-ink-100 text-xs text-ink-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Document</th>
                 <th className="px-5 py-3 font-medium">Type</th>
@@ -165,7 +165,7 @@ export default function PortalDocumentsPage() {
                     </td>
                     <td className="px-5 py-3.5 text-ink-600">{documentTypeLabel(doc.category)}</td>
                     <td className="px-5 py-3.5">
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS[doc.reviewStatus][1]}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[doc.reviewStatus][1]}`}>
                         {STATUS[doc.reviewStatus][0]}
                       </span>
                     </td>

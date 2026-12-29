@@ -5,7 +5,7 @@
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { requireStaff } from "@/lib/admin/auth";
 import { PAYMENT_COLUMNS } from "@/lib/portal/payments";
 import { buildAgentDashboard, caseNumber, type AgentCaseInput } from "@/lib/portal/agent-dashboard";
 import type { CaseDocument } from "@/lib/portal/workflow";
@@ -13,8 +13,8 @@ import type { CaseDocument } from "@/lib/portal/workflow";
 const FEED_SIZE = 12;
 
 export async function GET(request: Request) {
-  const role = await getAdminRole();
-  if (!role) return NextResponse.json({ error: "not_authorized" }, { status: 403 });
+  const role = await requireStaff("cases.view");
+  if (!role || role.type === "support") return NextResponse.json({ error: "not_authorized" }, { status: 403 });
 
   const admin = createAdminClient();
   let agentId: string;
@@ -24,11 +24,12 @@ export async function GET(request: Request) {
     agentId = role.agentId;
     agentName = role.agentName;
   } else {
-    const { data: agents } = await admin.from("agents").select("id, name, active").order("name", { ascending: true });
+    const { data: agents } = await admin.from("agents").select("*").order("name", { ascending: true });
+    const agentsOnly = (agents ?? []).filter((a) => a.role !== "support").map((a) => ({ id: a.id, name: a.name, active: a.active }));
     const wanted = new URL(request.url).searchParams.get("agent");
-    const chosen = (agents ?? []).find((a) => a.id === wanted);
+    const chosen = agentsOnly.find((a) => a.id === wanted);
     if (!chosen) {
-      return NextResponse.json({ viewer: "admin", agents: agents ?? [], dashboard: null });
+      return NextResponse.json({ viewer: "admin", agents: agentsOnly, dashboard: null });
     }
     agentId = chosen.id;
     agentName = chosen.name;

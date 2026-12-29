@@ -125,7 +125,7 @@ export function RecoveryFormCard({
       <button
         type="submit"
         disabled={saving}
-        className="w-full rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+        className="w-full rounded-full bg-brand-400 px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-300 disabled:opacity-50"
       >
         {saving ? "Submitting…" : "Submit recovery form"}
       </button>

@@ -39,7 +39,7 @@ export default function AdminDocumentsPage() {
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">Client Documents</h1>
+          <h1 className="dash-title">Client documents</h1>
           <p className="mt-1 text-sm text-ink-500">All files uploaded by clients for their cases.</p>
         </div>
         <div className="rounded-2xl border border-ink-100 bg-surface p-12 text-center">
@@ -53,7 +53,7 @@ export default function AdminDocumentsPage() {
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">Client Documents</h1>
+          <h1 className="dash-title">Client documents</h1>
           <p className="mt-1 text-sm text-ink-500">All files uploaded by clients for their cases.</p>
         </div>
         <div className="rounded-2xl border border-risk-high-bg bg-risk-low-bg p-4">
@@ -83,7 +83,7 @@ export default function AdminDocumentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-ink-900">Client Documents</h1>
+        <h1 className="dash-title">Client documents</h1>
         <p className="mt-1 text-sm text-ink-500">
           {documents.length} file{documents.length !== 1 ? "s" : ""} uploaded by clients
         </p>
@@ -106,9 +106,9 @@ export default function AdminDocumentsPage() {
               </span>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-ink-100">
+            <div className="overflow-x-auto rounded-xl border border-ink-100">
               <table className="w-full text-left text-sm">
-                <thead className="bg-ink-50 text-xs uppercase tracking-wide text-ink-400">
+                <thead className="bg-ink-50 text-xs text-ink-500">
                   <tr>
                     <th className="px-4 py-3 font-medium">Filename</th>
                     <th className="px-4 py-3 font-medium">Category</th>
@@ -123,7 +123,7 @@ export default function AdminDocumentsPage() {
                       <td className="px-4 py-3 font-mono text-xs text-ink-700">
                         {doc.filename}
                         {doc.caseTitle ? (
-                          <span className="mt-0.5 block font-sans text-[11px] text-ink-400">
+                          <span className="mt-0.5 block font-sans text-xs text-ink-400">
                             {doc.caseId ? (
                               <Link href={`/admin/cases/${doc.caseId}`} className="hover:text-brand-600">
                                 {doc.caseTitle} → review
@@ -135,7 +135,7 @@ export default function AdminDocumentsPage() {
                         ) : null}
                         {doc.reviewStatus ? (
                           <span
-                            className={`mt-1 inline-block rounded-full px-2 py-0.5 font-sans text-[10px] font-semibold ${
+                            className={`mt-1 inline-block rounded-full px-2 py-0.5 font-sans text-xs font-semibold ${
                               doc.reviewStatus === "approved"
                                 ? "bg-risk-low-bg text-risk-low"
                                 : doc.reviewStatus === "rejected"
@@ -162,7 +162,7 @@ export default function AdminDocumentsPage() {
                             rel="noopener noreferrer"
                             className="text-xs font-semibold text-brand-600 hover:text-brand-700"
                           >
-                            View ↗
+                            View
                           </a>
                         ) : (
                           <span className="text-xs text-ink-400">—</span>

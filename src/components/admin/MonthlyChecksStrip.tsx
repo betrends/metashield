@@ -35,13 +35,13 @@ export function MonthlyChecksStrip() {
   return (
     <Link
       href="/admin/monthly-checks"
-      className={`flex flex-wrap items-center gap-3 rounded-2xl border bg-white px-5 py-4 shadow-sm transition-colors hover:border-brand-300 ${
+      className={`flex flex-wrap items-center gap-3 rounded-2xl border bg-surface px-5 py-4 transition-colors hover:border-brand-300 ${
         counts.overdue ? "border-risk-high/40" : "border-ink-100"
       }`}
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-ink-900">Monthly compliance checks</p>
-        <p className="mt-0.5 text-xs text-ink-500">
+        <p className="mt-0.5 text-sm text-ink-500">
           {counts.overdue
             ? `${counts.overdue} account${counts.overdue === 1 ? "" : "s"} overdue. Message the client${counts.overdue === 1 ? "" : "s"} on WhatsApp.`
             : counts.review

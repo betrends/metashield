@@ -9,7 +9,7 @@
 
 import { NextResponse } from "next/server";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
-import { cardPaymentsEnabled, getPlan, isPlanId } from "@/lib/portal/billing";
+import { cardPaymentsEnabled, getPlan, isOnSale, isPlanId } from "@/lib/portal/billing";
 import { newPaystackReference, paystack, paystackEnabled, paystackInterval } from "@/lib/server/paystack";
 import { recordPaymentAttempt } from "@/lib/server/payment-attempts";
 
@@ -39,6 +39,12 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "not_authenticated" }, { status: 401 });
+  }
+
+  // Packages no longer sold: only for a client renewing the one they have.
+  if (!isOnSale(planId)) {
+    const { data: own } = await createAdminClient().from("subscriptions").select("id").eq("user_id", user.id).eq("plan_id", planId).limit(1);
+    if (!own?.length) return NextResponse.json({ error: "invalid_plan" }, { status: 400 });
   }
 
   const plan = getPlan(planId);

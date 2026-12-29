@@ -190,9 +190,9 @@ export default function MonthlyCheckPage() {
                       className={`min-w-14 rounded-full px-4 py-1.5 text-sm font-semibold ring-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
                         on
                           ? opt.v
-                            ? "bg-risk-low text-white ring-risk-low"
-                            : "bg-risk-high text-white ring-risk-high"
-                          : "bg-white text-ink-700 ring-ink-200 hover:ring-brand-300"
+                            ? "bg-risk-low text-surface ring-risk-low"
+                            : "bg-risk-high text-surface ring-risk-high"
+                          : "bg-surface text-ink-700 ring-ink-200 hover:ring-brand-300"
                       }`}
                     >
                       {opt.label}

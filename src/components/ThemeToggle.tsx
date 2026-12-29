@@ -94,7 +94,7 @@ export function ThemeToggle({
       onClick={toggle}
       aria-label={dark ? labels.toLight : labels.toDark}
       title={dark ? labels.toLight : labels.toDark}
-      className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${className}`}
+      className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${className}`}
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>
@@ -119,7 +119,7 @@ export function ThemeToggleRow({ className = "", label = "Dark mode" }: { classN
         aria-hidden="true"
         className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${dark ? "bg-brand-500" : "bg-ink-300"}`}
       >
-        <span className={`absolute h-4 w-4 rounded-full bg-white shadow transition-transform ${dark ? "translate-x-[18px]" : "translate-x-0.5"}`} />
+        <span className={`absolute h-4 w-4 rounded-full bg-surface shadow transition-transform ${dark ? "translate-x-[18px]" : "translate-x-0.5"}`} />
       </span>
     </button>
   );

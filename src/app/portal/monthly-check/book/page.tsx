@@ -109,7 +109,7 @@ export default function BookTeamCheckPage() {
     <div className="mx-auto max-w-2xl">
       <BackLink fallback="/portal">Back to dashboard</BackLink>
       <div className="mt-4">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
+        <h1 className="dash-title">
           {current ? "Change your team check" : "Book your monthly team check"}
         </h1>
         <p className="mt-1 text-sm text-ink-600">
@@ -132,7 +132,7 @@ export default function BookTeamCheckPage() {
               onClick={() => setDay(d)}
               aria-pressed={day === d}
               className={`rounded-xl px-3 py-2.5 text-sm font-semibold ring-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
-                day === d ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-ink-800 ring-ink-200 hover:ring-brand-300"
+                day === d ? "bg-brand-400 text-on-brand ring-brand-600" : "bg-surface text-ink-800 ring-ink-200 hover:ring-brand-300"
               }`}
             >
               {prettyDate(d)}
@@ -149,7 +149,7 @@ export default function BookTeamCheckPage() {
               onClick={() => setTime(t)}
               aria-pressed={time === t}
               className={`rounded-xl px-3 py-2.5 text-sm font-semibold ring-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
-                time === t ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-ink-800 ring-ink-200 hover:ring-brand-300"
+                time === t ? "bg-brand-400 text-on-brand ring-brand-600" : "bg-surface text-ink-800 ring-ink-200 hover:ring-brand-300"
               }`}
             >
               {timeLabel(t)}

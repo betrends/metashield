@@ -3,21 +3,17 @@
 // agent, and emails the client, same discipline as every other
 // case-changing admin action. Gated to ADMIN_EMAIL.
 
+import { logActivity } from "@/lib/server/audit";
 import { NextResponse } from "next/server";
-import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { sendCaseUpdateEmail } from "@/lib/email/case-update";
 import { escapeHtml } from "@/lib/email-templates";
 import { senderFrom } from "@/lib/server/sender";
 
 export async function POST(request: Request) {
-  const supabase = await createServerClient();
-  const {
-    data: { user: adminUser },
-  } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!adminUser || !adminEmail || adminUser.email !== adminEmail) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   let body: { caseId?: unknown; agentId?: unknown };
   try {
@@ -61,6 +57,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "update_failed" }, { status: 500 });
   }
 
+  await logActivity(admin, role, { action: "case.assigned", targetType: "case", targetId: caseId, detail: { agent: agent.name } });
   await admin.from("case_timeline_events").insert({
     case_id: caseId,
     event: isReassignment ? `Reassigned to ${agent.name}` : `Assigned to ${agent.name}`,
@@ -112,21 +109,21 @@ export async function POST(request: Request) {
 <!DOCTYPE html>
 <html>
 <body style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:32px 16px;color:#1a1a2e">
-  <div style="background:#4f46e5;border-radius:12px;padding:20px 24px;margin-bottom:24px">
+  <div style="background:#0f74c4;border-radius:12px;padding:20px 24px;margin-bottom:24px">
     <p style="color:#fff;font-size:13px;font-weight:600;margin:0;letter-spacing:1px;text-transform:uppercase">MetaShield</p>
     <h1 style="color:#fff;font-size:20px;font-weight:700;margin:8px 0 0">${label}</h1>
   </div>
   <p style="font-size:15px;margin-bottom:20px">Hi ${e(agent.name)}, a case has been assigned to you on MetaShield. Here are the details:</p>
-  <table style="width:100%;border-collapse:collapse;font-size:14px;border:1px solid #e8e8f0;border-radius:8px;overflow:hidden">
-    <tr style="background:#f5f5ff"><td style="padding:10px 16px;font-weight:600;color:#6b7280;width:35%">Case</td><td style="padding:10px 16px">${e(updatedCase.title)}</td></tr>
-    <tr><td style="padding:10px 16px;font-weight:600;color:#6b7280;border-top:1px solid #e8e8f0">Client</td><td style="padding:10px 16px;border-top:1px solid #e8e8f0">${e(clientName)}${clientEmail ? ` &lt;${e(clientEmail)}&gt;` : ""}</td></tr>
-    ${caseRow ? `<tr style="background:#f5f5ff"><td style="padding:10px 16px;font-weight:600;color:#6b7280;border-top:1px solid #e8e8f0">Platform</td><td style="padding:10px 16px;border-top:1px solid #e8e8f0">${e(caseRow.platform)} · ${e(caseRow.account_handle)}</td></tr>` : ""}
-    ${caseRow?.issue ? `<tr><td style="padding:10px 16px;font-weight:600;color:#6b7280;border-top:1px solid #e8e8f0">Issue</td><td style="padding:10px 16px;border-top:1px solid #e8e8f0">${e(caseRow.issue)}</td></tr>` : ""}
+  <table style="width:100%;border-collapse:collapse;font-size:14px;border:1px solid #dfe8f1;border-radius:8px;overflow:hidden">
+    <tr style="background:#f0f8ff"><td style="padding:10px 16px;font-weight:600;color:#6b7280;width:35%">Case</td><td style="padding:10px 16px">${e(updatedCase.title)}</td></tr>
+    <tr><td style="padding:10px 16px;font-weight:600;color:#6b7280;border-top:1px solid #dfe8f1">Client</td><td style="padding:10px 16px;border-top:1px solid #dfe8f1">${e(clientName)}${clientEmail ? ` &lt;${e(clientEmail)}&gt;` : ""}</td></tr>
+    ${caseRow ? `<tr style="background:#f0f8ff"><td style="padding:10px 16px;font-weight:600;color:#6b7280;border-top:1px solid #dfe8f1">Platform</td><td style="padding:10px 16px;border-top:1px solid #dfe8f1">${e(caseRow.platform)} · ${e(caseRow.account_handle)}</td></tr>` : ""}
+    ${caseRow?.issue ? `<tr><td style="padding:10px 16px;font-weight:600;color:#6b7280;border-top:1px solid #dfe8f1">Issue</td><td style="padding:10px 16px;border-top:1px solid #dfe8f1">${e(caseRow.issue)}</td></tr>` : ""}
   </table>
   <div style="margin-top:28px;text-align:center">
-    <a href="${appUrl}/admin/cases" style="background:#4f46e5;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:600">View case in admin</a>
+    <a href="${appUrl}/admin/cases" style="background:#0f74c4;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:600">View case in admin</a>
   </div>
-  <p style="margin-top:28px;font-size:13px;color:#6b7280">Log in with your email at <a href="${appUrl}/portal/login" style="color:#4f46e5">${appUrl}/portal/login</a> then go to Recovery Requests.</p>
+  <p style="margin-top:28px;font-size:13px;color:#6b7280">Log in with your email at <a href="${appUrl}/portal/login" style="color:#0f74c4">${appUrl}/portal/login</a> then go to Recovery Requests.</p>
 </body>
 </html>`;
       await resend.emails.send({

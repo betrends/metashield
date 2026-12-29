@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { clientIp, tooMany, withinLimit } from "@/lib/server/rate-limit";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -11,6 +12,8 @@ const ALLOWED_IMAGE_TYPES: Record<string, string> = {
 };
 
 export async function POST(request: NextRequest) {
+  const ip = clientIp(request);
+  if (!(await withinLimit({ key: `upload:${ip}`, limit: 12, windowSeconds: 60 * 60 }))) return tooMany();
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
@@ -22,7 +25,7 @@ export async function POST(request: NextRequest) {
     const ext = ALLOWED_IMAGE_TYPES[file.type];
     if (!ext) return NextResponse.json({ error: "unsupported_type" }, { status: 415 });
     if (file.size > MAX_BYTES) return NextResponse.json({ error: "file_too_large" }, { status: 413 });
-    const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const filename = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
@@ -33,7 +36,7 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       console.error("Storage upload error:", error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: "upload_failed" }, { status: 500 });
     }
 
     const { data: urlData } = admin.storage.from("screenshots").getPublicUrl(filename);

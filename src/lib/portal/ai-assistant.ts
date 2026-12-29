@@ -17,18 +17,14 @@ function levelWord(level: PortalAccount["level"]) {
   return level === "low" ? "healthy" : level === "medium" ? "worth reviewing" : "high risk";
 }
 
-function levelEmoji(level: PortalAccount["level"]) {
-  return level === "low" ? "🟢" : level === "medium" ? "🟡" : "🔴";
-}
-
 export function generateInsight(account: PortalAccount): string {
   if (account.level === "high") {
-    return `${levelEmoji(account.level)} I checked ${account.handle} (${account.platform}) — it's currently at ${account.health}/100, which is high risk. I'd review recent activity and tighten up security today rather than wait for a review cycle.`;
+    return `I checked ${account.handle} (${account.platform}) — it's currently at ${account.health}/100, which is high risk. I'd review recent activity and tighten up security today rather than wait for a review cycle.`;
   }
   if (account.level === "medium") {
-    return `${levelEmoji(account.level)} ${account.handle} (${account.platform}) is sitting at ${account.health}/100 — a few things are worth a look before they become real risk. Ask me for specifics any time.`;
+    return `${account.handle} (${account.platform}) is sitting at ${account.health}/100 — a few things are worth a look before they become real risk. Ask me for specifics any time.`;
   }
-  return `${levelEmoji(account.level)} ${account.handle} (${account.platform}) looks healthy at ${account.health}/100. I'll keep watching and flag anything that changes.`;
+  return `${account.handle} (${account.platform}) looks healthy at ${account.health}/100. Ask me if anything changes.`;
 }
 
 export function pickPriorityAccount(accounts: PortalAccount[]): PortalAccount | null {
@@ -59,7 +55,7 @@ export function respondTo(message: string, accounts: PortalAccount[]): string {
 
   if (/(score|health|status|how.*(is|are).*(account|doing))/.test(q)) {
     return accounts
-      .map((a) => `${levelEmoji(a.level)} ${a.handle} (${a.platform}): ${a.health}/100 — ${levelWord(a.level)}.`)
+      .map((a) => `${a.handle} (${a.platform}): ${a.health}/100 — ${levelWord(a.level)}.`)
       .join("\n");
   }
 

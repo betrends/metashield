@@ -1,0 +1,185 @@
+/* 3D scenes, the first-visit loader and scroll motion for the public site. */
+
+@property --lift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* ---- Hero shield: orbiting logos over a WebGL canvas (Shield3D.tsx) ---- */
+.orbit-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  margin: -1.75rem;
+  will-change: transform;
+}
+
+/* ---- Isometric stack: protection layers (LayerStack.tsx) ---- */
+.iso-scene {
+  perspective: 1500px;
+}
+.iso-stage {
+  position: relative;
+  width: min(17rem, 58vw);
+  aspect-ratio: 1;
+  transform: rotateX(57deg) rotateZ(-44deg);
+  transform-style: preserve-3d;
+  --lift: 74px;
+}
+.iso-plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid color-mix(in srgb, var(--color-surface) 90%, transparent);
+  border-radius: 2.25rem;
+  transform: translateZ(calc(var(--i) * var(--lift)));
+  box-shadow: 0 0 0 1px rgb(47 155 234 / 0.22), -14px 14px 34px -8px rgb(15 76 128 / 0.3);
+}
+
+/* ---- Bot sweep: tiles on a tilted plane (BotSweep.tsx) ---- */
+.sweep-scene {
+  perspective: 1100px;
+}
+.sweep-plane {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.65rem;
+  transform: rotateX(48deg) rotateZ(-14deg);
+  transform-style: preserve-3d;
+}
+.sweep-tile {
+  aspect-ratio: 1;
+  border-radius: 0.9rem;
+  display: grid;
+  place-items: center;
+}
+.sweep-bot {
+  background: var(--color-ink-100);
+  color: var(--color-ink-300);
+  opacity: 0.35;
+  transform: translateZ(-70px);
+}
+.sweep-caught {
+  background: var(--color-signal-200);
+  color: var(--color-signal-700);
+  transform: translateZ(-34px) rotateX(-16deg);
+}
+.sweep-safe {
+  background: linear-gradient(150deg, var(--color-brand-300), var(--color-brand-500));
+  color: #fff;
+  transform: translateZ(26px);
+  box-shadow: -10px 18px 24px -8px rgb(15 76 128 / 0.42);
+}
+
+/* ---- Loader: first page of a session only ---- */
+.site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--color-canvas);
+  pointer-events: none;
+  animation: loader-out 0.35s 0.75s ease-in both;
+}
+html[data-seen] .site-loader {
+  display: none;
+}
+.site-loader path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: loader-draw 0.6s var(--ease-out) forwards;
+}
+.site-loader path + path {
+  animation-delay: 0.32s;
+  animation-duration: 0.35s;
+}
+@keyframes loader-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.04);
+  }
+}
+
+/* ---- Scroll motion. Pure CSS: browsers without scroll timelines, and people
+   who ask for reduced motion, get the finished state straight away. ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.9s var(--ease-out) both;
+    animation-delay: calc(var(--d, 0) * 80ms);
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .reveal-tilt {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    .reveal-tilt {
+      animation-name: tilt-in;
+      animation-range: entry 0% cover 38%;
+    }
+    .iso-stage {
+      animation: iso-spread linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 48%;
+    }
+    .sweep-bot,
+    .sweep-caught,
+    .sweep-safe {
+      animation: sweep-from linear backwards;
+      animation-timeline: view();
+      animation-range: entry 60% cover 52%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-loader {
+    display: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes tilt-in {
+  from {
+    opacity: 0.2;
+    transform: perspective(1200px) rotateX(16deg) translateY(44px) scale(0.96);
+  }
+}
+@keyframes iso-spread {
+  from {
+    --lift: 12px;
+  }
+}
+@keyframes sweep-from {
+  from {
+    background: var(--color-brand-100);
+    color: var(--color-brand-300);
+    opacity: 1;
+    transform: translateZ(0);
+    box-shadow: none;
+  }
+}
+
+/* Dark mode for the scenes. */
+[data-theme="dark"] .sweep-bot {
+  background: var(--color-ink-200);
+  color: var(--color-ink-400);
+}

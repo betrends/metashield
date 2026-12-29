@@ -133,14 +133,14 @@ export function AccountsList({
                 {displayHandle(account.platform, account.handle)}
                 {url ? (
                   <a href={url} target="_blank" rel="noopener noreferrer" className="ml-2 font-semibold text-brand-700 hover:text-brand-800">
-                    Open ↗
+                    Open
                   </a>
                 ) : null}
               </p>
             </div>
             <span
               title={st.hint ?? undefined}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 max-sm:px-2 max-sm:text-[11px] ${st.cls}`}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 max-sm:px-2 max-sm:text-xs ${st.cls}`}
             >
               <span aria-hidden="true" className="max-sm:hidden">◆</span>
               {st.label}
@@ -166,7 +166,7 @@ export function AccountsList({
             <p className="text-[15px] font-semibold text-ink-900">{platformName(check.platform)}</p>
             <p className="truncate text-sm text-ink-500">{displayHandle(check.platform, check.handle)}</p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-600 ring-1 ring-ink-200 max-sm:px-2 max-sm:text-[11px]">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-600 ring-1 ring-ink-200 max-sm:px-2 max-sm:text-xs">
             <span aria-hidden="true" className="max-sm:hidden">◇</span>
             Not protected
           </span>
@@ -179,14 +179,14 @@ export function AccountsList({
               type="button"
               disabled={busyId !== null}
               onClick={() => protect(check)}
-              className="shrink-0 rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 sm:px-5"
+              className="shrink-0 rounded-xl bg-brand-400 px-3.5 py-2 text-sm font-semibold text-on-brand transition-opacity hover:opacity-90 disabled:opacity-60 sm:px-5"
             >
               {busyId === check.id ? "Adding…" : "Protect"}
             </button>
           ) : (
             <Link
               href="/portal/billing"
-              className="shrink-0 rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:px-5"
+              className="shrink-0 rounded-xl bg-brand-400 px-3.5 py-2 text-sm font-semibold text-on-brand transition-opacity hover:opacity-90 sm:px-5"
             >
               Protect
             </Link>

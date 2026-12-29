@@ -61,7 +61,7 @@ export function HealthRing({
         </svg>
         <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
           <span className={`${size === "sm" ? "text-lg" : "text-2xl"} font-semibold text-ink-900`}>{has ? <CountUp value={score} duration={1200} delay={0} /> : "—"}</span>
-          {has && size === "md" ? <span className="mt-0.5 text-[10px] font-medium text-ink-400">/100</span> : null}
+          {has && size === "md" ? <span className="mt-0.5 text-xs font-medium text-ink-400">/100</span> : null}
         </span>
       </span>
       <span className="min-w-0">

@@ -258,7 +258,7 @@ export const guides: Guide[] = [
           },
           {
             kind: "note",
-            text: "Already restricted? Our team handles ad account recovery. Elite and Lifetime packages include it.",
+            text: "Already restricted? Our team handles ad account recovery. Elite and Business packages include it.",
           },
         ],
       },

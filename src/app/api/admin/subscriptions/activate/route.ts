@@ -10,9 +10,11 @@
 // Every activation records the payment (invoices) so revenue figures stay
 // right, and sends the client the welcome email.
 
+import { logActivity } from "@/lib/server/audit";
+import { resolveNotifications } from "@/lib/server/notifications";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { addFreeTrial, getPlan, hasBonusMonth, isPlanId, planEndsOn } from "@/lib/portal/billing";
 import { subscriptionWelcomeEmail } from "@/lib/email-templates";
 import { sendProtectionChecklist, startsNewProtection } from "@/lib/server/protection-checklist";
@@ -20,8 +22,8 @@ import { senderFrom } from "@/lib/server/sender";
 import { stopAutoRenew } from "@/lib/server/paystack-autopay";
 
 export async function POST(request: Request) {
-  const role = await getAdminRole();
-  if (!role || role.type !== "admin") return NextResponse.json({ error: "not_authorized" }, { status: 403 });
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   let body: { userId?: unknown; planId?: unknown; note?: unknown; action?: unknown };
   try {
@@ -58,6 +60,7 @@ export async function POST(request: Request) {
       console.error("Failed to end package:", error);
       return NextResponse.json({ error: "db_error" }, { status: 500 });
     }
+    await logActivity(admin, role, { action: "package.ended", targetType: "client", targetId: userId, detail: { plan: existing.plan_id } });
     return NextResponse.json({ ok: true, ended: true, autopayStopped });
   }
 
@@ -113,6 +116,8 @@ export async function POST(request: Request) {
     recorded_by: role.email,
     note: note || "Activated by admin (paid outside card checkout)",
   });
+  await logActivity(admin, role, { action: "package.activated", targetType: "client", targetId: userId, detail: { plan: plan.id, note } });
+  await resolveNotifications(admin, userId, "payment_problem");
   if (invoiceError) console.error("Package active but payment record failed:", invoiceError);
 
   const resendKey = process.env.RESEND_API_KEY;

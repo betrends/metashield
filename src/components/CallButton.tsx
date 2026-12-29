@@ -32,12 +32,12 @@ export function CallButton({
   return (
     <a
       href={href}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent-green px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-95 active:scale-[0.98]"
+      className="btn btn-quiet btn-sm shrink-0"
       title={`${label} · ${phone}`}
     >
       <PhoneIcon />
       <span>{label}</span>
-      {!compact ? <span className="hidden font-normal text-white/85 sm:inline">· {phone}</span> : null}
+      {!compact ? <span className="hidden font-normal text-ink-600 sm:inline">· {phone}</span> : null}
     </a>
   );
 }

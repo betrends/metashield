@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { withSenderName } from "@/lib/server/sender";
 import { getPlan, isPlanId } from "@/lib/portal/billing";
 import { healthCheckResultsEmail, healthCheckResultsSubject, packageEndedEmail } from "@/lib/email-templates";
@@ -16,10 +16,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 //   /api/admin/test-email?sample=ended&to=…    → the "sad to see you go" email sent
 //                                                when a package ends without renewal.
 export async function GET(request: Request) {
-  const role = await getAdminRole();
-  if (!role || role.type !== "admin") {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   const apiKey = process.env.RESEND_API_KEY;
   const fromAddress = withSenderName(process.env.RESEND_FROM_EMAIL);

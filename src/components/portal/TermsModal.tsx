@@ -44,7 +44,7 @@ export function TermsModal({
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
           {RECOVERY_TERMS.map((section) => (
             <section key={section.heading}>
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-brand-700">{section.heading}</h3>
+              <h3 className="text-sm font-semibold text-brand-700">{section.heading}</h3>
               {section.paragraphs.map((p, i) => (
                 <p key={i} className="mt-2 text-sm leading-relaxed text-ink-700">
                   {p}
@@ -76,7 +76,7 @@ export function TermsModal({
               type="button"
               onClick={accept}
               disabled={!agreed || saving}
-              className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-full bg-brand-400 px-5 py-2 text-sm font-semibold text-on-brand hover:bg-brand-300 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {saving ? "Saving…" : "Accept and continue"}
             </button>

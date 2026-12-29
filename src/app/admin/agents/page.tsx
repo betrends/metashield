@@ -1,314 +1,337 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { BrandLoader } from "@/components/BrandLoader";
+// The team: agents work on the cases given to them; support users only get
+// the areas ticked here. The server checks every one of these again.
 
-type Agent = {
+import { useCallback, useEffect, useState } from "react";
+import { BrandLoader } from "@/components/BrandLoader";
+import { Notice } from "@/components/portal/AuthCard";
+import { Icon } from "@/components/site/Icon";
+import { DEFAULT_SUPPORT_PERMISSIONS, SUPPORT_PERMISSIONS, type Permission } from "@/lib/admin/permissions";
+
+type Member = {
   id: string;
   name: string;
   email: string;
   phone: string | null;
   active: boolean;
-  createdAt: string;
+  role: "agent" | "support";
+  permissions: Permission[];
   resolvedCount: number;
   inProgressCount: number;
   totalCount: number;
   successRate: number;
 };
+type Invite = { name: string; link: string | null; emailed: boolean; existing: boolean };
 
-export default function AdminAgentsPage() {
-  const [agents, setAgents] = useState<Agent[] | "loading" | "unauthorized">("loading");
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "" });
-  const [showPw, setShowPw] = useState(false);
-  const [saving, setSaving] = useState(false);
+async function call(url: string, method: string, body?: unknown) {
+  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }).catch(() => null);
+  const data = await res?.json().catch(() => ({}));
+  return { ok: !!res?.ok, data: data ?? {}, message: (data?.message as string | undefined) ?? "That didn't work. Please try again." };
+}
+
+function PermissionPicker({ value, onChange }: { value: Permission[]; onChange: (v: Permission[]) => void }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 font-medium text-ink-900">What they can do</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {SUPPORT_PERMISSIONS.map((p) => (
+          <label key={p.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-3 has-checked:border-brand-500 has-checked:bg-brand-50">
+            <input
+              type="checkbox"
+              className="mt-1 h-4.5 w-4.5 shrink-0 accent-brand-600"
+              checked={value.includes(p.id)}
+              onChange={(e) => onChange(e.target.checked ? [...value, p.id] : value.filter((x) => x !== p.id))}
+            />
+            <span>
+              <span className="block font-medium text-ink-900">{p.label}</span>
+              <span className="block text-sm text-ink-600">{p.help}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-ink-500">Payments, packages, prices, the team and settings are never open to support users.</p>
+    </fieldset>
+  );
+}
+
+function AddMember({ onDone, onCancel }: { onDone: (i: Invite) => void; onCancel: () => void }) {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", role: "support" as "support" | "agent" });
+  const [permissions, setPermissions] = useState<Permission[]>(DEFAULT_SUPPORT_PERMISSIONS);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [togglingId, setTogglingId] = useState<string | null>(null);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const roles = [
+    { id: "support", title: "Support", help: "Limited access. You choose what they see." },
+    { id: "agent", title: "Agent", help: "Handles the recovery cases you give them." },
+  ] as const;
+  return (
+    <form
+      className="dash-card mt-6 space-y-6"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError(null);
+        const r = await call("/api/admin/agents", "POST", { ...form, permissions });
+        setBusy(false);
+        if (r.ok) onDone({ name: form.name, link: r.data.inviteLink, emailed: r.data.emailed, existing: r.data.login !== "created" });
+        else setError(r.message);
+      }}
+    >
+      <fieldset>
+        <legend className="mb-2 font-medium text-ink-900">Role</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {roles.map((r) => (
+            <label key={r.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-4 has-checked:border-brand-500 has-checked:bg-brand-50">
+              <input type="radio" name="role" className="mt-1 h-4.5 w-4.5 accent-brand-600" checked={form.role === r.id} onChange={() => setForm({ ...form, role: r.id })} />
+              <span>
+                <span className="block font-semibold text-ink-900">{r.title}</span>
+                <span className="block text-sm text-ink-600">{r.help}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {(
+          [
+            ["name", "Full name", "text", true],
+            ["email", "Email", "email", true],
+            ["phone", "Phone (optional)", "tel", false],
+          ] as const
+        ).map(([key, label, type, required]) => (
+          <label key={key} className="block">
+            <span className="mb-2 block font-medium text-ink-900">{label}</span>
+            <input type={type} required={required} autoComplete="off" value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className="field" />
+          </label>
+        ))}
+      </div>
+      {form.role === "support" ? <PermissionPicker value={permissions} onChange={setPermissions} /> : null}
+      {error ? <Notice tone="bad">{error}</Notice> : null}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="submit" disabled={busy || (form.role === "support" && !permissions.length)} className="btn btn-primary">
+          {busy ? "Sending…" : "Send invitation"}
+        </button>
+        <button type="button" onClick={onCancel} className="btn btn-quiet">
+          Cancel
+        </button>
+      </div>
+      <p className="!mt-3 text-sm text-ink-500">They get a link to choose their own password, so you never have to share one.</p>
+    </form>
+  );
+}
 
-  async function load() {
-    const res = await fetch("/api/admin/agents");
-    if (res.status === 403) {
-      setAgents("unauthorized");
-      return;
-    }
-    const data = await res.json();
-    setAgents(data.agents ?? []);
-  }
+function InviteBox({ invite, onClose }: { invite: Invite; onClose: () => void }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="dash-card mt-6 !border-brand-300">
+      <div className="flex items-start justify-between gap-4">
+        <p className="text-lg font-semibold text-ink-900">
+          {invite.existing ? `${invite.name} can log in now` : invite.emailed ? `Invitation sent to ${invite.name}` : `Send ${invite.name} this link`}
+        </p>
+        <button type="button" onClick={onClose} aria-label="Close" className="dash-icon-button -mt-2 -mr-2">
+          <Icon name="close" />
+        </button>
+      </div>
+      <p className="mt-1 text-ink-600">
+        {invite.existing
+          ? "They already had a MetaShield login, so they use the same password."
+          : invite.emailed
+            ? "If the email doesn't arrive, send this link yourself. It works once, so only share it with them."
+            : "The email couldn't be sent. The link works once, so only share it with them."}
+      </p>
+      {invite.link ? (
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <input readOnly aria-label="Invitation link" value={invite.link} onFocus={(e) => e.target.select()} className="field text-sm" />
+          <button
+            type="button"
+            className="btn btn-primary shrink-0"
+            onClick={async () => {
+              await navigator.clipboard.writeText(invite.link!).catch(() => {});
+              setCopied(true);
+            }}
+          >
+            {copied ? "Copied" : "Copy link"}
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
-  useEffect(() => {
-    // Reading from Supabase (an external system) can only safely happen
-    // after mount.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
-  }, []);
-
-  async function handleAddAgent(e: React.FormEvent) {
-    e.preventDefault();
+function MemberCard({ m, onChanged, onInvite }: { m: Member; onChanged: () => void; onInvite: (i: Invite) => void }) {
+  const [panel, setPanel] = useState<null | "access" | "remove">(null);
+  const [permissions, setPermissions] = useState(m.permissions);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function act(url: string, method: string, body?: unknown) {
+    setBusy(true);
     setError(null);
-    if (!form.name.trim() || !form.email.trim()) {
-      setError("Name and email are required.");
-      return;
-    }
-    if (!form.password || form.password.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
-    }
-    setSaving(true);
-    try {
-      const res = await fetch("/api/admin/agents", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(
-          data.detail || (data.error === "password_too_short" ? "Password must be at least 8 characters." : "Couldn't add agent — please try again.")
-        );
-      }
-      setForm({ name: "", email: "", phone: "", password: "" });
-      setShowPw(false);
-      setShowForm(false);
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setSaving(false);
-    }
+    const r = await call(url, method, body);
+    setBusy(false);
+    if (!r.ok) setError(r.message);
+    return r.ok ? r.data : null;
   }
+  const base = `/api/admin/agents/${m.id}`;
+  return (
+    <li className={`dash-card ${m.active ? "" : "opacity-75"}`}>
+      <div className="flex items-start gap-3.5">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-100 font-semibold text-brand-800">{m.name[0]?.toUpperCase()}</span>
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-semibold text-ink-900">
+            {m.name}
+            <span className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${m.role === "support" ? "bg-signal-100 text-signal-600" : "bg-brand-100 text-brand-700"}`}>
+              {m.role === "support" ? "Support" : "Agent"}
+            </span>
+            {m.active ? null : <span className="rounded-full bg-ink-100 px-2.5 py-0.5 text-sm font-medium text-ink-600">Access off</span>}
+          </p>
+          <p className="truncate text-[0.95rem]">
+            <a href={`mailto:${m.email}`} className="hover:text-brand-700">
+              {m.email}
+            </a>
+          </p>
+          {m.phone ? <p className="text-sm text-ink-500">{m.phone}</p> : null}
+        </div>
+      </div>
+      <p className="mt-4 border-t border-ink-100 pt-4 text-[0.95rem]">
+        {m.role === "support"
+          ? SUPPORT_PERMISSIONS.filter((p) => m.permissions.includes(p.id))
+              .map((p) => p.label)
+              .join(". ") || "No access yet"
+          : m.totalCount
+            ? `${m.inProgressCount} open, ${m.resolvedCount} resolved of ${m.totalCount} cases (${m.successRate}%)`
+            : "No cases yet"}
+      </p>
 
-  async function deleteAgent(id: string) {
-    setDeletingId(id);
-    try {
-      await fetch(`/api/admin/agents/${id}`, { method: "DELETE" });
-      await load();
-    } finally {
-      setDeletingId(null);
-      setConfirmDeleteId(null);
-    }
-  }
+      {panel === "access" ? (
+        <div className="mt-5 space-y-4">
+          <PermissionPicker value={permissions} onChange={setPermissions} />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={busy || !permissions.length}
+              className="btn btn-primary btn-sm"
+              onClick={async () => {
+                if (await act(base, "PATCH", { permissions })) {
+                  setPanel(null);
+                  onChanged();
+                }
+              }}
+            >
+              {busy ? "Saving…" : "Save access"}
+            </button>
+            <button type="button" onClick={() => setPanel(null)} className="btn btn-quiet btn-sm">
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : panel === "remove" ? (
+        <div className="mt-5 space-y-3">
+          <p className="text-ink-900">
+            Remove {m.name}?{m.inProgressCount ? ` Their ${m.inProgressCount} open case${m.inProgressCount === 1 ? " goes" : "s go"} to another agent.` : ""}
+          </p>
+          <div className="flex gap-2">
+            <button type="button" disabled={busy} className="btn btn-danger btn-sm" onClick={async () => (await act(base, "DELETE")) && onChanged()}>
+              {busy ? "Removing…" : "Remove"}
+            </button>
+            <button type="button" onClick={() => setPanel(null)} className="btn btn-quiet btn-sm">
+              Keep
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {m.role === "support" ? (
+            <button type="button" className="btn btn-quiet btn-sm" onClick={() => setPanel("access")}>
+              Change access
+            </button>
+          ) : null}
+          <button type="button" disabled={busy} className="btn btn-quiet btn-sm" onClick={async () => (await act(base, "PATCH", { active: !m.active })) && onChanged()}>
+            {m.active ? "Turn access off" : "Turn access on"}
+          </button>
+          {m.active ? (
+            <button
+              type="button"
+              disabled={busy}
+              className="btn btn-quiet btn-sm"
+              onClick={async () => {
+                const d = await act(`${base}/invite`, "POST");
+                if (d) onInvite({ name: m.name, link: d.inviteLink, emailed: d.emailed, existing: false });
+              }}
+            >
+              New password link
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-quiet btn-sm !text-risk-high" onClick={() => setPanel("remove")}>
+            Remove
+          </button>
+        </div>
+      )}
+      {error ? (
+        <div className="mt-4">
+          <Notice tone="bad">{error}</Notice>
+        </div>
+      ) : null}
+    </li>
+  );
+}
 
-  async function toggleActive(agent: Agent) {
-    setTogglingId(agent.id);
-    try {
-      const res = await fetch(`/api/admin/agents/${agent.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ active: !agent.active }),
-      });
-      if (res.ok) {
-        setAgents((prev) =>
-          Array.isArray(prev) ? prev.map((a) => (a.id === agent.id ? { ...a, active: !a.active } : a)) : prev
-        );
-      }
-    } finally {
-      setTogglingId(null);
-    }
-  }
+export default function TeamPage() {
+  const [team, setTeam] = useState<Member[] | null | "failed">(null);
+  const [adding, setAdding] = useState(false);
+  const [invite, setInvite] = useState<Invite | null>(null);
 
-  if (agents === "unauthorized") {
-    return <p className="text-sm text-ink-500">You don&apos;t have access to this page.</p>;
-  }
+  const load = useCallback(async () => {
+    const r = await call("/api/admin/agents", "GET");
+    setTeam(r.ok ? r.data.agents : "failed");
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+  const showInvite = (i: Invite) => {
+    setInvite(i);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">Agents</h1>
-          <p className="mt-1 text-sm text-ink-500">Your team — add agents and see who&apos;s handling what.</p>
+          <h1 className="dash-title">Team and access</h1>
+          <p className="mt-1 text-ink-600">Add people, choose what they can see, and switch access off in one tap.</p>
         </div>
-        <button
-          onClick={() => setShowForm((v) => !v)}
-          className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          {showForm ? "Cancel" : "+ Add Agent"}
-        </button>
-      </div>
-
-      {showForm ? (
-        <form
-          onSubmit={handleAddAgent}
-          className="mt-4 rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm"
-        >
-          {error ? <p className="mb-4 rounded-lg bg-risk-high-bg px-3 py-2 text-sm text-risk-high">{error}</p> : null}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <label className="text-xs font-semibold text-ink-500">Full name</label>
-              <input
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="mt-1 w-full rounded-lg border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500"
-                placeholder="e.g. Ifeoma Chukwu"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-ink-500">Email</label>
-              <input
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                className="mt-1 w-full rounded-lg border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500"
-                placeholder="agent@example.com"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-ink-500">Phone</label>
-              <input
-                value={form.phone}
-                onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                className="mt-1 w-full rounded-lg border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500"
-                placeholder="+234…"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-ink-500">Password</label>
-              <div className="relative mt-1">
-                <input
-                  type={showPw ? "text" : "password"}
-                  value={form.password}
-                  onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                  className="w-full rounded-lg border border-ink-200 px-3 py-2 pr-10 text-sm outline-none focus:border-brand-500"
-                  placeholder="Min. 8 characters"
-                  autoComplete="new-password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPw((v) => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700"
-                  aria-label={showPw ? "Hide password" : "Show password"}
-                >
-                  {showPw ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                      <path d="M3 3l18 18M10.5 10.7A3 3 0 0 0 13.3 13.5M6.5 6.6C4.6 7.9 3 10 3 12c0 0 3 7 9 7a9.5 9.5 0 0 0 5.4-1.6M9 3.5A9.4 9.4 0 0 1 12 3c6 0 9 7 9 7a14 14 0 0 1-2.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  ) : (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                      <path d="M3 12s3-7 9-7 9 7 9 7-3 7-9 7-9-7-9-7Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
-                      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.5"/>
-                    </svg>
-                  )}
-                </button>
-              </div>
-              <p className="mt-1 text-[11px] text-ink-400">Share this with the agent privately.</p>
-            </div>
-          </div>
-          <button
-            type="submit"
-            disabled={saving}
-            className="mt-4 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-          >
-            {saving ? "Adding…" : "Add agent"}
+        {adding ? null : (
+          <button type="button" onClick={() => setAdding(true)} className="btn btn-primary">
+            <Icon name="userPlus" className="h-4.5 w-4.5" />
+            Add someone
           </button>
-        </form>
+        )}
+      </div>
+      {invite ? <InviteBox key={invite.link} invite={invite} onClose={() => setInvite(null)} /> : null}
+      {adding ? (
+        <AddMember
+          onCancel={() => setAdding(false)}
+          onDone={(i) => {
+            setAdding(false);
+            showInvite(i);
+            void load();
+          }}
+        />
       ) : null}
-
-      <div className="mt-6 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">
-              <tr>
-                <th className="px-5 py-3 font-medium">Agent</th>
-                <th className="px-5 py-3 font-medium">Contact</th>
-                <th className="px-5 py-3 font-medium">Resolved</th>
-                <th className="px-5 py-3 font-medium">In Progress</th>
-                <th className="px-5 py-3 font-medium">Success Rate</th>
-                <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 font-medium"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {agents === "loading" ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-ink-400">
-                    <BrandLoader size="inline" label="Loading…" />
-                  </td>
-                </tr>
-              ) : agents.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-ink-400">
-                    No agents yet — add your first one above.
-                  </td>
-                </tr>
-              ) : (
-                agents.map((a) => (
-                  <tr key={a.id} className="border-b border-ink-50 last:border-b-0">
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
-                          {a.name[0]?.toUpperCase()}
-                        </span>
-                        <span className="font-medium text-ink-900">{a.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 text-ink-500">
-                      <a href={`mailto:${a.email}`} className="hover:text-brand-600">
-                        {a.email}
-                      </a>
-                      {a.phone ? <p className="text-xs text-ink-400">{a.phone}</p> : null}
-                    </td>
-                    <td className="px-5 py-3.5 text-ink-600">{a.resolvedCount}</td>
-                    <td className="px-5 py-3.5 text-ink-600">{a.inProgressCount}</td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-9 text-xs font-semibold text-ink-700">{a.successRate}%</span>
-                        <span className="h-1.5 w-20 overflow-hidden rounded-full bg-ink-100">
-                          <span
-                            className="block h-full rounded-full"
-                            style={{ width: `${a.successRate}%`, backgroundColor: "var(--color-accent-green)" }}
-                          />
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <button
-                        onClick={() => toggleActive(a)}
-                        disabled={togglingId === a.id}
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold disabled:opacity-50 ${
-                          a.active ? "bg-risk-low-bg text-risk-low" : "bg-ink-100 text-ink-500"
-                        }`}
-                      >
-                        {a.active ? "Active" : "Inactive"}
-                      </button>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      {confirmDeleteId === a.id ? (
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-ink-500">
-                            {a.inProgressCount > 0
-                              ? `${a.inProgressCount} case${a.inProgressCount > 1 ? "s" : ""} will be reassigned.`
-                              : "Are you sure?"}
-                          </span>
-                          <button
-                            onClick={() => deleteAgent(a.id)}
-                            disabled={deletingId === a.id}
-                            className="rounded-lg bg-risk-high px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50"
-                          >
-                            {deletingId === a.id ? "Deleting…" : "Confirm"}
-                          </button>
-                          <button
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="text-xs text-ink-400 hover:text-ink-700"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setConfirmDeleteId(a.id)}
-                          className="rounded-lg px-2.5 py-1 text-xs font-semibold text-risk-high hover:bg-risk-high-bg"
-                        >
-                          Delete
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+      <div className="mt-6">
+        {team === null ? <BrandLoader label="Loading the team…" /> : null}
+        {team === "failed" ? <Notice tone="bad">Couldn&apos;t load the team. Reload the page.</Notice> : null}
+        {Array.isArray(team) ? (
+          team.length ? (
+            <ul className="grid gap-4 xl:grid-cols-2 xl:items-start">
+              {team.map((m) => (
+                <MemberCard key={`${m.id}${m.active}${m.permissions.join()}`} m={m} onChanged={load} onInvite={showInvite} />
+              ))}
+            </ul>
+          ) : (
+            <p className="dash-card py-10 text-center text-ink-600">It&apos;s just you for now.</p>
+          )
+        ) : null}
       </div>
     </div>
   );

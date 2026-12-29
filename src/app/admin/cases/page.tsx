@@ -124,8 +124,8 @@ export default function AdminCasesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">
-        {isAgent ? "My Cases" : "Recovery Requests"}
+      <h1 className="dash-title">
+        {isAgent ? "My Cases" : "Recovery cases"}
       </h1>
       <p className="mt-1 text-sm text-ink-500">
         {isAgent
@@ -136,28 +136,28 @@ export default function AdminCasesPage() {
       {cases === "loading" ? (
         <BrandLoader label="Loading…" />
       ) : cases.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-ink-100 bg-surface p-10 text-center shadow-sm">
+        <div className="mt-8 rounded-[1.25rem] border border-ink-100 bg-surface p-10 text-center ">
           <p className="text-sm text-ink-400">No cases yet.</p>
         </div>
       ) : (
         <div className="mt-8 space-y-4">
           {cases.map((c) => (
-            <div key={c.id} className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
+            <div key={c.id} className="rounded-[1.25rem] border border-ink-100 bg-surface p-6 ">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold text-brand-600">
+                    <span className="text-xs font-semibold text-brand-600">
                       Case #{c.id.slice(0, 8).toUpperCase()}
                     </span>
                     <PaymentStatusBadge payment={c.payment} />
                     {c.cancelledAt ? (
-                      <span className="ms-dark rounded-full bg-ink-800 px-2.5 py-1 text-[11px] font-semibold text-white">Cancelled</span>
+                      <span className="ms-dark rounded-full bg-ink-800 px-2.5 py-1 text-xs font-semibold text-white">Cancelled</span>
                     ) : c.cancellationRequestedAt ? (
-                      <span className="rounded-full bg-risk-medium-bg px-2.5 py-1 text-[11px] font-semibold text-risk-medium">Cancellation requested</span>
+                      <span className="rounded-full bg-risk-medium-bg px-2.5 py-1 text-xs font-semibold text-risk-medium">Cancellation requested</span>
                     ) : null}
                   </div>
                   <Link href={`/admin/cases/${c.id}`} className="mt-1 block text-sm font-semibold text-ink-900 hover:text-brand-700">
-                    {c.title} <span className="text-xs font-semibold text-brand-600">· Open case →</span>
+                    {c.title} <span className="text-xs font-semibold text-brand-600">· Open case</span>
                   </Link>
                   <p className="mt-0.5 text-xs text-ink-500">
                     {c.platform} · {c.accountHandle}
@@ -181,14 +181,14 @@ export default function AdminCasesPage() {
                         alt="Error screenshot"
                         className="h-20 w-32 rounded-lg border border-ink-200 object-cover shadow-sm hover:opacity-80 transition-opacity"
                       />
-                      <p className="mt-1 text-[10px] font-medium text-brand-600">View screenshot →</p>
+                      <p className="mt-1 text-xs font-medium text-brand-600">View screenshot</p>
                     </a>
                   )}
                 </div>
                 <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-end">
                   {!isAgent && (
                     <div className="flex flex-col items-start gap-1">
-                      <label className="text-[10px] font-semibold uppercase tracking-wide text-ink-400">Agent</label>
+                      <label className="text-xs font-semibold text-ink-500">Agent</label>
                       <select
                         value=""
                         disabled={busyId === c.id}
@@ -208,7 +208,7 @@ export default function AdminCasesPage() {
                     </div>
                   )}
                   <div className="flex flex-col items-start gap-1">
-                    <label className="text-[10px] font-semibold uppercase tracking-wide text-ink-400">Stage</label>
+                    <label className="text-xs font-semibold text-ink-500">Stage</label>
                     {/* Only valid next steps; admins correct other stages (with a
                         reason) from the case page. */}
                     <select

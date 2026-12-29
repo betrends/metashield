@@ -1,110 +1,66 @@
-// Edits one agent — name/email/phone, or toggling active (an inactive
-// agent stops being picked for new cases but keeps their case history
-// and existing assignments). Gated to ADMIN_EMAIL.
+// Edits or removes one team member. Turning someone off, or changing what
+// they may do, takes effect on their very next click. Admin only.
 
 import { NextResponse } from "next/server";
-import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
-
-async function requireAdmin() {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!user || !adminEmail || user.email !== adminEmail) {
-    return null;
-  }
-  return user;
-}
+import { createAdminClient } from "@/lib/supabase/server";
+import { denied, requireStaff } from "@/lib/admin/auth";
+import { cleanPermissions } from "@/lib/admin/permissions";
+import { availableAgents } from "@/lib/server/agents";
+import { logActivity } from "@/lib/server/audit";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const admin = await requireAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("admin");
+  if (!role) return denied();
   const { id } = await params;
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
 
-  let body: { name?: unknown; email?: unknown; phone?: unknown; active?: unknown };
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+  const update: Record<string, string | boolean | string[] | null> = {};
+  if (typeof body?.name === "string" && body.name.trim()) update.name = body.name.trim().slice(0, 100);
+  if (typeof body?.phone === "string") update.phone = body.phone.trim().slice(0, 40) || null;
+  if (typeof body?.active === "boolean") update.active = body.active;
+  if (Array.isArray(body?.permissions)) {
+    const permissions = cleanPermissions(body.permissions);
+    if (!permissions.length) return NextResponse.json({ error: "invalid", message: "Tick at least one thing they can do." }, { status: 400 });
+    update.permissions = permissions;
   }
+  if (!Object.keys(update).length) return NextResponse.json({ error: "no_fields" }, { status: 400 });
 
-  const update: Record<string, string | boolean | null> = {};
-  if (typeof body.name === "string" && body.name.trim()) update.name = body.name.trim();
-  if (typeof body.email === "string" && body.email.trim()) update.email = body.email.trim();
-  if (typeof body.phone === "string") update.phone = body.phone.trim() || null;
-  if (typeof body.active === "boolean") update.active = body.active;
-
-  if (Object.keys(update).length === 0) {
-    return NextResponse.json({ error: "no_fields" }, { status: 400 });
-  }
-
-  const adminClient = createAdminClient();
-  const { data, error } = await adminClient
-    .from("agents")
-    .update(update)
-    .eq("id", id)
-    .select("id, name, email, phone, active, created_at")
-    .single();
-
+  const admin = createAdminClient();
+  const { data, error } = await admin.from("agents").update(update).eq("id", id).select("id, name").maybeSingle();
   if (error || !data) {
-    console.error("Failed to update agent:", error);
-    return NextResponse.json({ error: "update_failed" }, { status: 500 });
+    console.error("Failed to update team member:", error);
+    return NextResponse.json({ error: "update_failed", message: "Couldn't save. Please try again." }, { status: 500 });
   }
-
-  return NextResponse.json({ agent: data });
+  await logActivity(admin, role, { action: "team.updated", targetType: "team", targetId: id, detail: { name: data.name, ...update } });
+  return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const admin = await requireAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("admin");
+  if (!role) return denied();
   const { id } = await params;
-  const adminClient = createAdminClient();
+  const admin = createAdminClient();
+  const { data: person } = await admin.from("agents").select("name, email").eq("id", id).maybeSingle();
+  if (!person) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
-  // Find all non-resolved cases assigned to this agent
-  const { data: cases } = await adminClient
-    .from("cases")
-    .select("id")
-    .eq("agent_id", id)
-    .neq("stage", "Resolved");
-
-  if (cases && cases.length > 0) {
-    // Find other active agents to reassign to
-    const { data: others } = await adminClient
-      .from("agents")
-      .select("id")
-      .eq("active", true)
-      .neq("id", id);
-
-    if (others && others.length > 0) {
-      // Round-robin reassign across remaining agents
-      await Promise.all(
-        cases.map((c, i) =>
-          adminClient
-            .from("cases")
-            .update({ agent_id: others[i % others.length].id })
-            .eq("id", c.id)
-        )
-      );
-    } else {
-      // No other agents — unassign
-      await adminClient
+  // Hand their open cases to the other agents, or leave them unassigned.
+  const { data: open } = await admin.from("cases").select("id").eq("agent_id", id).neq("stage", "Resolved");
+  const others = (await availableAgents(admin)).filter((a) => a.id !== id);
+  await Promise.all(
+    (open ?? []).map((c, i) => {
+      const next = others.length ? others[i % others.length] : null;
+      return admin
         .from("cases")
-        .update({ agent_id: null })
-        .eq("agent_id", id);
-    }
-  }
+        .update({ agent_id: next?.id ?? null, agent_name: next?.name ?? null, agent_phone: next?.phone ?? null, agent_email: next?.email ?? null })
+        .eq("id", c.id);
+    }),
+  );
 
-  // Delete the agent row
-  const { error } = await adminClient.from("agents").delete().eq("id", id);
+  const { error } = await admin.from("agents").delete().eq("id", id);
   if (error) {
-    console.error("Failed to delete agent:", error);
+    console.error("Failed to remove team member:", error);
     return NextResponse.json({ error: "delete_failed" }, { status: 500 });
   }
-
+  await logActivity(admin, role, { action: "team.removed", targetType: "team", targetId: id, detail: { ...person, casesMoved: open?.length ?? 0 } });
   return NextResponse.json({ ok: true });
 }

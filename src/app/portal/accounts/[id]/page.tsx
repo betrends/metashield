@@ -73,7 +73,7 @@ export default function PortalAccountDetailPage() {
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">{displayHandle(account.platform, account.handle)}</h1>
+          <h1 className="dash-title">{displayHandle(account.platform, account.handle)}</h1>
           <p className="mt-1 text-sm text-ink-500">
             {account.platform}
             {profileUrl(account.platform, account.handle) ? (
@@ -109,7 +109,7 @@ export default function PortalAccountDetailPage() {
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         {/* Overall score */}
         <Card className="flex flex-col items-center justify-center text-center">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">
+          <p className="text-xs font-semibold text-ink-500">
             Account health
           </p>
           <p className="mt-3 text-5xl font-semibold text-ink-900">
@@ -125,7 +125,7 @@ export default function PortalAccountDetailPage() {
 
         {/* Category breakdown */}
         <Card className="lg:col-span-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">
+          <p className="text-xs font-semibold text-ink-500">
             Category breakdown
           </p>
           {account.categories ? (

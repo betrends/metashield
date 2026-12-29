@@ -1,11 +1,11 @@
 // The signed-in client's "Protected by MetaShield" badge for one of their
-// protected accounts: GET ?account=<id>&format=square|story → PNG.
+// protected accounts: GET ?account=<id>&format=square|story&look=sky|midnight → PNG.
 // Only for accounts their package covers. &download=1 saves it as a file.
 
 import { NextResponse } from "next/server";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { coveredAccountIds } from "@/lib/portal/account-limits";
-import { renderBadge, type BadgeFormat } from "@/lib/server/badge";
+import { renderBadge, type BadgeFormat, type BadgeLook } from "@/lib/server/badge";
 import { displayHandle } from "@/lib/portal/profile-links";
 
 export async function GET(request: Request) {
@@ -18,6 +18,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const accountId = url.searchParams.get("account") ?? "";
   const format: BadgeFormat = url.searchParams.get("format") === "story" ? "story" : "square";
+  const look: BadgeLook = url.searchParams.get("look") === "midnight" ? "midnight" : "sky";
 
   const admin = createAdminClient();
   const [{ data: accounts }, { data: sub }] = await Promise.all([
@@ -43,12 +44,13 @@ export async function GET(request: Request) {
     platform: String(account.platform),
     since,
     format,
+    look,
   });
   const headers = new Headers(image.headers);
   headers.set("Cache-Control", "private, max-age=3600");
   if (url.searchParams.get("download") === "1") {
     const slug = String(account.handle).replace(/[^a-z0-9._-]+/gi, "").slice(0, 40) || "account";
-    headers.set("Content-Disposition", `attachment; filename="metashield-protected-${slug}-${format}.png"`);
+    headers.set("Content-Disposition", `attachment; filename="metashield-protected-${slug}-${look}-${format}.png"`);
   }
   return new Response(image.body, { status: 200, headers });
 }

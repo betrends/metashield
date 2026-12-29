@@ -1,8 +1,7 @@
 import { getT } from "@/lib/i18n/server";
 import type { Metadata } from "next";
-import { Section, Eyebrow } from "@/components/ui/Section";
-import { Container } from "@/components/ui/Container";
-import { brandName, contact } from "@/lib/site-config";
+import { LegalPage } from "@/components/site/LegalPage";
+import { brandName } from "@/lib/site-config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -119,34 +118,12 @@ If you are unsatisfied with our response, you have the right to lodge a complain
 export default async function PrivacyPage() {
   const t = await getT();
   return (
-    <>
-      <section className="bg-brand-glow">
-        <Container className="py-16 sm:py-20">
-          <div className="max-w-2xl">
-            <Eyebrow>{t("Privacy Policy")}</Eyebrow>
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink-900 text-balance">{t("Your information, handled carefully.")}</h1>
-            <p className="mt-4 text-sm text-ink-500">{t("Last updated: 21 September 2026  ·  Effective: 21 September 2026")}</p>
-            <p className="mt-3 text-sm text-ink-600">{t("This policy explains how")}{" "}{brandName}{" "}{t("collects, uses, and protects your personal information in accordance with the Nigeria Data Protection Act 2023 (NDPA) and the Nigeria Data Protection Regulation (NDPR).")}</p>
-          </div>
-        </Container>
-      </section>
-
-      <Section className="pb-24">
-        <div className="max-w-2xl space-y-10">
-          {sections.map((s) => (
-            <div key={s.heading}>
-              <h2 className="text-base font-semibold text-ink-900">{t(s.heading)}</h2>
-              <div className="mt-2 space-y-2">
-                {s.body.split("\n\n").map((para, i) => (
-                  <p key={i} className="text-sm leading-relaxed text-ink-600 whitespace-pre-line">
-                    {t(para, { brand: brandName, email: contact.email })}
-                  </p>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-    </>
+    <LegalPage
+      t={t}
+      title={t("Your information, handled carefully.")}
+      updated={t("Last updated: 21 September 2026  ·  Effective: 21 September 2026")}
+      intro={<>What {brandName} collects, why, and how you stay in control of it.</>}
+      sections={sections}
+    />
   );
 }

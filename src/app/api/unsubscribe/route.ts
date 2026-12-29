@@ -10,7 +10,7 @@ function page(title: string, text: string, status = 200) {
     `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
 <body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:64px auto;padding:0 16px;color:#1e293b">
 <h1 style="font-size:20px">${title}</h1><p style="color:#475569;line-height:1.6">${text}</p>
-<p><a href="/" style="color:#6d28d9">Back to MetaShield</a></p></body></html>`,
+<p><a href="/" style="color:#0c5c9e">Back to MetaShield</a></p></body></html>`,
     { status, headers: { "content-type": "text/html; charset=utf-8" } }
   );
 }

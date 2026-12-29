@@ -609,7 +609,7 @@ export function HealthCheckWizard() {
               <p className="mt-3 text-base font-bold text-ink-900">{t("This account needs protection — now")}</p>
               <p className="mt-1.5 mx-auto max-w-[17rem] text-xs text-ink-500">{t("Serious risk factors were found. With a MetaShield package we watch this account every month — and if it's ever hacked or suspended, we recover it at no extra cost.")}</p>
               <div className="mt-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-risk-low-bg px-3 py-1 text-xs font-bold text-risk-low ring-1 ring-risk-low/30">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6 9 17l-5-5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
                 {t("Account recovery at no extra cost")}
               </span>
