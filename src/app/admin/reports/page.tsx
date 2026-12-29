@@ -37,29 +37,29 @@ export default function AdminReportsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">Reports</h1>
+      <h1 className="dash-title">Reports</h1>
       <p className="mt-1 text-sm text-ink-500">Requests and revenue over the last 6 months.</p>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Total Requests (all time)</p>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+        <div className="rounded-[1.25rem] border border-ink-100 bg-surface p-5 ">
+          <p className="text-xs font-semibold text-ink-500">Requests, all time</p>
           <p className="mt-2 text-2xl font-semibold text-ink-900">{data.totals.totalRequests}</p>
         </div>
-        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Total Revenue (all time)</p>
+        <div className="rounded-[1.25rem] border border-ink-100 bg-surface p-5 ">
+          <p className="text-xs font-semibold text-ink-500">Revenue, all time</p>
           <p className="mt-2 text-2xl font-semibold text-ink-900">{formatNaira(data.totals.totalRevenueKobo)}</p>
         </div>
       </div>
 
       {/* Monthly bar chart */}
-      <div className="mt-6 rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
-        <h2 className="text-base font-semibold text-ink-900">Requests by Month</h2>
-        <div className="mt-6 flex items-end gap-4" style={{ height: 160 }}>
+      <div className="mt-6 rounded-[1.25rem] border border-ink-100 bg-surface p-6 ">
+        <h2 className="text-base font-semibold text-ink-900">Requests by month</h2>
+        <div className="mt-6 flex h-52 gap-2 sm:gap-4">
           {data.months.map((m) => (
             <div key={m.key} className="flex flex-1 flex-col items-center gap-2">
-              <div className="flex h-full w-full items-end">
+              <div className="flex min-h-0 w-full flex-1 items-end justify-center border-b border-ink-200">
                 <div
-                  className="w-full rounded-t-md bg-brand-500"
+                  className="w-full max-w-12 rounded-t bg-chart-1"
                   style={{ height: `${Math.max((m.requests / maxMonthRequests) * 100, m.requests > 0 ? 6 : 0)}%` }}
                   title={`${m.requests} requests`}
                 />
@@ -72,14 +72,14 @@ export default function AdminReportsPage() {
       </div>
 
       {/* Monthly revenue table */}
-      <div className="mt-6 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
+      <div className="mt-6 overflow-hidden rounded-[1.25rem] border border-ink-100 bg-surface ">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">
+            <thead className="border-b border-ink-100 text-xs text-ink-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Month</th>
                 <th className="px-5 py-3 font-medium">Requests</th>
-                <th className="px-5 py-3 font-medium">Confirmed Revenue</th>
+                <th className="px-5 py-3 font-medium">Confirmed revenue</th>
               </tr>
             </thead>
             <tbody>
@@ -96,7 +96,7 @@ export default function AdminReportsPage() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
+        <div className="overflow-hidden rounded-[1.25rem] border border-ink-100 bg-surface ">
           <h2 className="px-5 pt-5 text-base font-semibold text-ink-900">By Platform</h2>
           <table className="mt-3 w-full text-left text-sm">
             <tbody>
@@ -115,7 +115,7 @@ export default function AdminReportsPage() {
             </tbody>
           </table>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
+        <div className="overflow-hidden rounded-[1.25rem] border border-ink-100 bg-surface ">
           <h2 className="px-5 pt-5 text-base font-semibold text-ink-900">By Issue Type</h2>
           <table className="mt-3 w-full text-left text-sm">
             <tbody>

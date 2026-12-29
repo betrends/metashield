@@ -86,22 +86,22 @@ export function PackagePaymentsHistory() {
   return (
     <div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">This month</p>
+        <div className="rounded-[1.25rem] border border-ink-100 bg-surface p-5 ">
+          <p className="text-xs font-semibold text-ink-500">This month</p>
           <p className="mt-2 text-2xl font-semibold text-ink-900">{naira(totals.monthKobo)}</p>
           <p className="mt-1 text-xs text-ink-500">
             {totals.monthCount} payment{totals.monthCount === 1 ? "" : "s"}
           </p>
         </div>
-        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">All time</p>
+        <div className="rounded-[1.25rem] border border-ink-100 bg-surface p-5 ">
+          <p className="text-xs font-semibold text-ink-500">All time</p>
           <p className="mt-2 text-2xl font-semibold text-ink-900">{naira(totals.allKobo)}</p>
           <p className="mt-1 text-xs text-ink-500">
             {paid.length} payment{paid.length === 1 ? "" : "s"}
           </p>
         </div>
-        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">How they paid</p>
+        <div className="rounded-[1.25rem] border border-ink-100 bg-surface p-5 ">
+          <p className="text-xs font-semibold text-ink-500">How they paid</p>
           <div className="mt-2 space-y-1 text-sm">
             <div className="flex justify-between">
               <span className="text-ink-600">Paid online (Paystack / Korapay)</span>
@@ -127,17 +127,17 @@ export function PackagePaymentsHistory() {
             key={key}
             type="button"
             onClick={() => setFilter(key)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium ${filter === key ? "bg-brand-600 text-white" : "text-ink-500 hover:bg-ink-50"}`}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium ${filter === key ? "bg-brand-400 text-on-brand" : "text-ink-500 hover:bg-ink-50"}`}
           >
             {label}
           </button>
         ))}
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
+      <div className="mt-4 overflow-hidden rounded-[1.25rem] border border-ink-100 bg-surface ">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">
+            <thead className="border-b border-ink-100 text-xs text-ink-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Date</th>
                 <th className="px-5 py-3 font-medium">Client</th>
@@ -179,7 +179,7 @@ export function PackagePaymentsHistory() {
                     <td className="px-5 py-3.5">
                       {p.method === "admin" ? (
                         <>
-                          <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                          <span className="rounded-full bg-risk-medium-bg px-2.5 py-1 text-xs font-semibold text-risk-medium">
                             Switched on by admin
                           </span>
                           <p className="mt-1.5 text-xs text-ink-500">

@@ -29,8 +29,8 @@ export function ProtectedCount() {
       {count !== null ? (
         <p className="flex items-center gap-2 text-sm text-ink-600">
           <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full motion-reduce:hidden bg-emerald-400 opacity-60" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full motion-reduce:hidden bg-brand-400 opacity-60" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand-500" />
           </span>
           <span>
             <strong className="font-semibold text-ink-900">{count.toLocaleString("en-NG")}</strong>{" "}

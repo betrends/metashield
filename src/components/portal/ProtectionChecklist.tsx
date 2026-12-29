@@ -5,6 +5,7 @@
 // with a package. Lives on its own page (Protection checklist in the
 // sidebar); the dashboard shows the progress.
 
+import { Icon } from "@/components/site/Icon";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
@@ -99,7 +100,7 @@ export function ProtectionChecklist() {
             <div key={step.ig} className={`flex flex-col gap-3 px-4 py-4 transition-colors sm:px-5 sm:flex-row sm:items-center sm:justify-between ${done ? "bg-risk-low-bg/40" : ""}`}>
               <div className="flex items-start gap-3">
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white transition-colors ${done ? "bg-risk-low" : "bg-brand-600"}`}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-on-brand transition-colors ${done ? "bg-risk-low" : "bg-brand-400"}`}
                 >
                   {done ? (
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -111,7 +112,8 @@ export function ProtectionChecklist() {
                 </span>
                 <div>
                   <p className="text-sm font-semibold text-ink-900">
-                    <span aria-hidden="true">{step.icon}</span> {step.title}
+                    <Icon name={step.icon} className="mr-1.5 inline h-4.5 w-4.5 align-[-0.2em] text-brand-600" />
+                    {step.title}
                   </p>
                   <p className="mt-0.5 text-xs text-ink-500">{step.how}</p>
                 </div>
@@ -134,8 +136,8 @@ export function ProtectionChecklist() {
                   aria-pressed={done}
                   className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60 sm:px-3.5 ${
                     done
-                      ? "bg-risk-low text-white hover:bg-risk-low/90"
-                      : "bg-brand-600 text-white hover:opacity-90"
+                      ? "bg-risk-low text-on-brand hover:bg-risk-low/90"
+                      : "bg-brand-400 text-on-brand hover:opacity-90"
                   }`}
                 >
                   {done ? "Done ✓" : "Mark as done"}

@@ -1,237 +1,127 @@
-import { getT } from "@/lib/i18n/server";
 import type { Metadata } from "next";
-import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Section, SectionHeading, Eyebrow } from "@/components/ui/Section";
-import { Container } from "@/components/ui/Container";
-import { recoveryWhatsappUrl } from "@/lib/site-config";
+import { getT } from "@/lib/i18n/server";
+import { CaseCard } from "@/components/site/CaseCard";
+import { EmergencyBand } from "@/components/site/EmergencyBand";
+import { Icon, type IconName } from "@/components/site/Icon";
+import { Action, Band, Heading, PageHero, PointList } from "@/components/site/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: t("How It Works"),
-    description: t(
-      "MetaShield protects your Instagram, Facebook and ad accounts — and if something goes wrong, we handle the recovery with you on WhatsApp."
-    ),
+    description:
+      "MetaShield protects your Instagram, Facebook and ad accounts. If something goes wrong, we handle the recovery with you on WhatsApp.",
   };
 }
 
-// MetaShield is protection-first. Recovery is still included in packages,
-// but it is handled on WhatsApp — the website no longer takes recovery cases.
-const protectionSteps = [
-  {
-    title: "Pick a package",
-    description: "Watch, Elite or Business, from ₦10,000/month (≈ $7). Account recovery is included.",
-    icon: "📦",
-    color: "bg-blue-100 text-blue-700",
-  },
-  {
-    title: "Do your protection checklist",
-    description:
-      "After you subscribe, we send you the must-do steps to secure your account.",
-    icon: "✅",
-    color: "bg-green-100 text-green-700",
-  },
-  {
-    title: "Regular security checks",
-    description: "We check your account security and help you fix weak spots before they become a problem.",
-    icon: "🔍",
-    color: "bg-amber-100 text-amber-700",
-  },
-  {
-    title: "Recovery included",
-    description:
-      "If your account is ever hacked or suspended, recovery covered by your plan comes at no extra cost. Accounts that are already disabled aren't included.",
-    icon: "🛡️",
-    color: "bg-brand-100 text-brand-700",
-  },
+const stages: { stage: string; description: string; icon: IconName }[] = [
+  { stage: "New Lead", description: "You submit a case or complete the eligibility checker.", icon: "chat" },
+  { stage: "Assessment Pending", description: "Our team reviews the details you've provided.", icon: "search" },
+  { stage: "Payment Pending", description: "Once assessed, you'll receive a quote and next steps.", icon: "card" },
+  { stage: "Documents Required", description: "We request any evidence or documentation needed.", icon: "file" },
+  { stage: "Under Review", description: "Your case and documents are reviewed against platform requirements.", icon: "policy" },
+  { stage: "Recovery Process", description: "We prepare and submit your appeal or recovery request.", icon: "shield" },
+  { stage: "Awaiting Platform Response", description: "We monitor for a response and follow up where needed.", icon: "clock" },
+  { stage: "Resolved / Unresolved", description: "You're notified of the outcome, with next steps either way.", icon: "check" },
 ];
 
-const recoverySteps = [
-  {
-    title: "Message us on WhatsApp",
-    description: "Tell us which account it is and what happened. Screenshots of any message from Meta help.",
-    icon: "💬",
-  },
-  {
-    title: "We assess your case",
-    description:
-      "We work out what went wrong and tell you the fee before anything starts. Package clients pay no recovery fee for covered accounts.",
-    icon: "🔍",
-  },
-  {
-    title: "We handle the recovery",
-    description: "We guide you through Meta's recovery and appeal process and keep you updated on WhatsApp.",
-    icon: "⚙️",
-  },
+const protection: { icon: IconName; title: string; text: string }[] = [
+  { icon: "card", title: "Pick a package", text: "From ₦10,000/month (≈ $7). Account recovery is included." },
+  { icon: "list", title: "Do your checklist", text: "We send you the must-do steps that secure your account." },
+  { icon: "search", title: "Get regular checks", text: "We check your security and help you fix weak spots early." },
+  { icon: "shield", title: "Recovery included", text: "Hacked or suspended? No extra cost on covered accounts. Accounts that are already disabled aren't included." },
 ];
 
-const protectionPreview = ["Package active", "Regular security checks", "Recovery included"];
+const features: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: "track",
+    title: "Live case tracking",
+    text: "See exactly which stage your case is at, without having to message us for an update.",
+  },
+  {
+    icon: "chat",
+    title: "Secure messaging",
+    text: "Send and receive documents, screenshots and updates in one place — no scattered chats.",
+  },
+  {
+    icon: "file",
+    title: "Document center",
+    text: "Upload evidence securely. We will never ask for your social media password.",
+  },
+];
 
 export default async function HowItWorksPage() {
   const t = await getT();
   return (
     <>
-      {/* Hero */}
-      <section className="overflow-hidden bg-gradient-to-b from-brand-50 to-surface">
-        <Container className="py-16 sm:py-20">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div className="max-w-xl">
-              <Eyebrow>{t("How It Works")}</Eyebrow>
-              <h1 className="mt-4 text-balance text-4xl font-bold tracking-tight text-ink-900 sm:text-5xl">
-                {t("Protect your account first.")}{" "}
-                <span className="text-brand-600">{t("If anything happens, we recover it.")}</span>
-              </h1>
-              <p className="mt-5 text-lg text-ink-600">
-                {t(
-                  "MetaShield keeps your Instagram, Facebook and ad accounts safe — and when something goes wrong, our team handles the recovery with you on WhatsApp."
-                )}
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href="/pricing#packages" size="lg">{t("See protection packages")}</ButtonLink>
-                <ButtonLink href={recoveryWhatsappUrl()} target="_blank" variant="outline" size="lg">
-                  {t("Start recovery")}
-                </ButtonLink>
-              </div>
-            </div>
+      <PageHero
+        title={"Protected first. Recovered if needed."}
+        lead="We lower the risk before anything goes wrong. If it still does, we handle the recovery and you can follow every step."
+        actions={
+          <>
+            <Action href="/pricing#packages" arrow>
+              See the packages
+            </Action>
+            <Action href="/recovery-eligibility" tone="quiet">
+              Start recovery
+            </Action>
+          </>
+        }
+        visual={<CaseCard t={t} />}
+      />
 
-            {/* Right — what a protected account looks like */}
-            <div className="relative">
-              <Card className="p-6 shadow-xl shadow-brand-900/5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[11px] font-semibold text-brand-700">{t("MetaShield Elite")}</p>
-                    <p className="mt-1 text-base font-semibold text-ink-900">{t("Your protection")}</p>
-                  </div>
-                  <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">
-                    {t("Protected")}
-                  </span>
-                </div>
-                <ul className="mt-6 space-y-3">
-                  {protectionPreview.map((item) => (
-                    <li key={item} className="flex items-center gap-3 text-sm font-medium text-ink-800">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path d="M20 6 9 17l-5-5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
-                      {t(item)}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-5 rounded-xl bg-brand-50 px-3 py-2.5 text-xs text-brand-800">
-                  {t("🛡️ Locked out later? Message us on WhatsApp — recovery is included in your package.")}
-                </div>
-              </Card>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* Protection steps */}
-      <Section>
-        <SectionHeading
-          eyebrow={t("Account protection")}
-          title={t("How MetaShield protects you")}
-          description={t("Four simple steps, so problems are caught early — and handled fast if they happen.")}
-          align="center"
-        />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {protectionSteps.map((item, i) => (
-            <div key={item.title} className="relative rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
-              <div className="flex items-center gap-3">
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl ${item.color}`}>
-                  {item.icon}
-                </span>
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold text-white">
-                  {i + 1}
-                </span>
-              </div>
-              <h3 className="mt-3 text-sm font-semibold text-ink-900">{t(item.title)}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-ink-500">{t(item.description)}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-10 flex justify-center">
-          <ButtonLink href="/pricing#packages" size="lg">{t("See the packages")}</ButtonLink>
-        </div>
-      </Section>
-
-      {/* Recovery on WhatsApp */}
-      <Section className="bg-ink-50/50">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <Eyebrow>{t("Already locked out?")}</Eyebrow>
-            <h2 className="mt-4 text-balance text-3xl font-bold tracking-tight text-ink-900 sm:text-4xl">
-              {t("Recovery happens on WhatsApp")}
-            </h2>
-            <p className="mt-4 text-ink-500">
-              {t("Whether you have a package or not, message us on WhatsApp and our team takes it from there.")}
-            </p>
-            <div className="mt-8 space-y-5">
-              {recoverySteps.map((step, i) => (
-                <div key={step.title} className="flex gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-xl">
-                    {step.icon}
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-ink-900">
-                      {i + 1}. {t(step.title)}
-                    </p>
-                    <p className="mt-0.5 text-sm text-ink-500">{t(step.description)}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-8">
-              <ButtonLink href={recoveryWhatsappUrl()} target="_blank" size="lg">{t("Start recovery")}</ButtonLink>
-            </div>
-          </div>
-
-          <Card className="p-7">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Z" />
-                </svg>
+      <Band>
+        <Heading title="How protection works" className="mb-12" />
+        <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {protection.map((item, i) => (
+            <li key={item.title} className="reveal border-t-2 border-brand-400 pt-6">
+              <span className="flex items-center justify-between">
+                <Icon name={item.icon} className="h-7 w-7 text-brand-600" />
+                <span className="t-num text-ink-500">{i + 1}</span>
               </span>
-              <div>
-                <p className="text-sm font-bold text-ink-900">{t("MetaShield Recovery")}</p>
-                <p className="text-xs text-ink-500">{t("WhatsApp · 0816 191 4010")}</p>
-              </div>
-            </div>
-            <div className="mt-6 space-y-3 text-sm">
-              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-[#dcf8c6] px-4 py-2.5 text-ink-800">
-                {t("Hello MetaShield, I need help recovering my Instagram account.")}
-              </p>
-              <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-surface px-4 py-2.5 text-ink-800 shadow-sm ring-1 ring-ink-100">
-                {t("Hi! Sorry about that. What happened, and do you have a screenshot of any message from Instagram?")}
-              </p>
-            </div>
-            <p className="mt-6 rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
-              {t("We will never ask for your password. Recovery isn't guaranteed — Meta makes the final decision.")}
-            </p>
-          </Card>
-        </div>
-      </Section>
+              <h3 className="t-card mt-5">{item.title}</h3>
+              <p className="mt-2 leading-relaxed">{item.text}</p>
+            </li>
+          ))}
+        </ol>
+      </Band>
 
-      {/* CTA */}
-      <Section className="pb-24">
-        <div className="ms-dark rounded-3xl bg-brand-600 px-8 py-14 text-center sm:px-16">
-          <h2 className="text-balance text-3xl font-bold text-white sm:text-4xl">{t("Ready to get started?")}</h2>
-          <p className="mx-auto mt-4 max-w-xl text-balance text-brand-100">
-            {t("Start your protection today — or message us on WhatsApp if your account is already locked.")}
-          </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/pricing#packages" size="lg" className="!bg-surface !text-brand-700 hover:!bg-brand-50">
-              {t("See protection packages")}
-            </ButtonLink>
-            <ButtonLink href={recoveryWhatsappUrl()} target="_blank" size="lg" variant="outline" className="!border-white/40 !text-white hover:!bg-white/10">
-              {t("Start recovery")}
-            </ButtonLink>
-          </div>
+      <Band tone="tint">
+        <Heading title={"If you ever need a recovery"} className="mb-14">
+          You send a short form, we save your case and carry on with you on WhatsApp. Every case moves through the same stages.
+        </Heading>
+        <ol className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {stages.map((item, i) => (
+            <li key={item.stage} className="reveal">
+              <div className="flex items-center gap-4">
+                <span
+                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${
+                    i === stages.length - 1 ? "bg-brand-400 text-on-brand" : "bg-brand-100 text-ink-900"
+                  }`}
+                >
+                  <Icon name={item.icon} className="h-6 w-6" />
+                </span>
+                <span className="h-px flex-1 bg-ink-200" />
+                <span className="t-num text-ink-400">{i + 1}</span>
+              </div>
+              <h3 className="t-card mt-5">{t(item.stage)}</h3>
+              <p className="mt-2 leading-relaxed">{t(item.description)}</p>
+            </li>
+          ))}
+        </ol>
+      </Band>
+
+      <Band>
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-8">
+          <Heading title={t("Log in instead of sending “any update?”")}>
+            {t("Every recovery case gets a running timeline so you always know what's happened and what's next — no chasing required.")}
+          </Heading>
+          <Action href="/portal/login?mode=sign-up">{t("Create Your Portal Account")}</Action>
         </div>
-      </Section>
+        <PointList items={features.map((i) => ({ ...i, title: t(i.title), text: t(i.text) }))} />
+      </Band>
+
+      <EmergencyBand t={t} />
     </>
   );
 }

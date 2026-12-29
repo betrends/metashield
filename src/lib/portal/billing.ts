@@ -37,6 +37,7 @@ export const PACKAGES_HEADLINE = "One Subscription. Account Recovery at No Extra
 export const PACKAGES_DISCLAIMER =
   "Account recovery is provided at no additional recovery service fee for eligible cases covered by your plan. Recovery, appeal approval, and restriction removal are not guaranteed. Meta makes the final decisions. All packages are subject to MetaShield's terms and conditions.";
 
+// The packages on sale.
 export const plans: Plan[] = [
   {
     id: "watch",
@@ -101,6 +102,11 @@ export const plans: Plan[] = [
     note: "Advertising budgets and third-party charges are not included.",
     covers: { instagram: true, facebook: true, ads: true },
   },
+];
+
+// No longer sold. Clients who already have one keep it, with everything it
+// covers, and can still renew it.
+export const retiredPlans: Plan[] = [
   {
     id: "annual",
     name: "MetaShield Annual Plan",
@@ -144,7 +150,7 @@ export const plans: Plan[] = [
   },
 ];
 
-export const PLAN_IDS: PlanId[] = plans.map((p) => p.id as PlanId);
+export const PLAN_IDS: PlanId[] = [...plans, ...retiredPlans].map((p) => p.id as PlanId);
 
 const legacyPlans: Plan[] = [
   { id: "basic", name: "Basic (old plan)", price: "₦50,000", priceKobo: 50_000_00, priceSuffix: "/mo", period: "month", tagline: "", description: "", features: [], covers: { instagram: false, facebook: false, ads: false } },
@@ -157,8 +163,13 @@ export function isPlanId(value: unknown): value is PlanId {
   return typeof value === "string" && (PLAN_IDS as string[]).includes(value);
 }
 
+/** Can this be bought by someone who doesn't already have it? */
+export function isOnSale(id: unknown): boolean {
+  return plans.some((p) => p.id === id);
+}
+
 export function getPlan(id: AnyPlanId | string): Plan {
-  return plans.find((p) => p.id === id) ?? legacyPlans.find((p) => p.id === id) ?? plans[0];
+  return plans.find((p) => p.id === id) ?? retiredPlans.find((p) => p.id === id) ?? legacyPlans.find((p) => p.id === id) ?? plans[0];
 }
 
 // When a package bought now runs out (null = never, for Lifetime).

@@ -7,8 +7,9 @@
 // ADMIN_EMAIL; everyone else gets 403.
 
 import { NextResponse } from "next/server";
+import { paymentProblems } from "@/lib/server/payment-problems";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { PAYMENT_COLUMNS, pickPaymentRecord } from "@/lib/portal/payments";
 
 type CaseRow = {
@@ -26,10 +27,8 @@ type CaseRow = {
 } & Record<string, unknown>;
 
 export async function GET() {
-  const role = await getAdminRole();
-  if (!role || role.type !== "admin") {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   const adminClient = createAdminClient();
   const { data, error } = await adminClient
@@ -100,5 +99,24 @@ export async function GET() {
     })
   );
 
-  return NextResponse.json({ cases });
+  // Package payments that didn't go through, with a phone number to follow up.
+  const open = (await paymentProblems(adminClient)).filter((p) => p.kind !== "receipt_rejected");
+  const { data: people } = open.length
+    ? await adminClient.from("profiles").select("id, full_name, email, phone").in("id", [...new Set(open.map((p) => p.userId))])
+    : { data: [] };
+  const byId = new Map((people ?? []).map((p) => [p.id as string, p]));
+  const problems = open.map((p) => {
+    const person = byId.get(p.userId);
+    return {
+      id: p.id,
+      kind: p.kind,
+      clientId: p.userId,
+      clientName: (person?.full_name as string) || (person?.email as string) || "A client",
+      phone: (person?.phone as string | null) ?? null,
+      plan: p.plan,
+      at: p.at,
+    };
+  });
+
+  return NextResponse.json({ cases, problems });
 }

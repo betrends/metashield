@@ -2,12 +2,12 @@
 //   POST { action: "done" | "missed", note? }
 
 import { NextResponse } from "next/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
-  const role = await getAdminRole();
-  if (!role || role.type !== "admin") return NextResponse.json({ error: "not_authorized" }, { status: 403 });
+  const role = await requireStaff("protection.manage");
+  if (!role) return denied();
   const { id } = await ctx.params;
   const body = (await request.json().catch(() => null)) as { action?: unknown; note?: unknown } | null;
   const action = body?.action;

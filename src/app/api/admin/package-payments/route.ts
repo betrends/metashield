@@ -4,7 +4,7 @@
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { denied, requireStaff } from "@/lib/admin/auth";
 
 const PAGE = 1000;
 
@@ -22,8 +22,8 @@ type InvoiceRow = {
 };
 
 export async function GET() {
-  const role = await getAdminRole();
-  if (!role || role.type !== "admin") return NextResponse.json({ error: "not_authorized" }, { status: 403 });
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   const admin = createAdminClient();
   const rows: InvoiceRow[] = [];

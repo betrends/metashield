@@ -8,7 +8,7 @@ export const Card = forwardRef<
     <div
       ref={ref}
       style={style}
-      className={`rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm shadow-ink-900/5 ${className}`}
+      className={`rounded-[1.25rem] border border-ink-100 bg-surface p-6  shadow-ink-900/5 ${className}`}
     >
       {children}
     </div>

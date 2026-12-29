@@ -8,8 +8,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { Button } from "@/components/ui/Button";
-import { AuthCard, authInputClass } from "@/components/portal/AuthCard";
+import { AuthCard, Notice } from "@/components/portal/AuthCard";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -37,7 +36,7 @@ export default function ForgotPasswordPage() {
       });
       if (res.status === 429) {
         setState("error");
-        setError("Please wait a minute before asking for another link.");
+        setError("Wait a minute before asking for another link.");
         return;
       }
       if (res.status === 400) {
@@ -45,6 +44,7 @@ export default function ForgotPasswordPage() {
         setError("Check the email address and try again.");
         return;
       }
+      if (!res.ok) throw new Error(String(res.status));
       setState("sent");
     } catch {
       setState("error");
@@ -55,20 +55,20 @@ export default function ForgotPasswordPage() {
   if (state === "sent") {
     return (
       <AuthCard title="Check your email">
-        <p className="text-sm leading-relaxed text-ink-600">
+        <p className="leading-relaxed">
           If <strong className="text-ink-900">{email.trim()}</strong> has a MetaShield account, we&apos;ve sent it a link to set a new
           password. It can take a minute or two. Check your spam folder too.
         </p>
         <button
           type="button"
           onClick={() => setState("idle")}
-          className="mt-5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+          className="link mt-5"
         >
           Use a different email
         </button>
-        <p className="mt-6 border-t border-ink-100 pt-4 text-center text-sm">
-          <Link href="/portal/login" className="font-semibold text-brand-700 hover:text-brand-800">
-            Back to sign in
+        <p className="mt-8 border-t border-ink-200 pt-6">
+          <Link href="/portal/login" className="link">
+            Back to log in
           </Link>
         </p>
       </AuthCard>
@@ -78,27 +78,27 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard title="Forgot your password?" subtitle="Enter the email you signed up with and we'll send you a link to set a new one.">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="block text-sm">
-          <span className="font-medium text-ink-700">Email</span>
+        <label className="block">
+          <span className="mb-2 block font-medium text-ink-900">Email</span>
           <input
             required
             type="email"
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={authInputClass}
+            className="field"
             placeholder="you@example.com"
           />
         </label>
-        {error ? <p className="rounded-xl bg-risk-high-bg px-3.5 py-2.5 text-xs font-medium text-risk-high">{error}</p> : null}
-        <Button type="submit" className="w-full" disabled={state === "sending"}>
+        {error ? <Notice tone="bad">{error}</Notice> : null}
+        <button type="submit" className="btn btn-primary w-full" disabled={state === "sending"}>
           {state === "sending" ? "Sending…" : "Send me a reset link"}
-        </Button>
+        </button>
       </form>
-      <p className="mt-6 border-t border-ink-100 pt-4 text-center text-sm text-ink-500">
+      <p className="mt-8 border-t border-ink-200 pt-6">
         Remembered it?{" "}
-        <Link href="/portal/login" className="font-semibold text-brand-700 hover:text-brand-800">
-          Sign in
+        <Link href="/portal/login" className="link">
+          Log in
         </Link>
       </p>
     </AuthCard>

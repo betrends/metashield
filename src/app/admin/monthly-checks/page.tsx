@@ -99,7 +99,7 @@ export default function AdminMonthlyChecksPage() {
   if (data === "not_ready")
     return (
       <div>
-        <h1 className="text-2xl font-semibold text-ink-900">Monthly checks</h1>
+        <h1 className="dash-title">Monthly checks</h1>
         <p className="mt-2 text-sm text-ink-600">Run the monthly checks SQL (migration 027) in Supabase to switch this on.</p>
       </div>
     );
@@ -110,21 +110,21 @@ export default function AdminMonthlyChecksPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">Monthly checks</h1>
+      <h1 className="dash-title">Monthly checks</h1>
       <p className="mt-1 text-sm text-ink-500">
         Each protected account gets a compliance check every month on the client&apos;s package date. Clients answer 8 questions; you
         confirm the account is still live and follow up on any &quot;No&quot;.
       </p>
 
       {/* Totals */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: "Waiting for your review", value: data.counts.review, tone: data.counts.review ? "text-brand-700" : "text-ink-900" },
           { label: "Overdue (14+ days)", value: data.counts.overdue, tone: data.counts.overdue ? "text-risk-high" : "text-ink-900" },
           { label: "Due, not done yet", value: data.counts.due, tone: "text-ink-900" },
           { label: "Team checks booked", value: data.counts.bookingsUpcoming, tone: "text-ink-900" },
         ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+          <div key={s.label} className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
             <p className="text-sm text-ink-500">{s.label}</p>
             <p className={`mt-1 text-3xl font-semibold ${s.tone}`}>{s.value}</p>
           </div>
@@ -144,18 +144,18 @@ export default function AdminMonthlyChecksPage() {
         ) : (
           <div className="mt-3 space-y-2">
             {data.review.map((r) => (
-              <div key={r.accountId} className={`rounded-xl border bg-white px-4 py-3 ${r.flagged.length ? "border-risk-medium/40" : "border-ink-100"}`}>
+              <div key={r.accountId} className={`rounded-xl border bg-surface px-4 py-3 ${r.flagged.length ? "border-risk-medium/40" : "border-ink-100"}`}>
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-sm">
                       <AccountLink item={r} />
                       <span className="text-xs text-ink-400">{r.platform}</span>
                       {r.flagged.length ? (
-                        <span className="rounded-full bg-risk-medium-bg px-2 py-0.5 text-[11px] font-semibold text-risk-medium ring-1 ring-risk-medium/30">
+                        <span className="rounded-full bg-risk-medium-bg px-2 py-0.5 text-xs font-semibold text-risk-medium ring-1 ring-risk-medium/30">
                           {r.flagged.length} &quot;No&quot;
                         </span>
                       ) : (
-                        <span className="rounded-full bg-risk-low-bg px-2 py-0.5 text-[11px] font-semibold text-risk-low ring-1 ring-risk-low/30">All yes</span>
+                        <span className="rounded-full bg-risk-low-bg px-2 py-0.5 text-xs font-semibold text-risk-low ring-1 ring-risk-low/30">All yes</span>
                       )}
                     </p>
                     <p className="mt-0.5 text-xs text-ink-500">
@@ -169,7 +169,7 @@ export default function AdminMonthlyChecksPage() {
                         type="button"
                         disabled={busy === r.checkId}
                         onClick={() => act(`/api/admin/monthly-checks/${r.checkId}`, { action: "confirm" }, r.checkId!)}
-                        className="rounded-full bg-risk-low px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
+                        className="rounded-full bg-risk-low px-3.5 py-1.5 text-xs font-bold text-surface hover:opacity-90 disabled:opacity-50"
                       >
                         Passed ✓
                       </button>
@@ -208,7 +208,7 @@ export default function AdminMonthlyChecksPage() {
                       type="button"
                       disabled={!note.trim() || busy === r.checkId}
                       onClick={() => act(`/api/admin/monthly-checks/${r.checkId}`, { action: "issue", note }, r.checkId!)}
-                      className="rounded-full bg-risk-high px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                      className="rounded-full bg-risk-high px-3.5 py-1.5 text-xs font-bold text-surface disabled:opacity-50"
                     >
                       Save problem
                     </button>
@@ -227,7 +227,7 @@ export default function AdminMonthlyChecksPage() {
         {data.overdue.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed border-ink-200 px-4 py-6 text-center text-sm text-ink-500">No overdue checks.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto rounded-xl border border-ink-100 bg-white">
+          <div className="mt-3 overflow-x-auto rounded-xl border border-ink-100 bg-surface">
             <table className="w-full text-left text-sm">
               <thead className="bg-ink-50 text-xs text-ink-500">
                 <tr>
@@ -268,7 +268,7 @@ export default function AdminMonthlyChecksPage() {
         ) : (
           <div className="mt-3 space-y-2">
             {upcoming.map((b) => (
-              <div key={b.id} className="rounded-xl border border-ink-100 bg-white px-4 py-3">
+              <div key={b.id} className="rounded-xl border border-ink-100 bg-surface px-4 py-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-ink-900">
@@ -285,7 +285,7 @@ export default function AdminMonthlyChecksPage() {
                       type="button"
                       disabled={busy === b.id}
                       onClick={() => act(`/api/admin/monthly-checks/bookings/${b.id}`, { action: "done" }, b.id)}
-                      className="rounded-full bg-risk-low px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
+                      className="rounded-full bg-risk-low px-3.5 py-1.5 text-xs font-bold text-surface hover:opacity-90 disabled:opacity-50"
                     >
                       Done ✓
                     </button>
@@ -315,7 +315,7 @@ export default function AdminMonthlyChecksPage() {
         <div>
           <h2 className="text-base font-semibold text-ink-900">Due, not done yet ({data.due.length})</h2>
           <p className="mt-0.5 text-sm text-ink-500">Clients get an email on the day and a reminder after 7 days.</p>
-          <ul className="mt-3 divide-y divide-ink-100 rounded-xl border border-ink-100 bg-white text-sm">
+          <ul className="mt-3 divide-y divide-ink-100 rounded-xl border border-ink-100 bg-surface text-sm">
             {data.due.length === 0 ? <li className="px-4 py-3 text-ink-500">None.</li> : null}
             {data.due.map((r) => (
               <li key={r.accountId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
@@ -330,7 +330,7 @@ export default function AdminMonthlyChecksPage() {
         <div>
           <h2 className="text-base font-semibold text-ink-900">Needs attention this month ({data.issues.length})</h2>
           <p className="mt-0.5 text-sm text-ink-500">Problems you noted. The client sees your note on their dashboard.</p>
-          <ul className="mt-3 divide-y divide-ink-100 rounded-xl border border-ink-100 bg-white text-sm">
+          <ul className="mt-3 divide-y divide-ink-100 rounded-xl border border-ink-100 bg-surface text-sm">
             {data.issues.length === 0 ? <li className="px-4 py-3 text-ink-500">None.</li> : null}
             {data.issues.map((r) => (
               <li key={r.accountId} className="px-4 py-2.5">

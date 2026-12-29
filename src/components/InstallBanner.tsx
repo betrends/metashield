@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
+import { Icon } from "@/components/site/Icon";
 import { useEffect, useState } from "react";
 
 // Android Chrome fires a `beforeinstallprompt` event when the PWA is
@@ -24,7 +25,9 @@ export function InstallBanner() {
     // Already installed or in standalone mode — don't show
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as any).standalone === true;
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    // Only knowable in the browser, after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsStandalone(standalone);
     if (standalone) return;
 
@@ -34,7 +37,7 @@ export function InstallBanner() {
       return;
     }
 
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !(window as any).MSStream;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     setIsIos(ios);
 
     const handler = (e: Event) => {
@@ -64,20 +67,19 @@ export function InstallBanner() {
   // Android — show install button when prompt is ready
   if (deferredPrompt) {
     return (
-      <div className="ms-dark fixed bottom-4 left-4 right-4 z-50 flex items-center gap-3 rounded-2xl bg-ink-900 px-4 py-3 shadow-xl sm:left-auto sm:right-4 sm:max-w-sm">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-lg">🛡️</span>
+      <div data-install-banner className="ms-dark install-banner fixed bottom-4 left-4 right-4 z-50 flex items-center gap-3 rounded-2xl bg-[#0c1c2f] px-4 py-3 shadow-xl sm:left-auto sm:right-4 sm:max-w-sm">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/site-icon.svg" alt="" width={40} height={40} className="shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-white">{t("Add to Home Screen")}</p>
-          <p className="text-xs text-ink-400">{t("Open MetaShield like an app")}</p>
+          <p className="text-xs text-ink-300">{t("Open MetaShield like an app")}</p>
         </div>
         <button
           onClick={install}
-          className="shrink-0 rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-700"
+          className="btn btn-primary btn-sm shrink-0"
         >{t("Install")}</button>
-        <button onClick={dismiss} className="text-ink-500 hover:text-white" aria-label={t("Dismiss")}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
+        <button onClick={dismiss} className="grid h-11 w-8 place-items-center text-ink-300 hover:text-white" aria-label={t("Dismiss")}>
+          <Icon name="close" className="h-4 w-4" />
         </button>
       </div>
     );
@@ -86,21 +88,20 @@ export function InstallBanner() {
   // iOS — passive hint (can't trigger install programmatically)
   if (isIos) {
     return (
-      <div className="ms-dark fixed bottom-4 left-4 right-4 z-50 flex items-start gap-3 rounded-2xl bg-ink-900 px-4 py-3 shadow-xl sm:left-auto sm:right-4 sm:max-w-sm">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-lg">🛡️</span>
+      <div data-install-banner className="ms-dark install-banner fixed bottom-4 left-4 right-4 z-50 flex items-start gap-3 rounded-2xl bg-[#0c1c2f] px-4 py-3 shadow-xl sm:left-auto sm:right-4 sm:max-w-sm">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/site-icon.svg" alt="" width={40} height={40} className="shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-white">{t("Install MetaShield")}</p>
-          <p className="text-xs text-ink-400">{t("Tap")}{" "}
+          <p className="text-xs text-ink-300">{t("Tap")}{" "}
             <span className="inline-flex items-center gap-0.5 font-medium text-ink-300">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" className="inline">
                 <path d="M12 16V4m0 0-4 4m4-4 4 4M4 20h16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>{" "}{t("Share")}</span>{" "}{t("then")}{" "}<span className="font-medium text-ink-300">{t("\"Add to Home Screen\"")}</span>
           </p>
         </div>
-        <button onClick={dismiss} className="mt-0.5 text-ink-500 hover:text-white" aria-label={t("Dismiss")}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
+        <button onClick={dismiss} className="grid h-11 w-8 place-items-center text-ink-300 hover:text-white" aria-label={t("Dismiss")}>
+          <Icon name="close" className="h-4 w-4" />
         </button>
       </div>
     );

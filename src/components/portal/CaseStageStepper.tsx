@@ -11,9 +11,9 @@ export function CaseStageStepper({ currentStage }: { currentStage: CaseStage }) 
         return (
           <li key={stage} className="flex items-start gap-3">
             <span
-              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                 done
-                  ? "bg-brand-600 text-white"
+                  ? "bg-brand-400 text-on-brand"
                   : active
                     ? "bg-brand-100 text-brand-700 ring-2 ring-brand-500"
                     : "bg-ink-100 text-ink-400"

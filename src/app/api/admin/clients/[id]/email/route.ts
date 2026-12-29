@@ -4,21 +4,17 @@
 // client (phone on file, payment details) before using it.
 
 import { NextResponse } from "next/server";
-import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { logActivity } from "@/lib/server/audit";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { sendPasswordResetEmail } from "@/lib/server/password-reset";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!user || !adminEmail || user.email !== adminEmail) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   const body = (await request.json().catch(() => null)) as { email?: unknown; sendReset?: unknown } | null;
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -27,7 +23,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const admin = createAdminClient();
   const { data: target } = await admin.auth.admin.getUserById(id);
   if (!target?.user) return NextResponse.json({ error: "Client not found." }, { status: 404 });
-  if (target.user.email === adminEmail) return NextResponse.json({ error: "Can't change the admin account here." }, { status: 400 });
+  if (target.user.email?.toLowerCase() === process.env.ADMIN_EMAIL?.toLowerCase()) return NextResponse.json({ error: "Can't change the admin account here." }, { status: 400 });
   const oldEmail = target.user.email ?? "";
   if (oldEmail.toLowerCase() === email) return NextResponse.json({ error: "That's already their email." }, { status: 400 });
 
@@ -41,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     );
   }
   await admin.from("profiles").update({ email }).eq("id", id);
-  console.info(`[admin change email] ${user.email} changed ${id} from ${oldEmail} to ${email}`);
+  await logActivity(admin, role, { action: "client.email_changed", targetType: "client", targetId: id, detail: { from: oldEmail, to: email } });
 
   let resetSent = false;
   if (body?.sendReset !== false) {

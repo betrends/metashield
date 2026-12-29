@@ -114,9 +114,9 @@ export function CaseDocumentsSection({
                   <p className="text-sm font-semibold text-ink-900">
                     {type.label}{" "}
                     {type.required ? (
-                      <span className="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-brand-700">Required</span>
+                      <span className="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold uppercase text-brand-700">Required</span>
                     ) : (
-                      <span className="ml-1 text-[11px] font-normal text-ink-400">Optional</span>
+                      <span className="ml-1 text-xs font-normal text-ink-400">Optional</span>
                     )}
                   </p>
                   <p className="mt-0.5 text-xs text-ink-500">{type.hint}</p>
@@ -140,7 +140,7 @@ export function CaseDocumentsSection({
                           {d.name}
                         </button>
                         <span className="text-ink-400">{sizeLabel(d.sizeBytes)}</span>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS[d.reviewStatus][1]}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[d.reviewStatus][1]}`}>
                           {STATUS[d.reviewStatus][0]}
                         </span>
                       </div>

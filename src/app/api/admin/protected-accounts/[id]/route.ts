@@ -4,8 +4,10 @@
 //                                              not found: not covered
 // The client gets an email either way.
 
+import { logActivity } from "@/lib/server/audit";
 import { NextResponse } from "next/server";
-import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { accountCheckEmail } from "@/lib/email-templates";
 import { senderFrom } from "@/lib/server/sender";
 import { displayHandle } from "@/lib/portal/profile-links";
@@ -14,14 +16,8 @@ import { recoveryWhatsappUrl } from "@/lib/site-config";
 const REASONS = ["Deactivated or disabled", "Account not found", "Wrong username", "Other"];
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!user || !adminEmail || user.email !== adminEmail) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("protection.manage");
+  if (!role) return denied();
   const { id } = await params;
   let body: { action?: unknown; reason?: unknown };
   try {
@@ -53,6 +49,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     console.error("Account check failed:", error);
     return NextResponse.json({ error: "update_failed", message: error.message }, { status: 500 });
   }
+
+  await logActivity(admin, role, { action: verify ? "account.verified" : "account.rejected", targetType: "client", targetId: account.user_id as string, detail: { handle: account.handle, reason } });
 
   // Tell the client.
   const resendKey = process.env.RESEND_API_KEY;

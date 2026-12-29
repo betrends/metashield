@@ -5,7 +5,7 @@ import { PaymentStatusBadge, PaymentSummaryLine } from "@/components/portal/Paym
 import type { PaymentRecord } from "@/lib/portal/payments";
 import { BackLink } from "@/components/BackLink";
 import { useParams } from "next/navigation";
-import { getPlan, isPlanId, plans, type AnyPlanId as PlanId } from "@/lib/portal/billing";
+import { getPlan, isPlanId, plans, retiredPlans, type AnyPlanId as PlanId } from "@/lib/portal/billing";
 import { BrandLoader } from "@/components/BrandLoader";
 
 type Detail = {
@@ -52,7 +52,7 @@ function LevelPill({ level }: { level: "low" | "medium" | "high" }) {
     high: "bg-risk-high-bg text-risk-high",
   };
   return (
-    <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${styles[level]}`}>
+    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${styles[level]}`}>
       {level === "low" ? "Healthy" : level === "medium" ? "Review" : "High risk"}
     </span>
   );
@@ -111,7 +111,7 @@ export default function AdminClientDetailPage() {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">{client.name || "Unnamed client"}</h1>
+          <h1 className="dash-title">{client.name || "Unnamed client"}</h1>
           <p className="mt-1 text-sm text-ink-500">
             {client.email}
             {client.phone ? ` · ${client.phone}` : ""}
@@ -146,7 +146,7 @@ export default function AdminClientDetailPage() {
             {accounts.map((a) => (
               <div
                 key={a.id}
-                className="flex items-center justify-between rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm"
+                className="flex items-center justify-between rounded-[1.25rem] border border-ink-100 bg-surface p-5 "
               >
                 <div>
                   <p className="text-sm font-semibold text-ink-900">{a.handle}</p>
@@ -156,7 +156,7 @@ export default function AdminClientDetailPage() {
                   <span className="text-sm font-semibold text-ink-900">{a.health}/100</span>
                   <LevelPill level={a.level} />
                   {a.protectionActive ? (
-                    <span className="rounded-full bg-brand-100 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
+                    <span className="rounded-full bg-brand-100 px-2.5 py-1 text-xs font-semibold text-brand-700">
                       Protected
                     </span>
                   ) : null}
@@ -175,10 +175,10 @@ export default function AdminClientDetailPage() {
         ) : (
           <div className="mt-4 space-y-3">
             {cases.map((c) => (
-              <div key={c.id} className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
+              <div key={c.id} className="rounded-[1.25rem] border border-ink-100 bg-surface p-5 ">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold text-ink-900">{c.title}</p>
-                  <span className="rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-semibold text-ink-600">
+                  <span className="rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-600">
                     {c.stage}
                   </span>
                 </div>
@@ -219,7 +219,9 @@ function PackageManager({
   const current = subscription ? getPlan(subscription.planId) : null;
   const expired = !!subscription?.renewsOn && new Date(subscription.renewsOn).getTime() < Date.now() - 864e5;
   const freeMonth = subscription?.status === "trial";
-  const chosen = plans.find((p) => p.id === planId) ?? null;
+  // Packages no longer sold can only be renewed by a client who has one.
+  const choices = [...plans, ...retiredPlans.filter((p) => p.id === subscription?.planId)];
+  const chosen = choices.find((p) => p.id === planId) ?? null;
 
   async function send(body: Record<string, unknown>, success: string) {
     setBusy(true);
@@ -244,8 +246,8 @@ function PackageManager({
   }
 
   return (
-    <div className="mt-8 rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Package</p>
+    <div className="mt-8 rounded-[1.25rem] border border-ink-100 bg-surface p-6 ">
+      <p className="text-xs font-semibold text-ink-500">Package</p>
       {subscription && current ? (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -265,7 +267,7 @@ function PackageManager({
           <div className="flex items-center gap-2">
             <span
               className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                expired ? "bg-ink-100 text-ink-500" : freeMonth ? "bg-emerald-50 text-emerald-700" : "bg-risk-low-bg text-risk-low"
+                expired ? "bg-ink-100 text-ink-500" : freeMonth ? "bg-risk-low-bg text-risk-low" : "bg-risk-low-bg text-risk-low"
               }`}
             >
               {expired ? "Ended" : freeMonth ? "Free trial" : "Active"}
@@ -298,7 +300,7 @@ function PackageManager({
             className="rounded-lg border border-ink-200 bg-surface px-3 py-2 text-sm text-ink-900 outline-none focus:border-brand-500 sm:w-64"
           >
             <option value="">Choose package…</option>
-            {plans.map((p) => (
+            {choices.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name} — {p.price}
                 {p.period === "lifetime" ? " one-time" : p.priceSuffix}
@@ -320,7 +322,7 @@ function PackageManager({
                 void send({ planId: chosen.id, note }, `${chosen.name} is now active.`);
               }
             }}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+            className="rounded-lg bg-brand-400 px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-300 disabled:opacity-50"
           >
             {busy ? "Saving…" : "Activate"}
           </button>
@@ -378,7 +380,7 @@ function PackageHistory({ items }: { items: PackagePayment[] }) {
               <div className="flex shrink-0 items-center gap-2">
                 <span className="font-semibold text-ink-900">{formatNaira(p.amountKobo)}</span>
                 {p.status !== "paid" ? (
-                  <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[11px] font-semibold text-ink-500">{p.status}</span>
+                  <span className="rounded-full bg-ink-100 px-2 py-0.5 text-xs font-semibold text-ink-500">{p.status}</span>
                 ) : null}
               </div>
             </li>
@@ -453,7 +455,7 @@ function ChangeEmail({ userId, currentEmail, onChanged }: { userId: string; curr
               type="button"
               disabled={busy || !email.trim()}
               onClick={save}
-              className="rounded-full bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+              className="rounded-full bg-brand-400 px-4 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-300 disabled:opacity-50"
             >
               {busy ? "Saving…" : "Change email"}
             </button>

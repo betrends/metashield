@@ -8,12 +8,15 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/Button";
-import { AuthCard, authInputClass } from "@/components/portal/AuthCard";
+import { AuthCard, Notice } from "@/components/portal/AuthCard";
+import { PasswordField } from "@/components/portal/PasswordField";
+import { TwoStepForm } from "@/components/portal/TwoStepCode";
+import { passwordProblem } from "@/lib/password";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [ready, setReady] = useState<"checking" | "yes" | "no">("checking");
+  const [needsCode, setNeedsCode] = useState(false);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [saving, setSaving] = useState(false);
@@ -43,6 +46,7 @@ export default function ResetPasswordPage() {
       supabase.auth
         .verifyOtp({ token_hash: tokenHash, type: "recovery" })
         .then(({ data: v, error: err }) => {
+          setNeedsCode(!!v.user?.factors?.some((f) => f.status === "verified"));
           setReady(!err && v.session ? "yes" : "no");
           // Tidy the address so a refresh doesn't reuse the spent token.
           window.history.replaceState(null, "", "/portal/reset-password");
@@ -67,14 +71,19 @@ export default function ResetPasswordPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (password.length < 6) return setError("Use at least 6 characters.");
+    const problem = passwordProblem(password);
+    if (problem) return setError(problem);
     if (password !== confirm) return setError("The two passwords don't match.");
     setSaving(true);
     try {
-      const { error: err } = await createClient().auth.updateUser({ password });
+      const supabase = createClient();
+      const { error: err } = await supabase.auth.updateUser({ password });
       if (err) {
+        if (err.code === "insufficient_aal") return setNeedsCode(true);
         setError(
-          /different from the old/i.test(err.message)
+          err.code === "weak_password"
+            ? "That password has appeared in a data leak. Choose another."
+            : /different from the old/i.test(err.message)
             ? "Choose a password different from your old one."
             : /session|expired|jwt/i.test(err.message)
               ? "This link has expired. Ask for a new one."
@@ -82,8 +91,13 @@ export default function ResetPasswordPage() {
         );
         return;
       }
+      // Anyone else who was signed in has to log in again.
+      await supabase.auth.signOut({ scope: "others" });
       setDone(true);
-      window.setTimeout(() => router.replace("/portal"), 1500);
+      const team = await fetch("/api/admin/me")
+        .then((r) => r.json())
+        .catch(() => null);
+      window.setTimeout(() => router.replace(team?.role ? "/admin" : "/portal"), 1200);
     } finally {
       setSaving(false);
     }
@@ -92,7 +106,7 @@ export default function ResetPasswordPage() {
   if (ready === "checking") {
     return (
       <AuthCard title="Set a new password">
-        <p className="text-center text-sm text-ink-500">Checking your link…</p>
+        <p>Checking your link…</p>
       </AuthCard>
     );
   }
@@ -100,12 +114,12 @@ export default function ResetPasswordPage() {
   if (ready === "no") {
     return (
       <AuthCard title="This link has expired">
-        <p className="text-sm leading-relaxed text-ink-600">
+        <p className="leading-relaxed">
           Reset links work once and expire after about an hour. Ask for a new link and use the newest email.
         </p>
         <Link
           href="/portal/forgot-password"
-          className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+          className="btn btn-primary mt-6 w-full"
         >
           Send me a new link
         </Link>
@@ -116,44 +130,28 @@ export default function ResetPasswordPage() {
   if (done) {
     return (
       <AuthCard title="Password changed">
-        <p className="text-center text-sm text-ink-600">You&apos;re signed in. Taking you to your dashboard…</p>
+        <p>You&apos;re signed in. Taking you to your dashboard…</p>
+      </AuthCard>
+    );
+  }
+
+  if (needsCode) {
+    return (
+      <AuthCard title="Enter your code" subtitle="Two-step sign-in is on for this account, so we need the code from your authenticator app first.">
+        <TwoStepForm onDone={() => setNeedsCode(false)} />
       </AuthCard>
     );
   }
 
   return (
-    <AuthCard title="Set a new password" subtitle="Choose a password you don't use anywhere else.">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="block text-sm">
-          <span className="font-medium text-ink-700">New password</span>
-          <input
-            required
-            minLength={6}
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className={authInputClass}
-            placeholder="••••••••"
-          />
-        </label>
-        <label className="block text-sm">
-          <span className="font-medium text-ink-700">Type it again</span>
-          <input
-            required
-            minLength={6}
-            type="password"
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            className={authInputClass}
-            placeholder="••••••••"
-          />
-        </label>
-        {error ? <p className="rounded-xl bg-risk-high-bg px-3.5 py-2.5 text-xs font-medium text-risk-high">{error}</p> : null}
-        <Button type="submit" className="w-full" disabled={saving}>
-          {saving ? "Saving…" : "Save new password"}
-        </Button>
+    <AuthCard title="Set a new password" subtitle="Choose one you don't use anywhere else.">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <PasswordField label="New password" value={password} onChange={setPassword} meter />
+        <PasswordField label="Type it again" value={confirm} onChange={setConfirm} />
+        {error ? <Notice tone="bad">{error}</Notice> : null}
+        <button type="submit" className="btn btn-primary w-full" disabled={saving}>
+          {saving ? "Saving…" : "Save password"}
+        </button>
       </form>
     </AuthCard>
   );

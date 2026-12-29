@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getPlan, monthlyValueKobo, plans, type AnyPlanId as PlanId } from "@/lib/portal/billing";
+import { getPlan, monthlyValueKobo, plans, retiredPlans, type AnyPlanId as PlanId } from "@/lib/portal/billing";
 import { BrandLoader } from "@/components/BrandLoader";
 
 type Subscription = {
@@ -54,7 +54,7 @@ export default function AdminSubscriptionsPage() {
   const ended = all.filter(hasEnded);
   // Monthly value: Annual counts 1/12 per month; Lifetime is a one-off payment.
   const mrrKobo = active.reduce((sum, s) => sum + monthlyValueKobo(getPlan(s.planId)), 0);
-  const planCounts = plans.map((p) => ({
+  const planCounts = [...plans, ...retiredPlans.filter((p) => active.some((s) => s.planId === p.id))].map((p) => ({
     plan: p,
     count: active.filter((s) => s.planId === p.id).length,
   }));
@@ -63,29 +63,29 @@ export default function AdminSubscriptionsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">Packages</h1>
+      <h1 className="dash-title">Packages</h1>
       <p className="mt-1 text-sm text-ink-500">
         Every client&apos;s MetaShield package. To switch one on after a WhatsApp or bank payment, open the client
         (Clients → client → Package).
       </p>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Active Packages</p>
+      <div className="mt-6 grid grid-cols-2 gap-3 max-sm:[&>:last-child]:col-span-2 sm:grid-cols-3 sm:gap-4">
+        <div className="rounded-[1.25rem] border border-ink-100 bg-surface p-5 ">
+          <p className="text-xs font-semibold text-ink-500">Active packages</p>
           <p className="mt-2 text-2xl font-semibold text-ink-900">{active.length}</p>
-          {trials.length ? <p className="mt-1 text-xs text-emerald-700">+ {trials.length} on a free trial (not paid yet)</p> : null}
+          {trials.length ? <p className="mt-1 text-xs text-risk-low">+ {trials.length} on a free trial (not paid yet)</p> : null}
           {ended.length ? (
             <button type="button" onClick={() => setFilter("ended")} className="mt-1 block text-left text-xs font-medium text-risk-high hover:underline">
-              {ended.length} ended, not renewed →
+              {ended.length} ended, not renewed
             </button>
           ) : null}
         </div>
-        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Monthly Recurring Revenue</p>
+        <div className="rounded-[1.25rem] border border-ink-100 bg-surface p-5 ">
+          <p className="text-xs font-semibold text-ink-500">Monthly from packages</p>
           <p className="mt-2 text-2xl font-semibold text-ink-900">{formatNaira(mrrKobo)}</p>
         </div>
-        <div className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">By Package</p>
+        <div className="rounded-[1.25rem] border border-ink-100 bg-surface p-5 ">
+          <p className="text-xs font-semibold text-ink-500">By package</p>
           <div className="mt-2 space-y-1 text-sm">
             {planCounts.map(({ plan, count }) => (
               <div key={plan.id} className="flex justify-between">
@@ -104,7 +104,7 @@ export default function AdminSubscriptionsPage() {
               key={f}
               onClick={() => setFilter(f)}
               className={`rounded-md px-3 py-1.5 text-sm font-medium capitalize ${
-                filter === f ? "bg-brand-600 text-white" : "text-ink-500 hover:bg-ink-50"
+                filter === f ? "bg-brand-400 text-on-brand" : "text-ink-500 hover:bg-ink-50"
               }`}
             >
               {f === "ended" ? `Ended${ended.length ? ` (${ended.length})` : ""}` : f}
@@ -113,16 +113,16 @@ export default function AdminSubscriptionsPage() {
         </div>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
+      <div className="mt-4 overflow-hidden rounded-[1.25rem] border border-ink-100 bg-surface ">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">
+            <thead className="border-b border-ink-100 text-xs text-ink-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Client</th>
                 <th className="px-5 py-3 font-medium">Package</th>
                 <th className="px-5 py-3 font-medium">Status</th>
                 <th className="px-5 py-3 font-medium">Active until</th>
-                <th className="px-5 py-3 font-medium">Lifetime Paid</th>
+                <th className="px-5 py-3 font-medium">Paid in total</th>
                 <th className="px-5 py-3 font-medium">Started</th>
               </tr>
             </thead>
@@ -155,7 +155,7 @@ export default function AdminSubscriptionsPage() {
                             : s.status === "active"
                               ? "bg-risk-low-bg text-risk-low"
                               : s.status === "trial"
-                                ? "bg-emerald-50 text-emerald-700"
+                                ? "bg-risk-low-bg text-risk-low"
                                 : "bg-ink-100 text-ink-500"
                         }`}
                       >

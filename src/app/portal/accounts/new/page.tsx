@@ -29,7 +29,7 @@ export default function PortalNewAccountPage() {
         </BackLink>
 
       <div className="mt-4">
-        <h1 className="text-2xl font-semibold text-ink-900">Add an Account</h1>
+        <h1 className="dash-title">Add an Account</h1>
         <p className="mt-1 text-sm text-ink-500">
           Four short steps to a preliminary risk assessment for another
           account, reviewed by our team.

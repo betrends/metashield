@@ -41,7 +41,7 @@ function initials(name: string) {
 
 function TeamAvatar({ name }: { name: string }) {
   return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm">
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-400 text-on-brand shadow-sm">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
         <path
           d="M12 2.5 4 6v6c0 5.1 3.4 8.9 8 9.5 4.6-.6 8-4.4 8-9.5V6l-8-3.5Z"
@@ -226,7 +226,7 @@ export default function PortalMessagesPage() {
     <div className="flex h-[calc(100vh-8rem)] max-h-[820px] flex-col">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">Messages</h1>
+          <h1 className="dash-title">Messages</h1>
           <p className="mt-1 text-sm text-ink-500">
             Case Team · usually replies within 24 hours
           </p>
@@ -274,7 +274,7 @@ export default function PortalMessagesPage() {
                   {/* Bubble */}
                   <div className={`max-w-[78%] sm:max-w-[65%]`}>
                     <p
-                      className={`mb-1 text-[11px] font-semibold ${
+                      className={`mb-1 text-xs font-semibold ${
                         isClient ? "text-right text-ink-400" : "text-ink-400"
                       }`}
                     >
@@ -283,7 +283,7 @@ export default function PortalMessagesPage() {
                     <div
                       className={`rounded-2xl px-4 py-3 text-sm ${
                         isClient
-                          ? "rounded-br-sm bg-brand-600 text-white"
+                          ? "rounded-br-sm bg-brand-400 text-on-brand"
                           : "rounded-bl-sm bg-ink-100 text-ink-800"
                       }`}
                     >
@@ -311,7 +311,7 @@ export default function PortalMessagesPage() {
                       ) : null}
                     </div>
                     {isClient && m.id === lastClientMessage?.id ? (
-                      <p className="mt-1 text-right text-[10px] text-ink-400">{m.readAt ? "Seen" : "Sent"}</p>
+                      <p className="mt-1 text-right text-xs text-ink-400">{m.readAt ? "Seen" : "Sent"}</p>
                     ) : null}
                     {m.kind === "form_request" && m.caseId ? (
                       <div className="mt-2">
@@ -329,12 +329,12 @@ export default function PortalMessagesPage() {
               <div className="max-w-[78%] sm:max-w-[65%]">
                 <div className="rounded-2xl rounded-br-sm bg-brand-600/70 px-4 py-3 text-sm text-white">
                   <p className="leading-relaxed">{o.body}</p>
-                  {o.file ? <p className="mt-1 text-xs opacity-80">📎 {o.file.name}</p> : null}
+                  {o.file ? <p className="mt-1 text-xs opacity-80">File: {o.file.name}</p> : null}
                 </div>
                 {o.status === "sending" ? (
-                  <p className="mt-1 text-right text-[10px] text-ink-400">Sending…</p>
+                  <p className="mt-1 text-right text-xs text-ink-400">Sending…</p>
                 ) : (
-                  <p className="mt-1 text-right text-[11px] text-risk-high">
+                  <p className="mt-1 text-right text-xs text-risk-high">
                     Not sent{o.error ? ` — ${o.error}` : ""}.{" "}
                     <button type="button" onClick={() => deliver(o)} className="font-semibold underline">
                       Retry

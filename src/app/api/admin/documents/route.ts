@@ -8,7 +8,7 @@
 // page always showed "No documents uploaded yet".
 
 import { createAdminClient } from "@/lib/supabase/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { requireStaff } from "@/lib/admin/auth";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ type ProfileRow = { id: string; full_name: string | null; email: string | null }
 
 export async function GET() {
   try {
-    const role = await getAdminRole();
+    const role = await requireStaff("documents.view");
     if (!role) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }

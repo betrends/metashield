@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { fontVariables } from "@/fonts";
 import "./globals.css";
 import { brandName, brandTagline } from "@/lib/site-config";
 import { PwaRegister } from "@/components/PwaRegister";
@@ -7,25 +7,14 @@ import { NavigationTracker } from "@/components/NavigationTracker";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { getLocale, getT } from "@/lib/i18n/server";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-  preload: true,
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false, // mono is only used in code blocks — don't block render for it
-});
-
 export const viewport: Viewport = {
-  themeColor: "#14275f",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f9fd" },
+    { media: "(prefers-color-scheme: dark)", color: "#081422" },
+  ],
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  viewportFit: "cover",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -64,6 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
   },
   icons: {
     icon: [
+      { url: "/icons/site-icon.svg", type: "image/svg+xml" },
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
@@ -81,7 +71,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${fontVariables} h-full antialiased`}
       // The theme script below may set data-theme="dark" before React loads.
       suppressHydrationWarning
     >
@@ -89,7 +79,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {/* Apply the saved light/dark choice before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col bg-surface text-ink-900">
+      <body className="min-h-full flex flex-col bg-background text-ink-900">
         <NavigationTracker />
         {children}
         <PwaRegister />

@@ -206,11 +206,11 @@ export default function AdminMessagesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">Messages</h1>
+      <h1 className="dash-title">Messages</h1>
       <p className="mt-1 text-sm text-ink-500">Every client conversation, in one inbox.</p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[320px_1fr]">
-        <div className="overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
+        <div className="overflow-hidden rounded-[1.25rem] border border-ink-100 bg-surface ">
           {conversations === "loading" ? (
             <BrandLoader label="Loading…" />
           ) : conversations === "error" ? (
@@ -233,9 +233,9 @@ export default function AdminMessagesPage() {
                         {c.clientName || c.clientEmail || "Client"}
                       </p>
                       {c.unread ? (
-                        <span className="shrink-0 rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">{c.unread}</span>
+                        <span className="shrink-0 rounded-full bg-brand-400 px-2 py-0.5 text-xs font-bold text-on-brand">{c.unread}</span>
                       ) : (
-                        <span className="shrink-0 text-[10px] text-ink-400">{when(c.lastAt)}</span>
+                        <span className="shrink-0 text-xs text-ink-400">{when(c.lastAt)}</span>
                       )}
                     </div>
                     <p className="text-xs text-ink-400">{c.caseTitle || "General"}</p>
@@ -250,7 +250,7 @@ export default function AdminMessagesPage() {
           )}
         </div>
 
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
+        <div className={`${selected ? "flex" : "hidden lg:flex"} flex-col overflow-hidden rounded-[1.25rem] border border-ink-100 bg-surface`}>
           {!selected ? (
             <div className="flex flex-1 items-center justify-center p-10">
               <p className="text-sm text-ink-400">Select a conversation to view messages.</p>
@@ -262,7 +262,7 @@ export default function AdminMessagesPage() {
                   <p className="truncate text-sm font-semibold text-ink-900">{selected.clientName || selected.clientEmail}</p>
                   <p className="truncate text-xs text-ink-400">{selected.caseTitle || "General"}</p>
                   {clientPhone?.key === selected.key && clientPhone.source ? (
-                    <p className="mt-0.5 truncate text-[11px] text-ink-400">Number: {clientPhone.source.toLowerCase()}</p>
+                    <p className="mt-0.5 truncate text-xs text-ink-400">Number: {clientPhone.source.toLowerCase()}</p>
                   ) : null}
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1.5">
@@ -273,7 +273,7 @@ export default function AdminMessagesPage() {
                   )}
                   {selected.caseId ? (
                     <Link href={`/admin/cases/${selected.caseId}`} className="text-xs font-semibold text-brand-600 hover:text-brand-700">
-                      Open case →
+                      Open case
                     </Link>
                   ) : null}
                 </div>
@@ -290,10 +290,10 @@ export default function AdminMessagesPage() {
                     <div key={m.id} className={`max-w-[75%] ${m.from_role === "team" ? "ml-auto" : ""}`}>
                       <div
                         className={`rounded-2xl px-4 py-2.5 text-sm ${
-                          m.from_role === "team" ? "bg-brand-600 text-white" : "bg-ink-50 text-ink-800"
+                          m.from_role === "team" ? "bg-brand-400 text-on-brand" : "bg-ink-50 text-ink-800"
                         } ${m.kind && m.kind !== "message" ? "opacity-90" : ""}`}
                       >
-                        <p className="text-[11px] font-semibold opacity-70">
+                        <p className="text-xs font-semibold opacity-70">
                           {m.author_name} · {when(m.created_at)}
                           {m.kind === "system" || m.kind === "form_request" ? " · automatic" : ""}
                         </p>
@@ -305,14 +305,14 @@ export default function AdminMessagesPage() {
                                 📎 {m.attachment_name}
                               </a>
                             ) : (
-                              <span className="opacity-70">📎 {m.attachment_name} (file not uploaded)</span>
+                              <span className="opacity-70">File: {m.attachment_name} (file not uploaded)</span>
                             )}
                             {fileInfo(m) ? <span className="ml-1 opacity-70">· {fileInfo(m)}</span> : null}
                           </div>
                         ) : null}
                       </div>
                       {m.id === lastTeamId ? (
-                        <p className="mt-0.5 text-right text-[10px] text-ink-400">{m.read_at ? "Seen by client" : "Delivered"}</p>
+                        <p className="mt-0.5 text-right text-xs text-ink-400">{m.read_at ? "Seen by client" : "Delivered"}</p>
                       ) : null}
                     </div>
                   ))
@@ -323,9 +323,9 @@ export default function AdminMessagesPage() {
                       <p className="whitespace-pre-wrap">{o.text}</p>
                     </div>
                     {o.status === "sending" ? (
-                      <p className="mt-0.5 text-right text-[10px] text-ink-400">Sending…</p>
+                      <p className="mt-0.5 text-right text-xs text-ink-400">Sending…</p>
                     ) : (
-                      <p className="mt-0.5 text-right text-[11px] text-risk-high">
+                      <p className="mt-0.5 text-right text-xs text-risk-high">
                         Not sent.{" "}
                         <button type="button" onClick={() => deliver(o)} className="font-semibold underline">
                           Retry
@@ -346,7 +346,7 @@ export default function AdminMessagesPage() {
                 <button
                   onClick={handleReply}
                   disabled={!reply.trim()}
-                  className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+                  className="rounded-lg bg-brand-400 px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-300 disabled:opacity-50"
                 >
                   Send
                 </button>

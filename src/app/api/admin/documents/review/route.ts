@@ -9,9 +9,10 @@
 //    Review" case goes back to "Documents Required".
 // Re-deciding a document with the same decision is a no-op.
 
+import { logActivity } from "@/lib/server/audit";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { canAccessCase, getAdminRole } from "@/lib/admin/auth";
+import { can, canAccessCase, denied, requireStaff } from "@/lib/admin/auth";
 import {
   documentsApproved,
   documentsSubmitted,
@@ -22,8 +23,8 @@ import type { CaseStage } from "@/lib/portal/mock-data";
 import { moveStage, postCaseMessage } from "@/lib/server/case-events";
 
 export async function POST(request: Request) {
-  const role = await getAdminRole();
-  if (!role) return NextResponse.json({ error: "not_authorized" }, { status: 403 });
+  const role = await requireStaff("cases.update");
+  if (!role || !can(role, "documents.view")) return denied();
 
   let body: { documentId?: unknown; decision?: unknown; note?: unknown };
   try {
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
   if (!(await canAccessCase(role, doc.case_id))) return NextResponse.json({ error: "not_authorized" }, { status: 403 });
   if (doc.review_status === decision) return NextResponse.json({ ok: true, unchanged: true });
 
-  const reviewer = role.type === "agent" ? role.agentName : role.email;
+  const reviewer = role.type !== "admin" ? role.agentName : role.email;
   const { error } = await admin
     .from("documents")
     .update({ review_status: decision, reviewed_at: new Date().toISOString(), reviewed_by: reviewer, review_note: note || null })
@@ -58,6 +59,8 @@ export async function POST(request: Request) {
     console.error("Document review failed:", error);
     return NextResponse.json({ error: "update_failed" }, { status: 500 });
   }
+
+  await logActivity(admin, role, { action: `document.${decision}`, targetType: "case", targetId: doc.case_id, detail: { document: doc.name } });
 
   const { data: kase } = await admin
     .from("cases")

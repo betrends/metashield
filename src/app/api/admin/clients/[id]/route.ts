@@ -4,19 +4,14 @@
 
 import { NextResponse } from "next/server";
 import { PAYMENT_COLUMNS, pickPaymentRecord } from "@/lib/portal/payments";
-import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { denied, requireStaff } from "@/lib/admin/auth";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!user || !adminEmail || user.email !== adminEmail) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("clients.view");
+  if (!role) return denied();
 
   const admin = createAdminClient();
 

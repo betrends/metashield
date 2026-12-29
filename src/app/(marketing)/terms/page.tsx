@@ -1,8 +1,7 @@
 import { getT } from "@/lib/i18n/server";
 import type { Metadata } from "next";
-import { Section, Eyebrow } from "@/components/ui/Section";
-import { Container } from "@/components/ui/Container";
-import { brandName, contact } from "@/lib/site-config";
+import { LegalPage } from "@/components/site/LegalPage";
+import { brandName } from "@/lib/site-config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -126,40 +125,13 @@ We are not liable for: platform decisions, platform policy changes, loss of foll
 export default async function TermsPage() {
   const t = await getT();
   return (
-    <>
-      <section className="bg-brand-glow">
-        <Container className="py-16 sm:py-20">
-          <div className="max-w-2xl">
-            <Eyebrow>{t("Terms of Service")}</Eyebrow>
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink-900 text-balance">{t("The terms behind our services.")}</h1>
-            <p className="mt-4 text-sm text-ink-500">{t("Last updated: 21 September 2026  ·  Effective: 21 September 2026")}</p>
-            <p className="mt-3 text-sm text-ink-600">{t("Please read these terms carefully before using")}{" "}{brandName}{t("'s services. They set out your rights, our responsibilities, and the basis on which we work together.")}</p>
-          </div>
-        </Container>
-      </section>
-
-      <Section className="pb-24">
-        <div className="max-w-2xl space-y-10">
-          {/* Highlight box for the exclusivity clause */}
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-amber-700">{t("Important notice")}</p>
-            <p className="mt-1.5 text-sm text-amber-900">{t("Once your recovery case has been submitted for review, you must not engage any other recovery service until the process is complete. Doing so may harm your case and void your refund entitlement. See section 6.")}</p>
-          </div>
-
-          {sections.map((s) => (
-            <div key={s.heading}>
-              <h2 className="text-base font-semibold text-ink-900">{t(s.heading)}</h2>
-              <div className="mt-2 space-y-2">
-                {s.body.split("\n\n").map((para, i) => (
-                  <p key={i} className="text-sm leading-relaxed text-ink-600 whitespace-pre-line">
-                    {t(para, { brand: brandName, email: contact.email })}
-                  </p>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-    </>
+    <LegalPage
+      t={t}
+      title={t("The terms behind our services.")}
+      updated={t("Last updated: 21 September 2026  ·  Effective: 21 September 2026")}
+      intro={<>Read these before using {brandName}. They set out your rights, our responsibilities, and how we work together.</>}
+      notice="Once your recovery case has been submitted for review, you must not engage any other recovery service until the process is complete. Doing so may harm your case and void your refund entitlement. See section 6."
+      sections={sections}
+    />
   );
 }

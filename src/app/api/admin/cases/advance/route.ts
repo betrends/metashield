@@ -14,11 +14,12 @@
 //  - Moving to "Resolved" records recovery completion once and makes the
 //    final 50% due 24 hours later; client and team are emailed.
 
+import { logActivity } from "@/lib/server/audit";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { sendCaseUpdateEmail } from "@/lib/email/case-update";
 import { sendStaffAlert } from "@/lib/email/staff-alert";
-import { canAccessCase, getAdminRole } from "@/lib/admin/auth";
+import { canAccessCase, requireStaff } from "@/lib/admin/auth";
 import { canMoveToStage, type PaymentStatus } from "@/lib/portal/case-rules";
 import { caseStages, type CaseStage } from "@/lib/portal/mock-data";
 import { formatNaira } from "@/lib/portal/case-fees";
@@ -27,7 +28,7 @@ import { documentsApproved, isAllowedTransition, type CaseDocument } from "@/lib
 import { postCaseMessage, recordStageChange } from "@/lib/server/case-events";
 
 export async function POST(request: Request) {
-  const role = await getAdminRole();
+  const role = await requireStaff("cases.update");
   if (!role) {
     return NextResponse.json({ error: "not_authorized" }, { status: 403 });
   }
@@ -142,10 +143,12 @@ export async function POST(request: Request) {
     caseId,
     from,
     to: stage,
-    actor: { role: role.type, name: role.type === "agent" ? role.agentName : role.email },
+    actor: { role: role.type === "admin" ? "admin" : "agent", name: role.type !== "admin" ? role.agentName : role.email },
     reason: reason || null,
     isCorrection,
   });
+
+  await logActivity(admin, role, { action: "case.stage_changed", targetType: "case", targetId: caseId, detail: { from, to: stage, correction: isCorrection } });
 
   const payment = summarizePayment(pickPaymentRecord(updatedCase), now);
   const deadline = formatDeadline(payment.balanceDueAt);

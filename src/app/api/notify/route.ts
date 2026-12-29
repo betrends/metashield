@@ -10,6 +10,8 @@ import { Resend } from "resend";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { contactNotificationEmail, contactAutoReplyEmail } from "@/lib/email-templates";
+import { clientIp, tooMany, withinLimit } from "@/lib/server/rate-limit";
+import { getSettings } from "@/lib/server/settings";
 import { senderFrom } from "@/lib/server/sender";
 
 type Source = "contact_form" | "health_check" | "recovery_eligibility" | "payment_receipt";
@@ -66,6 +68,13 @@ export async function POST(request: Request) {
       ? body.metadata
       : null;
 
+  const ip = clientIp(request);
+  const allowed = await withinLimit(
+    { key: `notify:${ip}`, limit: 8, windowSeconds: 60 * 60 },
+    { key: `notify-email:${email.toLowerCase()}`, limit: 4, windowSeconds: 60 * 60 },
+  );
+  if (!allowed) return tooMany();
+
   // Save first — this is the record of truth even if email sending fails.
   try {
     const admin = createAdminClient();
@@ -97,7 +106,7 @@ export async function POST(request: Request) {
 
       // 1. Team notification email
       const notifyTo = process.env.NOTIFY_EMAIL;
-      if (notifyTo) {
+      if (notifyTo && (await getSettings(createAdminClient())).alertNewTickets) {
         const screenshotUrl = metadata && typeof metadata === "object" && "screenshotUrl" in metadata
           ? String((metadata as Record<string, unknown>).screenshotUrl)
           : null;
@@ -119,7 +128,7 @@ export async function POST(request: Request) {
           from: fromAddress,
           to: notifyTo,
           replyTo: email,
-          subject: `📩 New ${SOURCE_LABEL[source as Source]} submission — ${name}`,
+          subject: `New ${SOURCE_LABEL[source as Source]} submission: ${name.replace(/[\r\n]+/g, " ")}`,
           html: htmlBody,
           text: [
             `Source: ${SOURCE_LABEL[source as Source]}`,
@@ -140,9 +149,9 @@ export async function POST(request: Request) {
       const { error: autoReplyErr } = await resend.emails.send({
         from: fromAddress,
         to: email,
-        subject: `✅ We've received your message — MetaShield`,
+        subject: "We've received your message",
         html: autoReplyHtml,
-        text: `Hi ${name},\n\nThanks for reaching out to MetaShield! We've received your message and will get back to you within 24 hours.\n\nIn the meantime, you can check your account health for free at ${process.env.NEXT_PUBLIC_APP_URL || "https://account-recovery-platform.vercel.app"}/check-my-account\n\nWe will never ask for your social media password.\n\n— The MetaShield Team`,
+        text: `Hi ${name},\n\nThanks for reaching out to MetaShield! We've received your message and will get back to you within 24 hours.\n\nIn the meantime, you can check your account health for free at ${process.env.NEXT_PUBLIC_APP_URL || "https://metashield.online"}/check-my-account\n\nWe will never ask for your social media password.\n\n— The MetaShield Team`,
       });
       if (autoReplyErr) console.error("Resend rejected auto-reply:", autoReplyErr);
 

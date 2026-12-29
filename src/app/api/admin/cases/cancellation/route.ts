@@ -3,14 +3,15 @@
 // Decline → the request is cleared and the case continues. Records are
 // kept either way. Gated to ADMIN_EMAIL.
 
+import { logActivity } from "@/lib/server/audit";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { postCaseMessage } from "@/lib/server/case-events";
 
 export async function POST(request: Request) {
-  const role = await getAdminRole();
-  if (!role || role.type !== "admin") return NextResponse.json({ error: "not_authorized" }, { status: 403 });
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   let body: { caseId?: unknown; decision?: unknown; note?: unknown };
   try {
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
   if (kase.cancelled_at) return NextResponse.json({ ok: true, unchanged: true });
 
   const now = new Date().toISOString();
+  await logActivity(admin, role, { action: `case.cancellation_${decision === "approve" ? "approved" : "declined"}`, targetType: "case", targetId: caseId, detail: { note } });
   if (decision === "approve") {
     const { error } = await admin
       .from("cases")

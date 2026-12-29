@@ -68,13 +68,13 @@ function ShieldMark({ px }: { px: number }) {
     >
       <defs>
         <linearGradient id="ms-loader-fill" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#a78bfa" />
-          <stop offset="1" stopColor="#5b21b6" />
+          <stop offset="0" stopColor="#96d0fb" />
+          <stop offset="1" stopColor="#0f74c4" />
         </linearGradient>
         <linearGradient id="ms-loader-stroke" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#c4b5fd" />
-          <stop offset="0.5" stopColor="#7c3aed" />
-          <stop offset="1" stopColor="#4c1d95" />
+          <stop offset="0" stopColor="#96d0fb" />
+          <stop offset="0.5" stopColor="#0f74c4" />
+          <stop offset="1" stopColor="#0b3a63" />
         </linearGradient>
       </defs>
       <g transform="translate(12 12) scale(0.7) translate(-12 -12)">

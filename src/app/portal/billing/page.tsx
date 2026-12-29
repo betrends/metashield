@@ -230,7 +230,7 @@ export default function BillingPage() {
   return (
     <div>
       <div>
-        <h1 className="text-2xl font-semibold text-ink-900">Packages</h1>
+        <h1 className="dash-title">Packages</h1>
         <p className="mt-1 text-sm text-ink-500">
           Your MetaShield package and billing history. If an account covered by your package is hacked or suspended, its recovery
           has no recovery fee. Accounts that are already disabled aren&apos;t included.
@@ -291,7 +291,7 @@ export default function BillingPage() {
               </div>
               <Link
                 href="/portal/accounts/new"
-                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-brand-400 px-5 py-2.5 text-sm font-semibold text-on-brand hover:opacity-90"
               >
                 Check my account
               </Link>
@@ -318,7 +318,7 @@ export default function BillingPage() {
       ) : null}
 
       <Card className="mt-6">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Your package</p>
+        <p className="text-xs font-semibold text-ink-500">Your package</p>
         {activePlan && subscription ? (
           <>
             <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
@@ -329,8 +329,8 @@ export default function BillingPage() {
                 </span>
               </div>
               {inFreeMonth ? (
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                  🎁 Free trial
+                <span className="rounded-full bg-risk-low-bg px-2.5 py-1 text-xs font-semibold text-risk-low ring-1 ring-risk-low/30">
+                  Free trial
                 </span>
               ) : (
                 <span className="rounded-full bg-risk-low-bg px-2.5 py-1 text-xs font-semibold text-risk-low">Active</span>
@@ -449,7 +449,7 @@ export default function BillingPage() {
         <Card className="mt-4 overflow-hidden p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">
+              <thead className="border-b border-ink-100 text-xs text-ink-500">
                 <tr>
                   <th className="px-5 py-3 font-medium">Invoice</th>
                   <th className="px-5 py-3 font-medium">Date</th>

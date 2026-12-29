@@ -4,7 +4,8 @@
 
 import { NextResponse } from "next/server";
 import { PAYMENT_COLUMNS, pickPaymentRecord, summarizePayment } from "@/lib/portal/payments";
-import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { denied, requireStaff } from "@/lib/admin/auth";
 
 // Older confirmations only left this timeline event (no deposit_paid_at).
 const PAYMENT_CONFIRMED_EVENT = "Payment confirmed — recovery started";
@@ -21,14 +22,8 @@ function monthLabel(key: string) {
 }
 
 export async function GET() {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!user || !adminEmail || user.email !== adminEmail) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   const admin = createAdminClient();
 

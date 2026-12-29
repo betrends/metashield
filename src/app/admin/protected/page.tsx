@@ -129,19 +129,19 @@ export default function AdminProtectedAccountsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-ink-900">Protected accounts</h1>
+      <h1 className="dash-title">Protected accounts</h1>
       <p className="mt-1 text-sm text-ink-500">
         Every Instagram and Facebook account MetaShield is protecting, grouped by client, newest first.
       </p>
 
       {/* Totals */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      <div className="mt-6 grid grid-cols-2 gap-3 max-sm:[&>:last-child]:col-span-2 sm:grid-cols-3">
         {[
           { label: "Instagram protected", value: count("instagram") },
           { label: "Facebook protected", value: count("facebook") },
           { label: "Waiting for check", value: list.filter((r) => r.status === "waiting").length },
         ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-ink-100 bg-surface p-5 shadow-sm">
+          <div key={s.label} className="rounded-[1.25rem] border border-ink-100 bg-surface p-5 ">
             <p className="text-sm text-ink-500">{s.label}</p>
             <p className="mt-1 text-3xl font-semibold text-ink-900">{rows === "loading" ? "—" : s.value}</p>
           </div>
@@ -150,13 +150,13 @@ export default function AdminProtectedAccountsPage() {
 
       {/* Paid, but no account added yet */}
       {paidNoAccount.length ? (
-        <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
+        <div className="mt-6 dash-card !border-risk-medium/40">
           <h2 className="text-base font-semibold text-ink-900">Paid but no account added yet ({paidNoAccount.length})</h2>
           <p className="mt-0.5 text-sm text-ink-600">
             These clients have an active package but haven&apos;t added the account to protect. They get up to three email reminders;
             a quick WhatsApp message helps too.
           </p>
-          <ul className="mt-4 divide-y divide-amber-100 overflow-hidden rounded-xl border border-amber-100 bg-surface">
+          <ul className="mt-4 divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-surface">
             {paidNoAccount.map((p) => {
               const days = p.daysSincePaid;
               return (
@@ -233,7 +233,7 @@ export default function AdminProtectedAccountsPage() {
                         type="button"
                         disabled={busyId === r.id}
                         onClick={() => check(r.id, "verify")}
-                        className="rounded-lg bg-risk-low px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                        className="rounded-lg bg-risk-low px-4 py-2 text-sm font-semibold text-surface hover:opacity-90 disabled:opacity-60"
                       >
                         {busyId === r.id ? "Saving…" : "Verify — it's live"}
                       </button>
@@ -263,7 +263,7 @@ export default function AdminProtectedAccountsPage() {
               type="button"
               onClick={() => setFilter(f)}
               className={`rounded-lg px-4 py-1.5 text-sm font-semibold capitalize transition-colors ${
-                filter === f ? "bg-brand-600 text-white" : "text-ink-600 hover:text-ink-900"
+                filter === f ? "bg-brand-400 text-on-brand" : "text-ink-600 hover:text-ink-900"
               }`}
             >
               {f === "all" ? "All" : f === "instagram" ? "Instagram" : "Facebook"}
@@ -287,14 +287,14 @@ export default function AdminProtectedAccountsPage() {
       ) : rows === "error" ? (
         <p className="mt-8 text-sm text-risk-high">Couldn&apos;t load the accounts. Refresh to try again.</p>
       ) : shown.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-ink-100 bg-surface p-10 text-center shadow-sm">
+        <div className="mt-6 rounded-[1.25rem] border border-ink-100 bg-surface p-10 text-center ">
           <p className="text-sm text-ink-400">No accounts match.</p>
         </div>
       ) : (
-        <div className="mt-6 overflow-hidden rounded-2xl border border-ink-100 bg-surface shadow-sm">
+        <div className="mt-6 overflow-hidden rounded-[1.25rem] border border-ink-100 bg-surface ">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-ink-100 text-xs uppercase tracking-wide text-ink-400">
+              <thead className="border-b border-ink-100 text-xs text-ink-500">
                 <tr>
                   <th className="px-5 py-3 font-medium">Client</th>
                   <th className="px-5 py-3 font-medium">Accounts</th>
@@ -338,7 +338,7 @@ export default function AdminProtectedAccountsPage() {
                               <span className="truncate font-semibold text-ink-900" title={`Health ${r.health}/100`}>{r.handle}</span>
                             )}
                             {r.status !== "protected" ? (
-                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${STATUS[r.status].cls}`} title={r.note ?? undefined}>
+                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${STATUS[r.status].cls}`} title={r.note ?? undefined}>
                                 {STATUS[r.status].label}
                               </span>
                             ) : null}

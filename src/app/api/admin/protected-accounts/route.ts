@@ -3,7 +3,8 @@
 // each kind, up to the package's limit). Admin only.
 
 import { NextResponse } from "next/server";
-import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { coveredAccountIds } from "@/lib/portal/account-limits";
 import { getPlan, isPlanId } from "@/lib/portal/billing";
 import { profileUrl } from "@/lib/portal/profile-links";
@@ -12,14 +13,8 @@ type AccountRow = { id: string; user_id: string; handle: string; platform: strin
 type SubRow = { id: string; user_id: string; plan_id: string; status: string; renews_on: string | null; created_at: string };
 
 export async function GET() {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!user || !adminEmail || user.email !== adminEmail) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("protection.manage");
+  if (!role) return denied();
 
   const admin = createAdminClient();
   const [{ data: accounts, error }, { data: subs }, { data: profiles }] = await Promise.all([

@@ -64,7 +64,7 @@ export function EmergencyModal({ onClose }: { onClose: () => void }) {
                 </svg>
               </span>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-white/70">MetaShield</p>
+                <p className="text-xs font-bold text-white/70">MetaShield</p>
                 <h2 className="text-lg font-bold text-white">Security Incident</h2>
               </div>
             </div>
@@ -97,7 +97,7 @@ export function EmergencyModal({ onClose }: { onClose: () => void }) {
                 href={done}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full rounded-xl bg-[#25D366] py-2.5 text-sm font-semibold text-white hover:bg-[#1fb957]"
+                className="block w-full rounded-xl bg-brand-400 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-300"
               >
                 WhatsApp didn&apos;t open? Tap here
               </a>
@@ -156,12 +156,12 @@ export function EmergencyModal({ onClose }: { onClose: () => void }) {
             <button
               type="submit"
               disabled={!selected}
-              className="mt-5 w-full rounded-xl bg-risk-high py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="mt-5 w-full rounded-xl bg-risk-high py-3 text-sm font-bold text-surface transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Send on WhatsApp
             </button>
 
-            <p className="mt-3 text-center text-[11px] text-ink-400">
+            <p className="mt-3 text-center text-xs text-ink-400">
               WhatsApp {contact.inquiriesWhatsappDisplay} · We will never ask for your password.
             </p>
           </form>

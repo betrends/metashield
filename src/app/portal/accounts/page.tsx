@@ -45,7 +45,7 @@ export default function PortalAccountsPage() {
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">My Accounts</h1>
+          <h1 className="dash-title">My Accounts</h1>
           <p className="mt-1 text-sm text-ink-500">
             Every account you&apos;ve added or checked. Protected ones are covered by your package; tap View for an
             account&apos;s full score breakdown.

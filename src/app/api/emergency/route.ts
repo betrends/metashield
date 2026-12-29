@@ -3,6 +3,7 @@
 // and Business subscribers.
 
 import { NextResponse } from "next/server";
+import { pickAgent } from "@/lib/server/agents";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { Resend } from "resend";
 import { senderFrom } from "@/lib/server/sender";
@@ -63,12 +64,7 @@ export async function POST(request: Request) {
   const incidentLabel = INCIDENT_LABELS[incidentType];
 
   // Create an urgent case in the cases table
-  const { data: agentRow } = await admin
-    .from("agents")
-    .select("id, name, phone, email")
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
+  const agentRow = await pickAgent(admin);
 
   const agentName = agentRow?.name ?? "MetaShield Team";
   const agentPhone = agentRow?.phone ?? "";
@@ -78,7 +74,7 @@ export async function POST(request: Request) {
     .from("cases")
     .insert({
       user_id: user.id,
-      title: `🚨 EMERGENCY: ${incidentLabel}`,
+      title: `EMERGENCY: ${incidentLabel}`,
       platform: "Emergency",
       account_handle: user.email ?? "unknown",
       stage: "Recovery Process",
@@ -100,7 +96,7 @@ export async function POST(request: Request) {
 
   // Add timeline event
   await admin.from("case_timeline_events").insert([
-    { case_id: newCase.id, event: "🚨 Emergency incident reported" },
+    { case_id: newCase.id, event: "Emergency incident reported" },
     { case_id: newCase.id, event: `Incident type: ${incidentLabel}` },
     { case_id: newCase.id, event: `Assigned to ${agentName} — response in progress` },
   ]);
@@ -111,7 +107,7 @@ export async function POST(request: Request) {
     case_id: newCase.id,
     from_role: "team",
     author_name: agentName,
-    body: `Hi ${clientName.split(" ")[0]}, this is ${agentName}. I've received your emergency report: ${incidentLabel}. I'm on it right now — please do not make any changes to your account until you hear from me. I'll be in touch within the hour. You can also reach me at ${agentPhone}.`,
+    body: `Hi ${clientName.split(" ")[0]}, this is ${agentName}. I've received your emergency report: ${incidentLabel}. I'm on it right now — please do not make any changes to your account until you hear from me. I'll be in touch within the hour.${agentPhone ? ` You can also reach me at ${agentPhone}.` : ""}`,
   });
 
   // Fire urgent email to the team
@@ -137,7 +133,7 @@ export async function POST(request: Request) {
               <tr><td style="padding:8px 0;color:#374151;font-weight:600;">Incident</td><td style="padding:8px 0;color:#dc2626;font-weight:700;">${incidentLabel}</td></tr>
               <tr><td style="padding:8px 0;color:#374151;font-weight:600;">Plan</td><td style="padding:8px 0;color:#111827;">${sub.plan_id}</td></tr>
               ${details ? `<tr><td style="padding:8px 0;color:#374151;font-weight:600;vertical-align:top;">Details</td><td style="padding:8px 0;color:#111827;">${details}</td></tr>` : ""}
-              <tr><td style="padding:8px 0;color:#374151;font-weight:600;">Case ID</td><td style="padding:8px 0;color:#6d28d9;">${newCase.id}</td></tr>
+              <tr><td style="padding:8px 0;color:#374151;font-weight:600;">Case ID</td><td style="padding:8px 0;color:#0c5c9e;">${newCase.id}</td></tr>
             </table>
             <a href="${process.env.NEXT_PUBLIC_APP_URL ?? ""}/admin/reports" style="display:inline-block;margin-top:24px;background:#dc2626;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;">View in Admin Reports →</a>
           </div>

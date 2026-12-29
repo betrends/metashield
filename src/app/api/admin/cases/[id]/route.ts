@@ -5,7 +5,7 @@
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { canAccessCase, getAdminRole } from "@/lib/admin/auth";
+import { can, canAccessCase, requireStaff } from "@/lib/admin/auth";
 import { PAYMENT_COLUMNS, pickPaymentRecord, summarizePayment } from "@/lib/portal/payments";
 import { allowedNextStages, nextAction, type CaseDocument } from "@/lib/portal/workflow";
 import type { CaseStage } from "@/lib/portal/mock-data";
@@ -14,11 +14,13 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const role = await getAdminRole();
+  const role = await requireStaff("cases.view");
   if (!role) return NextResponse.json({ error: "not_authorized" }, { status: 403 });
   if (!(await canAccessCase(role, id))) return NextResponse.json({ error: "not_authorized" }, { status: 403 });
 
   const admin = createAdminClient();
+  // Support staff without document access see the case, not the files.
+  const files = can(role, "documents.view");
   const { data: kase, error } = await admin
     .from("cases")
     .select(
@@ -49,7 +51,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   ]);
 
   async function sign(path: string | null) {
-    if (!path) return null;
+    if (!path || !files) return null;
     const { data } = await admin.storage.from("documents").createSignedUrl(path, 60 * 10);
     return data?.signedUrl ?? null;
   }
@@ -61,6 +63,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   return NextResponse.json({
     role: role.type,
+    canUpdate: can(role, "cases.update"),
     case: {
       id: kase.id,
       userId: kase.user_id,
@@ -98,7 +101,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       deposit: await sign(kase.receipt_storage_path),
       balance: await sign(kase.balance_receipt_storage_path),
     },
-    ledger: ledgerRes.data ?? [],
+    ledger: role.type === "support" ? [] : ledgerRes.data ?? [],
     documents: await Promise.all(
       docs.map(async (d) => ({
         id: d.id,
@@ -114,7 +117,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         url: await sign((d.storage_path as string | null) ?? null),
       }))
     ),
-    form: formRes.data ?? null,
+    form: files ? formRes.data ?? null : null,
     terms: termsRes.data ?? [],
     history: historyRes.data ?? [],
     timeline: timelineRes.data ?? [],

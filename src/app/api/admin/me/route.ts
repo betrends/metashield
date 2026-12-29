@@ -1,8 +1,9 @@
+// Who is signed in to the admin area and what they may do. Answers
+// { role: null } for clients, so the portal can ask too.
+
 import { NextResponse } from "next/server";
 import { getAdminRole } from "@/lib/admin/auth";
 
 export async function GET() {
-  const role = await getAdminRole();
-  if (!role) return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  return NextResponse.json({ role });
+  return NextResponse.json({ role: await getAdminRole() });
 }

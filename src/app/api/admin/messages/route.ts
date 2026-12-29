@@ -6,10 +6,10 @@
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getAdminRole } from "@/lib/admin/auth";
+import { requireStaff } from "@/lib/admin/auth";
 
 export async function GET() {
-  const role = await getAdminRole();
+  const role = await requireStaff("messages.reply");
   if (!role) return NextResponse.json({ error: "not_authorized" }, { status: 403 });
 
   const admin = createAdminClient();

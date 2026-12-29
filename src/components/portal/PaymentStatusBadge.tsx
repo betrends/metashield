@@ -16,7 +16,7 @@ const TONE_CLASS: Record<PaymentTone, string> = {
 export function PaymentStatusBadge({ payment }: { payment: PaymentRecord }) {
   const { label, tone } = summarizePayment(payment);
   return (
-    <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${TONE_CLASS[tone]}`}>{label}</span>
+    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${TONE_CLASS[tone]}`}>{label}</span>
   );
 }
 

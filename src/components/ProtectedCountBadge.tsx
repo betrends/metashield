@@ -1,6 +1,6 @@
 "use client";
 
-// Small "🛡️ Protected · 8 accounts" badge with the live count of accounts
+// Small "Protected · 8 accounts" badge with the live count of accounts
 // MetaShield is protecting (same number as the homepage line). Hidden until
 // the number is in, or if it's zero.
 
@@ -27,7 +27,7 @@ export function ProtectedCountBadge({ className = "" }: { className?: string }) 
   if (count === null) return null;
   return (
     <div className={`rounded-xl border border-brand-100 bg-surface px-4 py-2.5 shadow-lg ${className}`}>
-      <p className="text-xs font-semibold text-brand-600">{t("🛡️ Protected")}</p>
+      <p className="text-xs font-semibold text-brand-600">{t("Protected")}</p>
       <p className="text-sm font-bold text-ink-900">
         {count.toLocaleString("en-NG")} {count === 1 ? t("account") : t("accounts")}
       </p>

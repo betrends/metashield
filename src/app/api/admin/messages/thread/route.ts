@@ -5,7 +5,7 @@
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { canAccessCase, canAccessClient, getAdminRole } from "@/lib/admin/auth";
+import { canAccessCase, canAccessClient, requireStaff } from "@/lib/admin/auth";
 
 type ThreadRow = {
   id: string;
@@ -22,7 +22,7 @@ type ThreadRow = {
 };
 
 export async function GET(request: Request) {
-  const role = await getAdminRole();
+  const role = await requireStaff("messages.reply");
   if (!role) {
     return NextResponse.json({ error: "not_authorized" }, { status: 403 });
   }

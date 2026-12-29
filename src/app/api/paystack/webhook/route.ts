@@ -6,8 +6,8 @@
 //   charge.success          first payment (our checkout) → package on and
 //                           automatic renewal set up; renewal charge
 //                           (subscription) → package extended by one period
-//   invoice.payment_failed  renewal charge failed → email the client a link
-//                           to update their card
+//   invoice.payment_failed  renewal charge failed → tell the client in their
+//                           dashboard and by email
 //   subscription.disable /
 //   subscription.not_renew  automatic renewal stopped → recorded
 // Answers 500 when saving fails, so Paystack tries again later.
@@ -20,6 +20,9 @@ import { activatePaidPackage, extendPaidPackage } from "@/lib/server/activate-pa
 import { setupAutoRenew, type BillingRow } from "@/lib/server/paystack-autopay";
 import { autopayFailedEmail } from "@/lib/email-templates";
 import { senderFrom } from "@/lib/server/sender";
+import { notifyClient, resolveNotifications } from "@/lib/server/notifications";
+import { sendStaffAlert } from "@/lib/email/staff-alert";
+import { getSettings } from "@/lib/server/settings";
 
 type Event = { event?: string; data?: Record<string, unknown> };
 
@@ -128,6 +131,7 @@ async function chargeSuccess(admin: ReturnType<typeof createAdminClient>, tx: Pa
     .from("paystack_billing")
     .update({ last_failed_at: null, updated_at: new Date().toISOString() })
     .eq("user_id", row.user_id);
+  await resolveNotifications(admin, row.user_id, "payment_problem");
   return NextResponse.json({ ok: true });
 }
 
@@ -144,6 +148,23 @@ async function paymentFailed(admin: ReturnType<typeof createAdminClient>, data: 
     .update({ last_failed_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq("user_id", row.user_id);
   if (Date.now() - lastFailed < 5 * 24 * 60 * 60 * 1000) return NextResponse.json({ ok: true, emailed: false });
+
+  const failedPlan = isPlanId(row.plan_id) ? getPlan(row.plan_id).name : "package";
+  await notifyClient(admin, {
+    userId: row.user_id,
+    kind: "payment_problem",
+    severity: "critical",
+    title: `Your ${failedPlan} renewal didn't go through`,
+    body: "Your card was declined. Update it or pay another way to keep your accounts protected.",
+    href: "/portal/billing",
+  });
+  if ((await getSettings(admin)).alertFailedPayments) {
+    await sendStaffAlert({
+      subject: `Renewal payment failed: ${row.email}`,
+      lines: [`${row.email}'s ${failedPlan} renewal was declined. They've been told in their dashboard and by email.`],
+      link: `/admin/clients/${row.user_id}`,
+    });
+  }
 
   const resendKey = process.env.RESEND_API_KEY;
   if (!resendKey || !isPlanId(row.plan_id)) return NextResponse.json({ ok: true, emailed: false });

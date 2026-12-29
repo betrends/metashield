@@ -5,7 +5,7 @@
 // business name once it's finalized.
 
 export const brandName = "MetaShield";
-export const brandTagline = "Account Recovery Services & Advanced Protection";
+export const brandTagline = "Protection and recovery for social accounts";
 
 export const contact = {
   email: "bethetrendsng@gmail.com",
@@ -23,9 +23,23 @@ export const contact = {
   address: "Lagos, Nigeria",
 };
 
-// Account recovery is handled on WhatsApp (0816 191 4010) — the website no
-// longer takes recovery cases. `what` goes into the pre-filled message,
-// e.g. "my Instagram account".
+/** Opens a chat with a real person on WhatsApp, with `message` typed in. */
+export function whatsappLink(message: string): string {
+  return `${contact.inquiriesWhatsapp}?text=${encodeURIComponent(message)}`;
+}
+
+// Where every "Start recovery" button goes: a short form that saves the case
+// and then opens WhatsApp with the person's details and case reference.
+export const RECOVERY_PATH = "/recovery-eligibility";
+
+// Pages that pull in a lot of code (sign-in, portal, questionnaires) aren't
+// loaded ahead of time from public pages.
+export function isHeavyRoute(href: string): boolean {
+  return /^\/(portal|admin|check-my-account|recovery-eligibility)/.test(href);
+}
+
+// Straight to WhatsApp without a case, for places where a form can't be
+// used. `what` goes into the message, e.g. "my Instagram account".
 export function recoveryWhatsappUrl(what = "my account"): string {
   return `${contact.inquiriesWhatsapp}?text=${encodeURIComponent(`Hello MetaShield, I need help recovering ${what}.`)}`;
 }
@@ -45,7 +59,7 @@ export const servicesNav: NavLink[] = [
   {
     label: "Account Recovery",
     href: "/account-recovery",
-    description: "Disabled, suspended, restricted or hacked accounts — handled on WhatsApp.",
+    description: "Disabled, suspended, restricted or hacked accounts.",
   },
   {
     label: "Account Protection",
@@ -80,7 +94,8 @@ export const footerNav = {
   ],
   tools: [
     { label: "Check My Account", href: "/check-my-account" },
-    { label: "Start recovery", href: recoveryWhatsappUrl() },
+    { label: "Start recovery", href: RECOVERY_PATH },
+    { label: "Book a security audit", href: "/#security-audit" },
     { label: "Client Portal", href: "/portal" },
     { label: "Pricing", href: "/pricing" },
   ],

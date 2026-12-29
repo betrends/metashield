@@ -4,9 +4,12 @@
 // Gated to ADMIN_EMAIL.
 
 import { NextResponse } from "next/server";
-import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { denied, requireStaff } from "@/lib/admin/auth";
 import { caseStages, type CaseStage } from "@/lib/portal/mock-data";
 import { formatNaira } from "@/lib/portal/case-fees";
+import { getPlan, isPlanId, monthlyValueKobo } from "@/lib/portal/billing";
+import { paymentProblems } from "@/lib/server/payment-problems";
 import { PAYMENT_COLUMNS, pickPaymentRecord, summarizePayment } from "@/lib/portal/payments";
 
 const IN_PROGRESS_STAGES: CaseStage[] = ["Under Review", "Recovery Process", "Awaiting Platform Response"];
@@ -58,14 +61,8 @@ type AttentionItem = {
 const caseNo = (id: string) => id.slice(0, 8).toUpperCase();
 
 export async function GET() {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!user || !adminEmail || user.email !== adminEmail) {
-    return NextResponse.json({ error: "not_authorized" }, { status: 403 });
-  }
+  const role = await requireStaff("admin");
+  if (!role) return denied();
 
   const admin = createAdminClient();
 
@@ -78,7 +75,7 @@ export async function GET() {
           `id, user_id, title, platform, account_handle, stage, agent_id, agent_name, created_at, cancelled_at, cancellation_requested_at, ${PAYMENT_COLUMNS}`
         )
         .order("created_at", { ascending: false }),
-      admin.from("agents").select("id, name, email, phone, active").order("created_at", { ascending: true }),
+      admin.from("agents").select("*").order("created_at", { ascending: true }),
       admin
         .from("invoices")
         .select("id, user_id, amount_kobo, created_at")
@@ -159,16 +156,54 @@ export async function GET() {
       })
       .reduce((sum, i) => sum + (i.amount_kobo ?? 0), 0);
 
-  // ── Requests overview (last 7 days) ─────────────────────────────────
-  const requestsOverview: { date: string; count: number }[] = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(now - i * DAY_MS);
-    const key = d.toISOString().slice(0, 10);
-    requestsOverview.push({
-      date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      count: cases.filter((c) => dayKey(c.created_at) === key).length,
-    });
+  // ── Last 30 days, day by day: money in and new cases ────────────────
+  const days = Array.from({ length: 30 }, (_, i) => new Date(now - (29 - i) * DAY_MS).toISOString().slice(0, 10));
+  const daily = days.map((date) => ({
+    date,
+    packagesKobo: invoices.filter((i) => dayKey(i.created_at) === date).reduce((n, i) => n + (i.amount_kobo ?? 0), 0),
+    recoveryKobo: confirmations.filter((e) => dayKey(e.created_at) === date).reduce((n, e) => n + e.amountKobo, 0),
+    cases: cases.filter((c) => dayKey(c.created_at) === date).length,
+  }));
+  const monthAgo = now - 30 * DAY_MS;
+  const inPrev30 = (iso: string) => {
+    const t = new Date(iso).getTime();
+    return t >= monthAgo - 30 * DAY_MS && t < monthAgo;
+  };
+  const revenue30Kobo = daily.reduce((n, d) => n + d.packagesKobo + d.recoveryKobo, 0);
+  const revenuePrev30Kobo =
+    invoices.filter((i) => inPrev30(i.created_at)).reduce((n, i) => n + (i.amount_kobo ?? 0), 0) +
+    confirmations.filter((e) => inPrev30(e.created_at)).reduce((n, e) => n + e.amountKobo, 0);
+
+  // ── Packages, protected accounts, tickets and failed payments ────────
+  const [subs, accountCount, pendingAccounts, openTickets, problems] = await Promise.all([
+    admin.from("subscriptions").select("id, user_id, plan_id, status, renews_on").in("status", ["active", "trial"]),
+    admin.from("accounts").select("id", { count: "exact", head: true }).eq("verification", "verified"),
+    admin.from("accounts").select("id", { count: "exact", head: true }).eq("verification", "pending"),
+    admin.from("contact_submissions").select("id", { count: "exact", head: true }).eq("status", "open"),
+    paymentProblems(admin),
+  ]);
+  const today = new Date(now).toISOString().slice(0, 10);
+  const nextWeek = new Date(now + 7 * DAY_MS).toISOString().slice(0, 10);
+  const activeSubs = (subs.data ?? []).filter((x) => isPlanId(x.plan_id) && (!x.renews_on || String(x.renews_on).slice(0, 10) >= today));
+  const packageCounts = new Map<string, number>();
+  for (const x of activeSubs) {
+    const label = getPlan(x.plan_id).name.replace(/^MetaShield\s+/, "");
+    packageCounts.set(label, (packageCounts.get(label) ?? 0) + 1);
   }
+  const renewals = activeSubs
+    .filter((x) => x.renews_on && String(x.renews_on).slice(0, 10) <= nextWeek)
+    .sort((x, y) => String(x.renews_on).localeCompare(String(y.renews_on)));
+  const business = {
+    activePackages: activeSubs.filter((x) => x.status === "active").length,
+    trials: activeSubs.filter((x) => x.status === "trial").length,
+    monthlyRecurringKobo: activeSubs.filter((x) => x.status === "active").reduce((n, x) => n + monthlyValueKobo(getPlan(x.plan_id)), 0),
+    protectedAccounts: accountCount.count ?? 0,
+    accountsToVerify: pendingAccounts.count ?? 0,
+    openTickets: openTickets.count ?? 0,
+    revenue30Kobo,
+    revenue30DeltaPct: pctDelta(revenue30Kobo, revenuePrev30Kobo),
+    packages: Array.from(packageCounts, ([label, count]) => ({ label, count })).sort((x, y) => y.count - x.count),
+  };
 
   // ── Platform breakdown ───────────────────────────────────────────────
   const platformCounts = new Map<string, number>();
@@ -189,6 +224,7 @@ export async function GET() {
 
   // ── Agent performance ────────────────────────────────────────────────
   const agentsPerformance = agents
+    .filter((agent) => agent.role !== "support")
     .map((agent) => {
       const assigned = cases.filter((c) => c.agent_id === agent.id);
       const resolvedCount = assigned.filter((c) => c.stage === "Resolved").length;
@@ -230,7 +266,7 @@ export async function GET() {
     return {
       id: `case-${e.case_id}-${e.kind}`,
       kind: "case" as const,
-      label: `${c?.title ?? "Recovery case"} — ${e.kind === "deposit" ? "deposit" : "final balance"}`,
+      label: `${c?.title ?? "Recovery case"}, ${e.kind === "deposit" ? "deposit" : "final balance"}`,
       userId: c?.user_id ?? null,
       amountKobo: e.amountKobo,
       createdAt: e.created_at,
@@ -314,7 +350,7 @@ export async function GET() {
     if (p.balanceStatus === "pending_review")
       attention.push({ ...base, id: `bal-${c.id}`, priority: "urgent", kind: "payment", label: `Verify ${formatNaira(p.balanceKobo)} final balance receipt`, href: "/admin/payments", at: p.completedAt ?? c.created_at });
     if (p.balanceOverdue)
-      attention.push({ ...base, id: `due-${c.id}`, priority: "urgent", kind: "overdue", label: `Balance of ${formatNaira(p.balanceKobo)} is overdue — chase the client`, href: `/admin/cases/${c.id}`, at: p.balanceDueAt ?? c.created_at });
+      attention.push({ ...base, id: `due-${c.id}`, priority: "urgent", kind: "overdue", label: `Balance of ${formatNaira(p.balanceKobo)} is overdue`, href: `/admin/cases/${c.id}`, at: p.balanceDueAt ?? c.created_at });
     if (c.cancellation_requested_at)
       attention.push({ ...base, id: `can-${c.id}`, priority: "today", kind: "cancellation", label: "Decide on the client's cancellation request", href: `/admin/cases/${c.id}`, at: c.cancellation_requested_at });
     if (!c.agent_id && c.stage !== "Resolved" && p.depositStatus !== "unpaid")
@@ -342,7 +378,7 @@ export async function GET() {
       id: `msg-${key}`,
       priority: "urgent",
       kind: "message",
-      label: `${t.n} unread message${t.n === 1 ? "" : "s"} — reply`,
+      label: `${t.n} unread message${t.n === 1 ? "" : "s"}`,
       caseId: t.caseId,
       caseNo: t.caseId ? caseNo(t.caseId) : null,
       stage: c?.stage ?? null,
@@ -354,6 +390,10 @@ export async function GET() {
   attention.sort((a, b) => (a.priority === b.priority ? a.at.localeCompare(b.at) : a.priority === "urgent" ? -1 : 1));
   const topAttention = attention.slice(0, 12);
   for (const a of topAttention) nameIds.add(a.userId);
+  const topProblems = problems.slice(0, 6);
+  for (const p of topProblems) nameIds.add(p.userId);
+  const topRenewals = renewals.slice(0, 6);
+  for (const r of topRenewals) nameIds.add(r.user_id as string);
   const { data: nameRows } = nameIds.size
     ? await admin.from("profiles").select("id, full_name, email").in("id", Array.from(nameIds))
     : { data: [] as { id: string; full_name: string | null; email: string | null }[] };
@@ -361,6 +401,21 @@ export async function GET() {
     (nameRows ?? []).map((r) => [r.id as string, (r.full_name as string | null) || (r.email as string | null) || "A client"])
   );
   const attentionItems: AttentionItem[] = topAttention.map(({ userId, ...a }) => ({ ...a, clientName: names.get(userId) ?? "A client" }));
+
+  const failedPayments = topProblems.map((p) => ({
+    id: p.id,
+    kind: p.kind,
+    clientName: names.get(p.userId) ?? "A client",
+    clientId: p.userId,
+    at: p.at,
+  }));
+  const renewalsDue = topRenewals.map((r) => ({
+    id: r.id as string,
+    clientName: names.get(r.user_id as string) ?? "A client",
+    clientId: r.user_id as string,
+    plan: getPlan(r.plan_id).name.replace(/^MetaShield\s+/, ""),
+    renewsOn: r.renews_on as string,
+  }));
 
   // ── Cases per stage (cancelled cases left out) ───────────────────────
   const stageCounts = new Map<CaseStage, number>();
@@ -391,7 +446,10 @@ export async function GET() {
       totalRevenueKobo,
       totalRevenueDeltaPct: pctDelta(revenueThisWeekKobo, revenuePrevWeekKobo),
     },
-    requestsOverview,
+    daily,
+    business,
+    failedPayments: { items: failedPayments, total: problems.length },
+    renewalsDue: { items: renewalsDue, total: renewals.length },
     platformBreakdown,
     statusBreakdown,
     agentsPerformance,

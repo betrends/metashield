@@ -1,12 +1,13 @@
 // Card checkouts that were started (table payment_attempts, migration 026),
-// so a client whose payment fails or is left unfinished gets one email with
-// a "Try again" button. Everything here is best-effort: if the table isn't
+// so a client whose payment fails or is left unfinished gets one email and
+// one dashboard notification with a "Try again" button. Everything here is best-effort: if the table isn't
 // there yet, payments carry on as normal.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getPlan, isPlanId, usdOf, type PlanId } from "@/lib/portal/billing";
 import { paymentNotCompletedEmail } from "@/lib/email-templates";
 import { senderFrom } from "@/lib/server/sender";
+import { notifyClient } from "@/lib/server/notifications";
 import { contact } from "@/lib/site-config";
 
 export async function recordPaymentAttempt(
@@ -32,10 +33,7 @@ export async function notifyPaymentNotCompleted(
   kind: "failed" | "abandoned",
   siteUrl: string,
 ): Promise<boolean> {
-  const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey) return false;
-
-  // Claim the email: only one sender ever gets the row back.
+  // Claim the notice: only one sender ever gets the row back.
   const { data: claimed, error } = await admin
     .from("payment_attempts")
     .update({ notified_at: new Date().toISOString(), status: kind })
@@ -55,6 +53,17 @@ export async function notifyPaymentNotCompleted(
     .gte("created_at", claimed.created_at)
     .limit(1);
   if (paidSince && paidSince.length) return false;
+
+  const planName = isPlanId(claimed.plan_id) ? getPlan(claimed.plan_id).name : "package";
+  await notifyClient(admin, {
+    userId: claimed.user_id as string,
+    kind: "payment_problem",
+    severity: kind === "failed" ? "critical" : "warning",
+    title: kind === "failed" ? `Your ${planName} payment failed` : `You didn't finish your ${planName} payment`,
+    body: "Your package isn't active yet. Open Packages to try again.",
+    href: `/portal/billing?plan=${claimed.plan_id}`,
+    dedupeKey: `checkout:${reference}`,
+  });
 
   const { data: owner } = await admin.auth.admin.getUserById(claimed.user_id as string);
   const to = owner?.user?.email;
