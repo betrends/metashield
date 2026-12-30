@@ -7,10 +7,11 @@ const supabaseSocket = supabase ? `${supabase.protocol === "http:" ? "ws" : "wss
 
 // What pages may load and where they may send data. Inline scripts stay
 // allowed because the public pages are pre-built (a per-request code would
-// make every page slower); everything else is limited to us and Supabase.
+// make every page slower); everything else is limited to us, Supabase
+// and the visitor counters (Vercel, and Cloudflare which adds its own script).
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com https://static.cloudflareinsights.com`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseHttp} https://i.ytimg.com https://img.youtube.com`,
   "font-src 'self'",
