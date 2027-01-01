@@ -11,7 +11,20 @@ import { PlatformMark } from "@/components/site/PlatformMark";
 import { FOLLOWER_RANGES } from "@/lib/portal/case-fees";
 import { cleanUsername, RECOVERY_PLATFORMS, RECOVERY_PROBLEMS, recoveryMessage } from "@/lib/recovery-request";
 import { contact, whatsappLink } from "@/lib/site-config";
+import { MAX_UPLOAD_BYTES, shrinkImage } from "@/lib/shrink-image";
 import { createClient } from "@/lib/supabase/client";
+
+type Shot = { file: File; preview: string };
+class UploadError extends Error {}
+
+async function uploadScreenshot(file: File): Promise<string> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch("/api/upload-screenshot", { method: "POST", body: form }).catch(() => null);
+  const data = res?.ok ? ((await res.json().catch(() => null)) as { path?: string } | null) : null;
+  if (!data?.path) throw new UploadError();
+  return data.path;
+}
 
 type Done = { reference: string; caseId: string | null; whatsappUrl: string };
 
@@ -20,11 +33,32 @@ const choice =
   "flex h-full cursor-pointer flex-col rounded-2xl border border-ink-200 bg-surface px-4 py-3 transition-colors hover:border-brand-400 has-checked:border-brand-500 has-checked:bg-brand-50 has-focus-visible:ring-4 has-focus-visible:ring-brand-200";
 
 export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
-  const [me, setMe] = useState<{ name: string; email: string } | null>(null);
+  const [me, setMe] = useState<{ name: string; email: string; phone: string } | null>(null);
   const [state, setState] = useState<"idle" | "sending">("idle");
   const [error, setError] = useState<{ text: string; whatsappUrl?: string } | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const top = useRef<HTMLDivElement>(null);
+  const [shot, setShot] = useState<Shot | null>(null);
+  const [shotError, setShotError] = useState("");
+  const shotBox = useRef<HTMLDivElement>(null);
+  // Kept so a second try doesn't upload the same picture again.
+  const uploaded = useRef<{ file: File; path: string } | null>(null);
+
+  useEffect(() => () => void (shot && URL.revokeObjectURL(shot.preview)), [shot]);
+
+  async function pickScreenshot(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.target;
+    const picked = input.files?.[0];
+    if (!picked) return;
+    const file = await shrinkImage(picked);
+    input.value = "";
+    if (!file || file.size > MAX_UPLOAD_BYTES) {
+      setShotError("We couldn't open that file. Choose a screenshot or photo.");
+      return;
+    }
+    setShotError("");
+    setShot({ file, preview: URL.createObjectURL(file) });
+  }
 
   useEffect(() => {
     try {
@@ -32,7 +66,7 @@ export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
         .auth.getSession()
         .then(({ data }) => {
           const u = data.session?.user;
-          if (u) setMe({ name: (u.user_metadata?.full_name as string | undefined) ?? "", email: u.email ?? "" });
+          if (u) setMe({ name: (u.user_metadata?.full_name as string | undefined) ?? "", email: u.email ?? "", phone: (u.user_metadata?.phone as string | undefined) ?? "" });
         });
     } catch {
       // Not configured: treated as signed out.
@@ -60,11 +94,25 @@ export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
       top.current?.scrollIntoView({ block: "start" });
       return;
     }
+    if (!shot) {
+      setShotError("Add a screenshot so we can see the problem.");
+      shotBox.current?.scrollIntoView({ block: "center" });
+      return;
+    }
     setError(null);
     setState("sending");
     try {
-      const res = await fetch("/api/recovery", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (uploaded.current?.file !== shot.file) uploaded.current = { file: shot.file, path: await uploadScreenshot(shot.file) };
+      const res = await fetch("/api/recovery", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, screenshot: uploaded.current.path }) });
       if (res.status === 400) {
+        const reason = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (reason?.error === "screenshot_missing") {
+          uploaded.current = null;
+          setShot(null);
+          setShotError("Your screenshot didn't arrive. Please add it again.");
+          shotBox.current?.scrollIntoView({ block: "center" });
+          return;
+        }
         setError({ text: "Some details are missing. Check your name, username, email and phone number." });
         return;
       }
@@ -73,11 +121,14 @@ export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
       setDone(data);
       top.current?.scrollIntoView({ block: "start" });
       window.location.assign(data.whatsappUrl);
-    } catch {
+    } catch (err) {
       const problem = RECOVERY_PROBLEMS.find((p) => p.id === body.problem)?.label ?? body.problem;
       const followers = FOLLOWER_RANGES.find((r) => r.value === body.followers)?.label;
       setError({
-        text: "We couldn't save your request, but you can still reach us. Your details are already typed in.",
+        text:
+          err instanceof UploadError
+            ? "Your screenshot didn't upload. Check your connection and try again, or continue on WhatsApp and send the screenshot there."
+            : "We couldn't save your request, but you can still reach us. Your details are already typed in. Please send your screenshot on WhatsApp too.",
         whatsappUrl: whatsappLink(recoveryMessage({ ...body, problem, followers, email: body.email || me?.email })),
       });
     } finally {
@@ -163,17 +214,17 @@ export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
             </select>
           </label>
           {me?.name ? null : (
-            <label className={me ? "sm:col-span-2" : ""}>
+            <label>
               <span className={label}>Your name</span>
               <input name="name" required maxLength={100} autoComplete="name" className="field" />
             </label>
           )}
+          <label className={me?.name ? "sm:col-span-2" : ""}>
+            <span className={label}>Your WhatsApp number</span>
+            <input key={me?.phone ?? ""} defaultValue={me?.phone ?? ""} name="phone" type="tel" required pattern="\+?[0-9 \(\)\-]{7,20}" title="A phone number, like +234 800 000 0000" inputMode="tel" autoComplete="tel" className="field" placeholder="+234 800 000 0000" />
+          </label>
           {me ? null : (
             <>
-              <label>
-                <span className={label}>WhatsApp number</span>
-                <input name="phone" type="tel" required inputMode="tel" autoComplete="tel" className="field" placeholder="+234 800 000 0000" />
-              </label>
               <label className="sm:col-span-2">
                 <span className={label}>Email you can still open</span>
                 <input name="email" type="email" required maxLength={254} autoComplete="email" className="field" placeholder="you@example.com" />
@@ -186,6 +237,43 @@ export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
             </span>
             <textarea name="details" rows={3} maxLength={1500} className="field" placeholder="When it happened, and what the message from the platform said" />
           </label>
+        </div>
+
+        <div ref={shotBox}>
+          <p className={label}>Screenshot of the problem</p>
+          <p id="shot-help" className="-mt-1 mb-3 text-sm text-ink-500">
+            Show the message you see when you open or log in to the account. A photo of the screen is fine.
+          </p>
+          <label
+            className={`flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed bg-surface p-4 transition-colors hover:border-brand-400 has-focus-visible:ring-4 has-focus-visible:ring-brand-200 ${
+              shotError ? "border-risk-high" : shot ? "border-brand-500" : "border-ink-300"
+            }`}
+          >
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={pickScreenshot}
+              aria-label="Screenshot of the problem"
+              aria-describedby="shot-help shot-error"
+              aria-invalid={!!shotError}
+            />
+            {shot ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={shot.preview} alt="Your screenshot" className="h-20 w-16 shrink-0 rounded-lg border border-ink-200 object-cover" />
+            ) : (
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+                <Icon name="upload" className="h-5 w-5" />
+              </span>
+            )}
+            <span>
+              <span className="block font-semibold text-ink-900">{shot ? "Screenshot added" : "Add a screenshot"}</span>
+              <span className="block text-sm text-ink-500">{shot ? "Tap to change it" : "Required. Tap to choose from your gallery"}</span>
+            </span>
+          </label>
+          <p id="shot-error" aria-live="polite" className={shotError ? "mt-2 text-sm font-medium text-risk-high" : ""}>
+            {shotError}
+          </p>
         </div>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
 

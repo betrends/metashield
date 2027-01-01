@@ -87,7 +87,7 @@ export const AUTOPAY_BROADCAST_CONTENT: BroadcastContent = {
   buttonText: "Switch on automatic payment",
   buttonLink: "billing",
   customLink: "",
-  ps: "Rather pay another way, or have a question? Message us on WhatsApp: 0816 191 4010.",
+  ps: "Rather pay another way, or have a question? Message us on WhatsApp: 0707 765 3808.",
 };
 
 export const BROADCAST_LINKS: { value: BroadcastLink; label: string; path: string }[] = [

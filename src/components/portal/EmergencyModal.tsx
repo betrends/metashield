@@ -4,7 +4,7 @@ import { useState } from "react";
 import { contact } from "@/lib/site-config";
 
 // Package clients' emergency button. Recovery is handled on WhatsApp, so this
-// opens a WhatsApp chat (0816 191 4010) with what happened already typed in.
+// opens a WhatsApp chat (0707 765 3808) with what happened already typed in.
 function emergencyWhatsappUrl(incident: string, details: string): string {
   const text = [
     `Hello MetaShield, I'm a package client and need urgent help: ${incident}.`,

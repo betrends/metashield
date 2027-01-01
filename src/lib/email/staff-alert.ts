@@ -2,13 +2,15 @@
 // never throws; failures are logged.
 
 import { Resend } from "resend";
-import { staffAlertEmail } from "@/lib/email-templates";
+import { staffAlertEmail, type StaffAlertClient } from "@/lib/email-templates";
 import { senderFrom } from "@/lib/server/sender";
 
 export async function sendStaffAlert(input: {
   subject: string;
   lines: string[];
   link?: string | null;
+  /** Adds a button that opens WhatsApp with this client. */
+  client?: StaffAlertClient | null;
   to?: (string | null | undefined)[];
 }): Promise<{ sent: boolean }> {
   const apiKey = process.env.RESEND_API_KEY;
@@ -22,7 +24,7 @@ export async function sendStaffAlert(input: {
       from: senderFrom(),
       to: recipients,
       subject: input.subject.replace(/[\r\n]+/g, " ").slice(0, 200),
-      html: staffAlertEmail({ title: input.subject, lines: input.lines, link: input.link }),
+      html: staffAlertEmail({ title: input.subject, lines: input.lines, link: input.link, client: input.client }),
       text: [...input.lines, input.link ? `\n${process.env.NEXT_PUBLIC_APP_URL || ""}${input.link}` : ""].join("\n"),
     });
     if (error) {

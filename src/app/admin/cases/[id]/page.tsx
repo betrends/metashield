@@ -432,7 +432,7 @@ export default function AdminCaseDetailPage() {
         {c.screenshotUrl ? (
           <p className="mt-3 text-xs">
             <a href={c.screenshotUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-600">
-              Screenshot from the eligibility check
+              Screenshot from the recovery request
             </a>
           </p>
         ) : null}

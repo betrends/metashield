@@ -64,7 +64,7 @@ export const whatsapp: Record<string, string> = {
   "We guide you through Meta's recovery and appeal process and keep you updated on WhatsApp.":
     "Nous vous accompagnons dans la procédure de récupération et d'appel de Meta et vous tenons informé sur WhatsApp.",
   "MetaShield Recovery": "MetaShield Récupération",
-  "WhatsApp · 0816 191 4010": "WhatsApp · 0816 191 4010",
+  "WhatsApp · 0707 765 3808": "WhatsApp · 0707 765 3808",
   "Hello MetaShield, I need help recovering my Instagram account.":
     "Bonjour MetaShield, j'ai besoin d'aide pour récupérer mon compte Instagram.",
   "Hi! Sorry about that. What happened, and do you have a screenshot of any message from Instagram?":

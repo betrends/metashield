@@ -39,7 +39,7 @@ export function respondTo(message: string, accounts: PortalAccount[]): string {
   // Recovery is handled on WhatsApp — answer this first, even before any
   // account has been added.
   if (/(case|recover|appeal|disabled|restrict)/.test(q)) {
-    return "For anything already restricted or disabled, message our team on WhatsApp (0816 191 4010) — recovery is handled there, and it's included in MetaShield packages. I can't file appeals myself.";
+    return "For anything already restricted or disabled, message our team on WhatsApp (0707 765 3808) — recovery is handled there, and it's included in MetaShield packages. I can't file appeals myself.";
   }
 
   if (accounts.length === 0) {
@@ -75,5 +75,5 @@ export function respondTo(message: string, accounts: PortalAccount[]): string {
       : "I don't see a dedicated ad account yet — run a health check on one and I'll start tracking it.";
   }
 
-  return "I can tell you about account health, risk flags and security steps. For recovery or anything more complex, message our team on WhatsApp (0816 191 4010) and they'll take it from here.";
+  return "I can tell you about account health, risk flags and security steps. For recovery or anything more complex, message our team on WhatsApp (0707 765 3808) and they'll take it from here.";
 }

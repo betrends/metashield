@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { screenshotLinks } from "@/lib/server/screenshots";
 import { createAdminClient } from "@/lib/supabase/server";
-import { requireStaff } from "@/lib/admin/auth";
+import { can, requireStaff } from "@/lib/admin/auth";
 import { PAYMENT_COLUMNS, pickPaymentRecord } from "@/lib/portal/payments";
 import { allowedNextStages } from "@/lib/portal/workflow";
 import type { CaseStage } from "@/lib/portal/mock-data";
@@ -27,8 +28,9 @@ export async function GET() {
     return NextResponse.json({ error: "query_failed" }, { status: 500 });
   }
 
+  const shots = can(role, "documents.view") ? await screenshotLinks(admin, (cases ?? []).map((c) => c.screenshot_url)) : [];
   const withClients = await Promise.all(
-    (cases ?? []).map(async (row) => {
+    (cases ?? []).map(async (row, i) => {
       const { data: userData } = await admin.auth.admin.getUserById(row.user_id);
       return {
         id: row.id,
@@ -47,7 +49,7 @@ export async function GET() {
         createdAt: row.created_at,
         clientName: (userData?.user?.user_metadata?.full_name as string | undefined) || null,
         clientEmail: userData?.user?.email || null,
-        screenshotUrl: row.screenshot_url || null,
+        screenshotUrl: shots[i] ?? null,
       };
     })
   );

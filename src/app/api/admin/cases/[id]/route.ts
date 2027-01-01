@@ -4,6 +4,7 @@
 // next action. The admin may open any case; an agent only their own.
 
 import { NextResponse } from "next/server";
+import { screenshotLinks } from "@/lib/server/screenshots";
 import { createAdminClient } from "@/lib/supabase/server";
 import { can, canAccessCase, requireStaff } from "@/lib/admin/auth";
 import { PAYMENT_COLUMNS, pickPaymentRecord, summarizePayment } from "@/lib/portal/payments";
@@ -76,7 +77,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       agentId: kase.agent_id,
       agentName: kase.agent_name,
       agentEmail: kase.agent_email,
-      screenshotUrl: kase.screenshot_url,
+      screenshotUrl: files ? (await screenshotLinks(admin, [kase.screenshot_url]))[0] : null,
       cancelledAt: kase.cancelled_at,
       cancelledBy: kase.cancelled_by,
       cancellationRequestedAt: kase.cancellation_requested_at,

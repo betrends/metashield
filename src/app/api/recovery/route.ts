@@ -9,6 +9,7 @@ import { sendStaffAlert } from "@/lib/email/staff-alert";
 import { FOLLOWER_RANGES, getFollowerRangeLabel } from "@/lib/portal/case-fees";
 import { openCase } from "@/lib/server/open-case";
 import { clientIp, tooMany, withinLimit } from "@/lib/server/rate-limit";
+import { screenshotExists } from "@/lib/server/screenshots";
 import { getSettings } from "@/lib/server/settings";
 import { cleanUsername, RECOVERY_PLATFORMS, RECOVERY_PROBLEMS, recoveryMessage } from "@/lib/recovery-request";
 import { whatsappLink } from "@/lib/site-config";
@@ -36,12 +37,16 @@ export async function POST(request: Request) {
   if (!(await withinLimit({ key: `recovery:${ip}`, limit: 6, windowSeconds: 60 * 60 }))) return tooMany();
 
   const admin = createAdminClient();
+  // Every request must come with a screenshot of the problem.
+  if (!(await screenshotExists(admin, body.screenshot))) return NextResponse.json({ error: "screenshot_missing" }, { status: 400 });
+  const screenshot = body.screenshot as string;
   const {
     data: { user },
   } = await (await createClient()).auth.getUser();
   const followersLabel = followers ? getFollowerRangeLabel(followers) : "";
 
   let id: string;
+  const phoneOk = /^\+?[\d\s()-]{7,20}$/.test(phone);
   if (user) {
     const result = await openCase(admin, user, {
       title: `${platform}: ${problem.label}`,
@@ -50,12 +55,16 @@ export async function POST(request: Request) {
       issue: details ? `${problem.label}. ${details}` : problem.label,
       followerRange: followers || undefined,
       termsAccepted: true,
+      screenshotUrl: screenshot,
+      phone: phoneOk ? phone : "",
       timeline: [{ event: "Request sent from the website" }],
     });
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
     id = result.id;
+    // Keep the number, so the team can call or WhatsApp from Messages too.
+    if (phoneOk) await admin.from("profiles").update({ phone }).eq("id", user.id).is("phone", null);
   } else {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+?[\d\s()-]{7,20}$/.test(phone)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phoneOk) {
       return NextResponse.json({ error: "missing_fields" }, { status: 400 });
     }
     const { data, error } = await admin
@@ -66,7 +75,7 @@ export async function POST(request: Request) {
         email,
         phone,
         message: `${problem.label} on ${platform} (${username}).${details ? ` ${details}` : ""}`,
-        metadata: { platform, problem: problem.label, username, followers: followersLabel, acceptedTerms: true },
+        metadata: { platform, problem: problem.label, username, followers: followersLabel, acceptedTerms: true, screenshot },
       })
       .select("id")
       .single();
@@ -78,8 +87,9 @@ export async function POST(request: Request) {
     if ((await getSettings(admin)).alertNewTickets) {
       await sendStaffAlert({
         subject: `Recovery request: ${username} (${platform})`,
-        lines: [`${name}, ${phone}, ${email}`, `${problem.label}.`, details],
+        lines: [`${name}, ${phone}, ${email}`, `${problem.label}.`, details, "Screenshot attached. Open the ticket to see it."].filter(Boolean),
         link: "/admin/support",
+        client: { name, phone, about: `your recovery request #${id.slice(0, 8).toUpperCase()}` },
       });
     }
   }

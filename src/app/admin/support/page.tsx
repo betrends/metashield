@@ -17,6 +17,7 @@ type Ticket = {
   status: "open" | "resolved";
   created_at: string;
   metadata: Record<string, unknown> | null;
+  screenshotUrl: string | null;
 };
 
 const SOURCE: Record<string, string> = {
@@ -113,6 +114,13 @@ export default function AdminSupportPage() {
         ) : null}
         {visible.map((t) => {
           const wa = whatsappTo(t.phone, `Hello ${t.name.split(" ")[0]}, this is MetaShield about your request ${reference(t.id)}.`);
+          const askShot =
+            t.source === "recovery_eligibility" && !t.screenshotUrl && !t.metadata?.screenshot && t.status === "open"
+              ? whatsappTo(
+                  t.phone,
+                  `Hello ${t.name.split(" ")[0]}, this is MetaShield about your request ${reference(t.id)}. Please send a screenshot of what you see when you try to open the account, so we can start. Please don't send your password or any code.`,
+                )
+              : null;
           const details = DETAILS.filter(([k]) => typeof t.metadata?.[k] === "string" && t.metadata[k]);
           return (
             <article key={t.id} className="dash-card">
@@ -134,7 +142,20 @@ export default function AdminSupportPage() {
                 </dl>
               ) : null}
               {t.message ? <p className="mt-4 max-w-3xl whitespace-pre-line text-ink-700">{t.message}</p> : null}
+              {t.screenshotUrl ? (
+                <a href={t.screenshotUrl} target="_blank" rel="noopener noreferrer" className="link mt-4 inline-block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={t.screenshotUrl} alt={`Screenshot from ${t.name}`} loading="lazy" className="mb-2 max-h-64 max-w-full rounded-xl border border-ink-200" />
+                  Open screenshot
+                </a>
+              ) : null}
               <div className="mt-5 flex flex-wrap gap-2">
+                {askShot ? (
+                  <a href={askShot} target="_blank" rel="noopener noreferrer" className="btn btn-quiet btn-sm">
+                    <Icon name="upload" className="h-4.5 w-4.5" />
+                    Ask for screenshot
+                  </a>
+                ) : null}
                 {wa ? (
                   <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
                     <PlatformMark name="whatsapp" className="h-4.5 w-4.5" />
