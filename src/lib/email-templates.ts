@@ -54,7 +54,7 @@ function safeUrl(url: string | null | undefined): string | null {
 }
 
 // `staff`: emails to the team leave out our own "Chat with us" button.
-function wrapper(content: string, { staff = false }: { staff?: boolean } = {}) {
+function wrapper(content: string, { staff = false, header }: { staff?: boolean; header?: string } = {}) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -96,7 +96,7 @@ function wrapper(content: string, { staff = false }: { staff?: boolean } = {}) {
       <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
 
         <!-- Header -->
-        <tr>
+        ${header ?? `<tr>
           <td style="background:${BRAND_PURPLE};border-radius:16px 16px 0 0;padding:28px 40px;text-align:center;">
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
@@ -110,7 +110,7 @@ function wrapper(content: string, { staff = false }: { staff?: boolean } = {}) {
               </tr>
             </table>
           </td>
-        </tr>
+        </tr>`}
 
         <!-- Body -->
         <tr>
@@ -1487,6 +1487,31 @@ function richText(raw: string, color: string, size = 15): string {
     .join("");
 }
 
+// New Year look: a fireworks banner with the headline under it on midnight
+// blue (so it still reads with pictures switched off).
+export const EMAIL_IMAGES_BASE = `${PORTAL_URL}/email/`;
+function newYearHeader(label: string, headline: string) {
+  return `<tr>
+          <td bgcolor="#0c1c2f" style="background-color:#0c1c2f;border-radius:16px 16px 0 0;text-align:center;">
+            <div style="padding:22px 24px 18px;background-color:#06152a;border-radius:16px 16px 0 0;color:#ffffff;font-size:19px;font-weight:700;letter-spacing:-0.3px;">MetaShield</div>
+            <img src="${PORTAL_URL}/email/new-year-2027.jpg" width="600" alt="2027" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#f5c451;font-size:64px;font-weight:800;text-align:center;"/>
+            <div style="padding:10px 28px 36px;">
+              ${label ? `<div style="color:#f5c451;font-size:16px;font-weight:700;">${label}</div>` : ""}
+              <h1 style="margin:8px 0 0;color:#ffffff;font-size:30px;font-weight:800;line-height:1.2;">${headline}</h1>
+            </div>
+          </td>
+        </tr>`;
+}
+
+function goldButton(text: string, href: string) {
+  return `
+    <table cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 22px;">
+      <tr><td align="center" bgcolor="#f5c451" style="background-color:#f5c451;border-radius:999px;">
+        <a href="${href}" style="display:block;padding:17px 24px;color:#0c1c2f;font-size:17px;font-weight:800;text-decoration:none;">${text}</a>
+      </td></tr>
+    </table>`;
+}
+
 export function broadcastEmail(opts: {
   name: string;
   unsubscribeUrl: string;
@@ -1550,7 +1575,7 @@ export function broadcastEmail(opts: {
     </div>`;
   return wrapper(`
     ${preheader(escapeHtml(fillName(c.intro || c.message || c.headline, opts.name).replace(/\*\*/g, "").replace(/\{compare\}/gi, "").replace(/\s+/g, " ").trim().slice(0, 140)))}
-    ${hero}
+    ${c.newYear ? "" : hero}
     ${c.message ? messageHtml(c.lightLook ? richTextLight(fillName(c.message, opts.name)) : richText(fillName(c.message, opts.name), TEXT_DARK)) : ""}
     ${c.showComparison && !hasCompareSpot ? compare : ""}
     ${
@@ -1578,7 +1603,7 @@ export function broadcastEmail(opts: {
     </table>`
         : ""
     }
-    ${c.buttonText ? (c.lightLook ? instagramButton(escapeHtml(c.buttonText), href) : bigButton(escapeHtml(c.buttonText), href)) : ""}
+    ${c.buttonText ? (c.newYear ? goldButton(escapeHtml(c.buttonText), href) : c.lightLook ? instagramButton(escapeHtml(c.buttonText), href) : bigButton(escapeHtml(c.buttonText), href)) : ""}
     ${c.ps ? `<p style="margin:0 0 16px;color:${TEXT_DARK};font-size:14px;line-height:1.7;"><strong>P.S.</strong> ${escapeHtml(fillName(c.ps, opts.name))}</p>` : ""}
     ${
       aboutPackages
@@ -1598,7 +1623,7 @@ export function broadcastEmail(opts: {
       }
       <a href="${unsubscribeUrl}" style="color:${TEXT_LIGHT};">Unsubscribe</a>
     </p>
-  `);
+  `, { header: c.newYear ? newYearHeader(escapeHtml(c.label), headline) : undefined });
 }
 
 // Plain-text copy sent alongside the designed email (helps it reach the inbox).

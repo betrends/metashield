@@ -40,6 +40,7 @@ import {
 import {
   broadcastEmail,
   broadcastText,
+  EMAIL_IMAGES_BASE,
   PACKAGES_ANNOUNCEMENT_SUBJECT,
   PROTECTION_CHECKLIST_SUBJECT,
   protectionChecklistEmail,
@@ -151,7 +152,8 @@ export async function POST(request: Request) {
       reason: "client",
       content: parseBroadcastContent(body.content),
     });
-    return NextResponse.json({ html });
+    // The admin page may only load pictures from the site it is open on.
+    return NextResponse.json({ html: html.replaceAll(EMAIL_IMAGES_BASE, `${new URL(request.url).origin}/email/`) });
   }
 
   // ── Count: how many people the email would reach (incl. pasted emails) ──

@@ -639,6 +639,7 @@ export default function AdminBroadcastPage() {
                   <Toggle checked={content.showComparison} onChange={(v) => edit("showComparison", v)} label="₦0 recovery fee boxes" />
                   <Toggle checked={content.showIncluded} onChange={(v) => edit("showIncluded", v)} label="What's included list" />
                   <Toggle checked={content.showPackages} onChange={(v) => edit("showPackages", v)} label="Package prices" />
+                  <Toggle checked={!!content.newYear} onChange={(v) => edit("newYear", v)} label="New Year design" />
                   <Toggle checked={content.lightLook} onChange={(v) => edit("lightLook", v)} label="Light design (Instagram colours)" />
                 </div>
               </div>
