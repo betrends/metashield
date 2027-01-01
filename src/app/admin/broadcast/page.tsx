@@ -15,6 +15,8 @@ import {
   AUTOPAY_SUBJECT,
   FREE_MONTH_BROADCAST_CONTENT,
   FREE_MONTH_SUBJECT,
+  NEW_YEAR_BROADCAST_CONTENT,
+  NEW_YEAR_SUBJECT,
   type BroadcastContent,
   type BroadcastLink,
 } from "@/lib/broadcast-content";
@@ -174,6 +176,14 @@ export default function AdminBroadcastPage() {
     setContent(FREE_MONTH_BROADCAST_CONTENT);
     subjectTouched.current = true;
     setSubject(FREE_MONTH_SUBJECT);
+  }
+
+  function loadNewYearEmail() {
+    setContent(NEW_YEAR_BROADCAST_CONTENT);
+    subjectTouched.current = true;
+    setSubject(NEW_YEAR_SUBJECT);
+    setClients("all");
+    setLeads(false); // it thanks people for being with us
   }
 
   function loadAutopayEmail() {
@@ -558,6 +568,13 @@ export default function AdminBroadcastPage() {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-risk-low-bg px-3.5 py-2.5 ring-1 ring-risk-low/30">
               <span className="text-xs font-semibold text-risk-low">Ready-made:</span>
+              <button
+                type="button"
+                onClick={loadNewYearEmail}
+                className="rounded-full bg-brand-400 px-3.5 py-1.5 text-xs font-bold text-on-brand shadow-sm hover:bg-brand-300"
+              >
+                Use the New Year email
+              </button>
               <button
                 type="button"
                 onClick={loadFreeMonthEmail}

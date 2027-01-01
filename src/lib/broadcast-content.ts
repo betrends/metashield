@@ -90,6 +90,26 @@ export const AUTOPAY_BROADCAST_CONTENT: BroadcastContent = {
   ps: "Rather pay another way, or have a question? Message us on WhatsApp: 0707 765 3808.",
 };
 
+// Ready-made email: New Year greeting to every registered client.
+export const NEW_YEAR_SUBJECT = "Happy New Year from MetaShield 🎉";
+
+export const NEW_YEAR_BROADCAST_CONTENT: BroadcastContent = {
+  label: "Happy New Year 2027",
+  headline: "{name}, happy New Year from all of us at MetaShield.",
+  intro: "",
+  message:
+    "Thank you for trusting us with something you've worked hard to build. Your page holds your customers, your memories and, for many of you, your income. We don't take that lightly.\n\n**Start 2027 with a safer account. It takes about 10 minutes:**\n\n1. Change your Instagram and Facebook passwords to ones you don't use anywhere else.\n\n2. Turn on two-factor authentication.\n\n3. Make sure the email and phone number on your account are ones you can still open.\n\n4. Remove any device or app you don't recognise.\n\n**Please save our official number: 0707 765 3808.** It's now our only number for calls and WhatsApp. We will never ask for your password or login codes, so if anyone does, it isn't us.\n\nWe wish you a year of growth, good customers and no account problems.\n\n**The MetaShield team**",
+  showComparison: false,
+  showIncluded: false,
+  showPackages: false,
+  freeMonthTags: false,
+  lightLook: true,
+  buttonText: "Check my account for free",
+  buttonLink: "health_check",
+  customLink: "",
+  ps: "Know someone who runs their business on Instagram? Forward this to them. It could save their page.",
+};
+
 export const BROADCAST_LINKS: { value: BroadcastLink; label: string; path: string }[] = [
   { value: "packages", label: "Packages page", path: "/pricing#packages" },
   { value: "billing", label: "Their Packages page (signed in)", path: "/portal/billing" },
