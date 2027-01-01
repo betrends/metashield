@@ -1487,14 +1487,14 @@ function richText(raw: string, color: string, size = 15): string {
     .join("");
 }
 
-// New Year look: a fireworks banner with the headline under it on midnight
+// New Year look: a moving 3D "2027" with fireworks, the headline under it on midnight
 // blue (so it still reads with pictures switched off).
 export const EMAIL_IMAGES_BASE = `${PORTAL_URL}/email/`;
 function newYearHeader(label: string, headline: string) {
   return `<tr>
           <td bgcolor="#0c1c2f" style="background-color:#0c1c2f;border-radius:16px 16px 0 0;text-align:center;">
             <div style="padding:22px 24px 18px;background-color:#06152a;border-radius:16px 16px 0 0;color:#ffffff;font-size:19px;font-weight:700;letter-spacing:-0.3px;">MetaShield</div>
-            <img src="${PORTAL_URL}/email/new-year-2027.jpg" width="600" alt="2027" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#f5c451;font-size:64px;font-weight:800;text-align:center;"/>
+            <img src="${PORTAL_URL}/email/new-year-2027.gif" width="600" alt="2027" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#f5c451;font-size:64px;font-weight:800;text-align:center;"/>
             <div style="padding:10px 28px 36px;">
               ${label ? `<div style="color:#f5c451;font-size:16px;font-weight:700;">${label}</div>` : ""}
               <h1 style="margin:8px 0 0;color:#ffffff;font-size:30px;font-weight:800;line-height:1.2;">${headline}</h1>
