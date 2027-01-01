@@ -10,6 +10,8 @@ import { formatNaira } from "@/lib/portal/case-fees";
 import { documentTypeLabel } from "@/lib/portal/workflow";
 import { RECOVERY_FORM_LABELS } from "@/lib/portal/recovery-form";
 import type { PaymentRecord } from "@/lib/portal/payments";
+import { whatsappTo } from "@/lib/admin/whatsapp";
+import { confirmFeeText } from "@/lib/recovery-request";
 import { BrandLoader } from "@/components/BrandLoader";
 
 type Detail = {
@@ -32,6 +34,7 @@ type Detail = {
     cancellationReason: string | null;
     clientName: string | null;
     clientEmail: string | null;
+    clientPhone: string | null;
     allowedNextStages: CaseStage[];
     nextAction: string;
     unreadClientMessages: number;
@@ -150,6 +153,15 @@ export default function AdminCaseDetailPage() {
 
   const c = data.case;
   const isAdmin = data.role === "admin";
+  const caseNumber = c.id.slice(0, 8).toUpperCase();
+  // The price is confirmed in the message until the deposit is paid.
+  const feeKobo = data.payment.fee_amount_kobo;
+  const whatsapp = whatsappTo(
+    c.clientPhone,
+    `Hello ${c.clientName?.split(" ")[0] || "there"}, this is MetaShield about your recovery case #${caseNumber}.${
+      feeKobo && data.payment.payment_status === "unpaid" ? ` ${confirmFeeText(feeKobo)}` : ""
+    }`,
+  );
 
   return (
     <div className="space-y-6">
@@ -160,7 +172,10 @@ export default function AdminCaseDetailPage() {
         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-brand-600">Case #{c.id.slice(0, 8).toUpperCase()}</span>
+              <span className="text-xs font-semibold text-brand-600">Case #{caseNumber}</span>
+              {feeKobo !== null ? (
+                <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-800">{feeKobo ? `Fee ${formatNaira(feeKobo)}` : "Free with package"}</span>
+              ) : null}
               <span className="rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-700">{c.stage}</span>
               <PaymentStatusBadge payment={data.payment} />
               {c.cancelledAt ? (
@@ -176,12 +191,24 @@ export default function AdminCaseDetailPage() {
               {c.clientEmail ? ` · ${c.clientEmail}` : ""} · Agent: {c.agentName || "Unassigned"}
             </p>
           </div>
+          <div className="flex flex-wrap gap-2">
+          {whatsapp ? (
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded-full border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-700 hover:bg-ink-50"
+            >
+              WhatsApp client
+            </a>
+          ) : null}
           <Link
             href={`/admin/messages?case=${c.id}`}
             className="shrink-0 rounded-full border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-700 hover:bg-ink-50"
           >
             Messages{c.unreadClientMessages ? ` (${c.unreadClientMessages} new)` : ""}
           </Link>
+          </div>
         </div>
       </div>
 

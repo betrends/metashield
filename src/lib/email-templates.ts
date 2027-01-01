@@ -677,12 +677,12 @@ export function balanceDueEmail(opts: {
 }
 
 // Short internal alert to the team (NOTIFY_EMAIL).
-export type StaffAlertClient = { name: string; phone?: string | null; about: string };
+export type StaffAlertClient = { name: string; phone?: string | null; about: string; note?: string | null };
 
 // Opens a chat with the client, not with MetaShield.
-function clientWhatsappButton(name: string, phone: string | null | undefined, about: string) {
+function clientWhatsappButton(name: string, phone: string | null | undefined, about: string, note?: string | null) {
   const first = name.trim().split(/\s+/)[0] || "there";
-  const url = whatsappTo(phone, `Hello ${first}, this is MetaShield about ${about}.`);
+  const url = whatsappTo(phone, `Hello ${first}, this is MetaShield about ${about}.${note ? ` ${note}` : ""}`);
   if (!url) return "";
   return `<a href="${escapeHtml(url)}" style="display:block;margin:24px 0 0;background-color:#16a34a;color:#ffffff;font-size:16px;font-weight:800;text-decoration:none;text-align:center;border-radius:999px;padding:14px 20px;">💬 WhatsApp ${first === "there" ? "the client" : escapeHtml(first)}: ${escapeHtml(phone!)}</a>`;
 }
@@ -693,7 +693,7 @@ export function staffAlertEmail(opts: { title: string; lines: string[]; link?: s
   return wrapper(`
     <h1 style="margin:0 0 16px;color:${BRAND_DARK};font-size:20px;font-weight:700;line-height:1.3;">${title}</h1>
     ${lines.map((l) => `<p style="margin:0 0 8px;color:${TEXT_MID};font-size:14px;line-height:1.6;">${l}</p>`).join("")}
-    ${opts.client ? clientWhatsappButton(opts.client.name, opts.client.phone, opts.client.about) : ""}
+    ${opts.client ? clientWhatsappButton(opts.client.name, opts.client.phone, opts.client.about, opts.client.note) : ""}
     ${opts.link ? ctaButton("Open in admin", `${PORTAL_URL}${opts.link}`) : ""}
   `, { staff: true });
 }

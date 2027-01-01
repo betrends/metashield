@@ -11,7 +11,7 @@ import { openCase } from "@/lib/server/open-case";
 import { clientIp, tooMany, withinLimit } from "@/lib/server/rate-limit";
 import { screenshotExists } from "@/lib/server/screenshots";
 import { getSettings } from "@/lib/server/settings";
-import { cleanUsername, RECOVERY_PLATFORMS, RECOVERY_PROBLEMS, recoveryMessage } from "@/lib/recovery-request";
+import { cleanUsername, confirmFeeText, feeLine, recoveryFeeKobo, RECOVERY_PLATFORMS, RECOVERY_PROBLEMS, recoveryMessage } from "@/lib/recovery-request";
 import { whatsappLink } from "@/lib/site-config";
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[ \t]+/g, " ").trim().slice(0, max) : "");
@@ -45,6 +45,10 @@ export async function POST(request: Request) {
   } = await (await createClient()).auth.getUser();
   const followersLabel = followers ? getFollowerRangeLabel(followers) : "";
 
+  // The price the form showed for this follower range.
+  const feeKobo = recoveryFeeKobo(followers);
+  let fee = feeKobo ? feeLine(feeKobo) : "";
+
   let id: string;
   const phoneOk = /^\+?[\d\s()-]{7,20}$/.test(phone);
   if (user) {
@@ -61,6 +65,7 @@ export async function POST(request: Request) {
     });
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
     id = result.id;
+    if (result.coveredBy) fee = `Free with ${result.coveredBy}`;
     // Keep the number, so the team can call or WhatsApp from Messages too.
     if (phoneOk) await admin.from("profiles").update({ phone }).eq("id", user.id).is("phone", null);
   } else {
@@ -75,7 +80,7 @@ export async function POST(request: Request) {
         email,
         phone,
         message: `${problem.label} on ${platform} (${username}).${details ? ` ${details}` : ""}`,
-        metadata: { platform, problem: problem.label, username, followers: followersLabel, acceptedTerms: true, screenshot },
+        metadata: { platform, problem: problem.label, username, followers: followersLabel, acceptedTerms: true, screenshot, feeKobo },
       })
       .select("id")
       .single();
@@ -87,9 +92,9 @@ export async function POST(request: Request) {
     if ((await getSettings(admin)).alertNewTickets) {
       await sendStaffAlert({
         subject: `Recovery request: ${username} (${platform})`,
-        lines: [`${name}, ${phone}, ${email}`, `${problem.label}.`, details, "Screenshot attached. Open the ticket to see it."].filter(Boolean),
+        lines: [`${name}, ${phone}, ${email}`, `${problem.label}.`, details, fee && `Recovery fee: ${fee}`, "Screenshot attached. Open the ticket to see it."].filter(Boolean),
         link: "/admin/support",
-        client: { name, phone, about: `your recovery request #${id.slice(0, 8).toUpperCase()}` },
+        client: { name, phone, about: `your recovery request #${id.slice(0, 8).toUpperCase()}`, note: feeKobo ? confirmFeeText(feeKobo) : null },
       });
     }
   }
@@ -102,6 +107,7 @@ export async function POST(request: Request) {
     username,
     problem: problem.label,
     followers: followersLabel,
+    fee,
     email: user?.email ?? email,
   });
   return NextResponse.json({ ok: true, reference, caseId: user ? id : null, whatsappUrl: whatsappLink(message) });

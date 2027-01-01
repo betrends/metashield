@@ -8,8 +8,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/site/Icon";
 import { PlatformMark } from "@/components/site/PlatformMark";
-import { FOLLOWER_RANGES } from "@/lib/portal/case-fees";
-import { cleanUsername, RECOVERY_PLATFORMS, RECOVERY_PROBLEMS, recoveryMessage } from "@/lib/recovery-request";
+import { freeRecoveryApplies, getPlan, isPlanId, packageCovers, type PlanId } from "@/lib/portal/billing";
+import { FOLLOWER_RANGES, formatNaira } from "@/lib/portal/case-fees";
+import { depositFor } from "@/lib/portal/payments";
+import { fetchSubscription } from "@/lib/portal/subscriptions";
+import { cleanUsername, feeLine, recoveryFeeKobo, RECOVERY_PLATFORMS, RECOVERY_PROBLEMS, recoveryMessage } from "@/lib/recovery-request";
 import { contact, whatsappLink } from "@/lib/site-config";
 import { MAX_UPLOAD_BYTES, shrinkImage } from "@/lib/shrink-image";
 import { createClient } from "@/lib/supabase/client";
@@ -37,6 +40,8 @@ export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
   const [state, setState] = useState<"idle" | "sending">("idle");
   const [error, setError] = useState<{ text: string; whatsappUrl?: string } | null>(null);
   const [done, setDone] = useState<Done | null>(null);
+  const [planId, setPlanId] = useState<PlanId | null>(null);
+  const [picked, setPicked] = useState({ platform: "", problem: "", followers: "" });
   const top = useRef<HTMLDivElement>(null);
   const [shot, setShot] = useState<Shot | null>(null);
   const [shotError, setShotError] = useState("");
@@ -66,12 +71,24 @@ export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
         .auth.getSession()
         .then(({ data }) => {
           const u = data.session?.user;
-          if (u) setMe({ name: (u.user_metadata?.full_name as string | undefined) ?? "", email: u.email ?? "", phone: (u.user_metadata?.phone as string | undefined) ?? "" });
+          if (!u) return;
+          // A covered recovery is free, so the form needs to know the package.
+          fetchSubscription()
+            .then((s) => s?.status === "active" && isPlanId(s.planId) && setPlanId(s.planId))
+            .catch(() => {});
+          setMe({ name: (u.user_metadata?.full_name as string | undefined) ?? "", email: u.email ?? "", phone: (u.user_metadata?.phone as string | undefined) ?? "" });
         });
     } catch {
       // Not configured: treated as signed out.
     }
   }, []);
+
+  const plan = planId ? getPlan(planId) : null;
+  const problemLabel = RECOVERY_PROBLEMS.find((p) => p.id === picked.problem)?.label ?? "";
+  const inPackage = !!plan && !!picked.platform && packageCovers(plan, picked.platform);
+  const free = inPackage && !!problemLabel && freeRecoveryApplies(problemLabel);
+  const feeKobo = recoveryFeeKobo(picked.followers);
+  const feeText = free ? `Free with ${plan?.name}` : feeKobo ? feeLine(feeKobo) : undefined;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -129,7 +146,7 @@ export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
           err instanceof UploadError
             ? "Your screenshot didn't upload. Check your connection and try again, or continue on WhatsApp and send the screenshot there."
             : "We couldn't save your request, but you can still reach us. Your details are already typed in. Please send your screenshot on WhatsApp too.",
-        whatsappUrl: whatsappLink(recoveryMessage({ ...body, problem, followers, email: body.email || me?.email })),
+        whatsappUrl: whatsappLink(recoveryMessage({ ...body, problem, followers, fee: feeText, email: body.email || me?.email })),
       });
     } finally {
       setState("idle");
@@ -167,7 +184,15 @@ export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
 
   return (
     <div ref={top} className="scroll-mt-28">
-      <form data-recovery-form onSubmit={submit} className={`${frame} space-y-7`}>
+      <form
+        data-recovery-form
+        onSubmit={submit}
+        onChange={(e) => {
+          const f = new FormData(e.currentTarget);
+          const next = { platform: String(f.get("platform") ?? ""), problem: String(f.get("problem") ?? ""), followers: String(f.get("followers") ?? "") };
+          setPicked((p) => (p.platform === next.platform && p.problem === next.problem && p.followers === next.followers ? p : next));
+        }}
+        className={`${frame} space-y-7`}>
         <fieldset>
           <legend className={label}>Which account?</legend>
           <div className="flex flex-wrap gap-2">
@@ -276,6 +301,33 @@ export function RecoveryRequestForm({ framed = true }: { framed?: boolean }) {
           </p>
         </div>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
+
+        {free ? (
+          <div className="rounded-2xl bg-brand-50 p-5" aria-live="polite">
+            <p className="font-medium text-ink-900">Recovery fee</p>
+            <p className="mt-1 text-2xl font-semibold text-ink-900">Free with {plan?.name}</p>
+            <p className="mt-1 text-sm text-ink-600">No fee and no deposit. Meta makes the final decision on every account.</p>
+          </div>
+        ) : feeKobo ? (
+          <div className="rounded-2xl bg-brand-50 p-5" aria-live="polite">
+            <p className="font-medium text-ink-900">Recovery fee</p>
+            <p className="t-num mt-1 text-3xl font-semibold text-ink-900">{formatNaira(feeKobo)}</p>
+            <dl className="mt-4 space-y-2 border-t border-brand-200 pt-4">
+              <div className="flex justify-between gap-4">
+                <dt>Deposit to start</dt>
+                <dd className="t-num font-semibold text-ink-900">{formatNaira(depositFor(feeKobo))}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt>After your account is recovered</dt>
+                <dd className="t-num font-semibold text-ink-900">{formatNaira(feeKobo - depositFor(feeKobo))}</dd>
+              </div>
+            </dl>
+            <p className="mt-4 text-sm text-ink-600">
+              Nothing to pay on this form. The deposit is non-refundable once paid.
+              {inPackage ? " Your package's free recovery doesn't include accounts that are already disabled." : me ? "" : " Have a MetaShield package? Log in first, as your recovery may be free."}
+            </p>
+          </div>
+        ) : null}
 
         <label className="flex items-start gap-3">
           <input type="checkbox" name="terms" required className="mt-1 h-5 w-5 shrink-0 accent-brand-600" />

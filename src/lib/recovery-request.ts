@@ -1,6 +1,26 @@
 // What the "Start recovery" form asks, and the WhatsApp message it writes.
 // Shared by the form and the server.
 
+import { FOLLOWER_RANGES, formatNaira } from "@/lib/portal/case-fees";
+import { depositFor } from "@/lib/portal/payments";
+
+/** The fee for a follower range (its value or its label). Null if unknown. */
+export function recoveryFeeKobo(followers: unknown): number | null {
+  return FOLLOWER_RANGES.find((r) => r.value === followers || r.label === followers)?.feeKobo ?? null;
+}
+
+/** "₦160,000 (₦80,000 deposit to start, ₦80,000 after recovery)" */
+export function feeLine(kobo: number): string {
+  const deposit = depositFor(kobo);
+  return `${formatNaira(kobo)} (${formatNaira(deposit)} deposit to start, ${formatNaira(kobo - deposit)} after recovery)`;
+}
+
+/** What staff send on WhatsApp to confirm the price. */
+export function confirmFeeText(kobo: number): string {
+  const deposit = depositFor(kobo);
+  return `Just to confirm, the recovery fee is ${formatNaira(kobo)}: ${formatNaira(deposit)} deposit to start, and ${formatNaira(kobo - deposit)} after your account is recovered.`;
+}
+
 export const RECOVERY_PLATFORMS = ["Instagram", "Facebook", "Meta Business / Ads", "TikTok", "Other"] as const;
 
 export const RECOVERY_PROBLEMS = [
@@ -26,6 +46,7 @@ export function recoveryMessage(r: {
   username: string;
   problem: string;
   followers?: string;
+  fee?: string;
   email?: string;
 }): string {
   return [
@@ -37,6 +58,7 @@ export function recoveryMessage(r: {
     `Username: ${r.username}`,
     `Problem: ${r.problem}`,
     r.followers ? `Followers: ${r.followers.replace(/ followers$/, "")}` : null,
+    r.fee ? `Recovery fee: ${r.fee}` : null,
     r.email ? `Email: ${r.email}` : null,
   ]
     .filter((line) => line !== null)

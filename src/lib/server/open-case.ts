@@ -15,6 +15,7 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { pickAgent } from "@/lib/server/agents";
 import { sendStaffAlert } from "@/lib/email/staff-alert";
+import { confirmFeeText, feeLine } from "@/lib/recovery-request";
 import { findClientPhone } from "@/lib/server/client-phone";
 import { isScreenshotPath } from "@/lib/server/screenshots";
 import { getSettings } from "@/lib/server/settings";
@@ -183,12 +184,14 @@ export async function openCase(admin: SupabaseClient, user: User, body: Record<s
       lines: [
         `${user.email ?? "A client"} opened a case for ${accountHandle} (${platform}).`,
         issue,
+        `Recovery fee: ${covered ? `free with ${covered.plan.name}` : feeLine(feeKobo)}`,
         ...(body.screenshotUrl ? ["Screenshot attached. Open the case to see it."] : []),
       ],
       client: {
         name: (user.user_metadata?.full_name as string | undefined) || "there",
         phone: str(body.phone, 40) || (await findClientPhone(admin, user.id)).phone,
         about: `your recovery case #${String(created.id).slice(0, 8).toUpperCase()}`,
+        note: covered ? `Your ${covered.plan.name} package covers this, so there's no recovery fee.` : confirmFeeText(feeKobo),
       },
       link: `/admin/cases/${created.id}`,
       to: [agent?.email],
