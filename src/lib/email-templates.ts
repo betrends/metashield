@@ -1,5 +1,6 @@
 import { DEFAULT_BROADCAST_CONTENT, broadcastButtonHref, fillName, firstNameOf, type BroadcastContent } from "@/lib/broadcast-content";
 import { INSTAGRAM_STEPS, instagramStepLink } from "@/lib/instagram-links";
+import { whatsappTo } from "@/lib/admin/whatsapp";
 import { contact, recoveryWhatsappUrl } from "@/lib/site-config";
 import { CHECKLIST_DO } from "@/lib/protection-steps";
 
@@ -52,7 +53,8 @@ function safeUrl(url: string | null | undefined): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null;
 }
 
-function wrapper(content: string) {
+// `staff`: emails to the team leave out our own "Chat with us" button.
+function wrapper(content: string, { staff = false }: { staff?: boolean } = {}) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -120,6 +122,7 @@ function wrapper(content: string) {
         <!-- Footer -->
         <tr>
           <td style="background:#f8fafc;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 16px 16px;padding:24px 40px;text-align:center;">
+            ${staff ? `<p style="margin:0;color:${TEXT_LIGHT};font-size:12px;">For the MetaShield team only.</p>` : `
             <p style="margin:0 0 14px;color:${TEXT_DARK};font-size:13px;line-height:1.6;">
               Questions? Chat with us on WhatsApp<br/>
               <a href="${contact.inquiriesWhatsapp}" style="display:inline-block;margin-top:8px;background-color:#16a34a;color:#ffffff;font-size:14px;font-weight:800;text-decoration:none;border-radius:999px;padding:9px 18px;">💬 WhatsApp ${contact.inquiriesWhatsappDisplay}</a>
@@ -127,7 +130,7 @@ function wrapper(content: string) {
             <p style="margin:0;color:${TEXT_LIGHT};font-size:12px;line-height:1.6;">
               This email was sent by MetaShield on behalf of your recovery team.<br/>
               We will <strong>never</strong> ask for your social media password.
-            </p>
+            </p>`}
             <p style="margin:12px 0 0;color:${TEXT_LIGHT};font-size:11px;">
               © ${new Date().getFullYear()} MetaShield · All rights reserved
             </p>
@@ -279,12 +282,13 @@ export function contactNotificationEmail(opts: {
     </div>
     ` : ""}
 
+    ${clientWhatsappButton(opts.name, opts.phone, "your message")}
     ${ctaButton(`Reply to ${name}`, `mailto:${email}?subject=Re: Your MetaShield inquiry`)}
 
     <p style="margin:0;color:${TEXT_LIGHT};font-size:12px;">
       This is an internal notification. Do not forward to the client.
     </p>
-  `);
+  `, { staff: true });
 }
 
 // 7. Client auto-reply — confirms we received their message
@@ -673,14 +677,25 @@ export function balanceDueEmail(opts: {
 }
 
 // Short internal alert to the team (NOTIFY_EMAIL).
-export function staffAlertEmail(opts: { title: string; lines: string[]; link?: string | null }) {
+export type StaffAlertClient = { name: string; phone?: string | null; about: string; note?: string | null };
+
+// Opens a chat with the client, not with MetaShield.
+function clientWhatsappButton(name: string, phone: string | null | undefined, about: string, note?: string | null) {
+  const first = name.trim().split(/\s+/)[0] || "there";
+  const url = whatsappTo(phone, `Hello ${first}, this is MetaShield about ${about}.${note ? ` ${note}` : ""}`);
+  if (!url) return "";
+  return `<a href="${escapeHtml(url)}" style="display:block;margin:24px 0 0;background-color:#16a34a;color:#ffffff;font-size:16px;font-weight:800;text-decoration:none;text-align:center;border-radius:999px;padding:14px 20px;">💬 WhatsApp ${first === "there" ? "the client" : escapeHtml(first)}: ${escapeHtml(phone!)}</a>`;
+}
+
+export function staffAlertEmail(opts: { title: string; lines: string[]; link?: string | null; client?: StaffAlertClient | null }) {
   const title = escapeHtml(opts.title);
   const lines = opts.lines.map(escapeHtml);
   return wrapper(`
     <h1 style="margin:0 0 16px;color:${BRAND_DARK};font-size:20px;font-weight:700;line-height:1.3;">${title}</h1>
     ${lines.map((l) => `<p style="margin:0 0 8px;color:${TEXT_MID};font-size:14px;line-height:1.6;">${l}</p>`).join("")}
+    ${opts.client ? clientWhatsappButton(opts.client.name, opts.client.phone, opts.client.about, opts.client.note) : ""}
     ${opts.link ? ctaButton("Open in admin", `${PORTAL_URL}${opts.link}`) : ""}
-  `);
+  `, { staff: true });
 }
 
 

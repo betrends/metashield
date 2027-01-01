@@ -1,13 +1,12 @@
 // The client's phone number for the Call button on the staff Messages
 // screen. Same access rule as the conversation itself: the admin for any
-// client, an agent only for clients on their own cases. Looks in the
-// places a client may have given a number, most direct first.
+// client, an agent only for clients on their own cases. The
+// lookup itself is in lib/server/client-phone.ts.
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
+import { findClientPhone } from "@/lib/server/client-phone";
 import { canAccessCase, canAccessClient, requireStaff } from "@/lib/admin/auth";
-
-const clean = (v: unknown) => (typeof v === "string" && v.replace(/\D/g, "").length >= 7 ? v.trim() : null);
 
 export async function GET(request: Request) {
   const role = await requireStaff("messages.reply");
@@ -28,36 +27,5 @@ export async function GET(request: Request) {
     if (!c || c.user_id !== userId) return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
-  const [{ data: profile }, { data: userData }] = await Promise.all([
-    admin.from("profiles").select("phone").eq("id", userId).maybeSingle(),
-    admin.auth.admin.getUserById(userId),
-  ]);
-  const user = userData?.user;
-
-  let phone = clean(profile?.phone) ?? clean(user?.user_metadata?.phone);
-  let source = phone ? "Client's profile" : null;
-
-  if (!phone && user?.email) {
-    const { data: lead } = await admin
-      .from("contact_submissions")
-      .select("phone, created_at")
-      .ilike("email", user.email)
-      .not("phone", "is", null)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    phone = clean(lead?.phone);
-    if (phone) source = "Given on the eligibility check";
-  }
-
-  if (!phone) {
-    let form = admin.from("recovery_form_submissions").select("answers, submitted_at").eq("user_id", userId);
-    if (caseId) form = form.eq("case_id", caseId);
-    const { data: forms } = await form.order("submitted_at", { ascending: false }).limit(1);
-    const answers = (forms?.[0]?.answers ?? {}) as Record<string, unknown>;
-    phone = clean(answers.instagram_phone);
-    if (phone) source = "Phone on the client's account (recovery form)";
-  }
-
-  return NextResponse.json({ phone, source });
+  return NextResponse.json(await findClientPhone(admin, userId, caseId));
 }

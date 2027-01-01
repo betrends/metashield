@@ -23,6 +23,6 @@ export async function POST() {
     metadata: { type: "delete_request", userId: user.id },
   });
   if (error) return NextResponse.json({ error: "failed" }, { status: 500 });
-  await sendStaffAlert({ subject: "Account deletion request", lines: [`${name} asked for their account and data to be deleted.`], link: "/admin/support" });
+  await sendStaffAlert({ subject: "Account deletion request", lines: [`${name} asked for their account and data to be deleted.`], link: "/admin/support", client: { name, phone: user.user_metadata?.phone as string | undefined, about: "your request to delete your account" } });
   return NextResponse.json({ ok: true });
 }

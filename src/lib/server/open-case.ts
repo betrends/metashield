@@ -15,6 +15,9 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { pickAgent } from "@/lib/server/agents";
 import { sendStaffAlert } from "@/lib/email/staff-alert";
+import { confirmFeeText, feeLine } from "@/lib/recovery-request";
+import { findClientPhone } from "@/lib/server/client-phone";
+import { isScreenshotPath } from "@/lib/server/screenshots";
 import { getSettings } from "@/lib/server/settings";
 import { formatNaira, getFollowerRangeFeeKobo, FOLLOWER_RANGES } from "@/lib/portal/case-fees";
 import { sendCaseUpdateEmail } from "@/lib/email/case-update";
@@ -30,8 +33,9 @@ function str(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-// Only accept screenshot links to our own public screenshots bucket.
+// Only accept our own screenshots: a private path, or an older public link.
 function safeScreenshotUrl(value: unknown): string | null {
+  if (isScreenshotPath(value)) return value;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (typeof value !== "string" || !base) return null;
   const prefix = `${base.replace(/\/$/, "")}/storage/v1/object/public/screenshots/`;
@@ -177,7 +181,18 @@ export async function openCase(admin: SupabaseClient, user: User, body: Record<s
   if ((await getSettings(admin)).alertNewCases) {
     await sendStaffAlert({
       subject: `New recovery case: ${title}`,
-      lines: [`${user.email ?? "A client"} opened a case for ${accountHandle} (${platform}).`, issue],
+      lines: [
+        `${user.email ?? "A client"} opened a case for ${accountHandle} (${platform}).`,
+        issue,
+        `Recovery fee: ${covered ? `free with ${covered.plan.name}` : feeLine(feeKobo)}`,
+        ...(body.screenshotUrl ? ["Screenshot attached. Open the case to see it."] : []),
+      ],
+      client: {
+        name: (user.user_metadata?.full_name as string | undefined) || "there",
+        phone: str(body.phone, 40) || (await findClientPhone(admin, user.id)).phone,
+        about: `your recovery case #${String(created.id).slice(0, 8).toUpperCase()}`,
+        note: covered ? `Your ${covered.plan.name} package covers this, so there's no recovery fee.` : confirmFeeText(feeKobo),
+      },
       link: `/admin/cases/${created.id}`,
       to: [agent?.email],
     });

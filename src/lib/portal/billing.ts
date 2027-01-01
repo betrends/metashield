@@ -210,10 +210,11 @@ export function addFreeTrial(iso: string): string {
 // fee applies to those.
 export const FREE_RECOVERY_NOTE =
   "Free recovery is for accounts that are hacked or still suspended. Accounts that are already disabled aren't included.";
-// "Appeal already rejected" means the account is disabled too.
-const NOT_FREE_ISSUES = ["account disabled", "appeal already rejected"];
+// "Appeal already rejected" means the account is disabled too. The issue can
+// carry the client's own words after it ("Disabled. It happened on Monday").
+const NOT_FREE_ISSUE = /^\s*((account )?disabled|appeal already rejected)\b/i;
 export function freeRecoveryApplies(issue: string | null | undefined): boolean {
-  return !NOT_FREE_ISSUES.includes((issue ?? "").trim().toLowerCase());
+  return !NOT_FREE_ISSUE.test(issue ?? "");
 }
 
 export function addOneMonth(iso: string): string {

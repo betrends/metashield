@@ -5,7 +5,8 @@
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { denied, requireStaff } from "@/lib/admin/auth";
+import { screenshotLinks } from "@/lib/server/screenshots";
+import { can, denied, requireStaff } from "@/lib/admin/auth";
 
 export async function GET() {
   const role = await requireStaff("tickets.manage");
@@ -22,5 +23,10 @@ export async function GET() {
     return NextResponse.json({ error: "query_failed" }, { status: 500 });
   }
 
-  return NextResponse.json({ tickets: data ?? [] });
+  // Newer requests store a private path; older ones a link under another name.
+  const rows = data ?? [];
+  const links = can(role, "documents.view")
+    ? await screenshotLinks(admin, rows.map((r) => r.metadata?.screenshot ?? r.metadata?.screenshotUrl))
+    : [];
+  return NextResponse.json({ tickets: rows.map((r, i) => ({ ...r, screenshotUrl: links[i] ?? null })) });
 }

@@ -5,6 +5,8 @@ import { BrandLoader } from "@/components/BrandLoader";
 import { Notice } from "@/components/portal/AuthCard";
 import { Icon } from "@/components/site/Icon";
 import { PlatformMark } from "@/components/site/PlatformMark";
+import { formatNaira } from "@/lib/portal/case-fees";
+import { confirmFeeText, recoveryFeeKobo } from "@/lib/recovery-request";
 import { whatsappTo } from "@/lib/admin/whatsapp";
 
 type Ticket = {
@@ -17,6 +19,7 @@ type Ticket = {
   status: "open" | "resolved";
   created_at: string;
   metadata: Record<string, unknown> | null;
+  screenshotUrl: string | null;
 };
 
 const SOURCE: Record<string, string> = {
@@ -112,12 +115,29 @@ export default function AdminSupportPage() {
           <p className="dash-card py-12 text-center text-ink-600">{q ? "No ticket matches that." : filter === "all" ? "No tickets yet." : "Nothing open. You're all caught up."}</p>
         ) : null}
         {visible.map((t) => {
-          const wa = whatsappTo(t.phone, `Hello ${t.name.split(" ")[0]}, this is MetaShield about your request ${reference(t.id)}.`);
+          const fee =
+            t.source !== "recovery_eligibility"
+              ? null
+              : typeof t.metadata?.feeKobo === "number"
+                ? t.metadata.feeKobo
+                : recoveryFeeKobo(t.metadata?.followers ?? t.metadata?.followerRange);
+          const wa = whatsappTo(
+            t.phone,
+            `Hello ${t.name.split(" ")[0]}, this is MetaShield about your request #${reference(t.id)}.${fee ? ` ${confirmFeeText(fee)}` : ""}`,
+          );
+          const askShot =
+            t.source === "recovery_eligibility" && !t.screenshotUrl && !t.metadata?.screenshot && t.status === "open"
+              ? whatsappTo(
+                  t.phone,
+                  `Hello ${t.name.split(" ")[0]}, this is MetaShield about your request #${reference(t.id)}. Please send a screenshot of what you see when you try to open the account, so we can start. Please don't send your password or any code.`,
+                )
+              : null;
           const details = DETAILS.filter(([k]) => typeof t.metadata?.[k] === "string" && t.metadata[k]);
           return (
             <article key={t.id} className="dash-card">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-500">
                 <span className="t-num font-semibold text-ink-900">#{reference(t.id)}</span>
+                {fee ? <span className="t-num rounded-full bg-brand-50 px-2.5 py-0.5 font-semibold text-brand-800">Fee {formatNaira(fee)}</span> : null}
                 <span>{t.metadata?.type === "delete_request" ? "Account deletion" : (SOURCE[t.source] ?? "Message")}</span>
                 <span className="ml-auto">{new Date(t.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
               </div>
@@ -134,7 +154,20 @@ export default function AdminSupportPage() {
                 </dl>
               ) : null}
               {t.message ? <p className="mt-4 max-w-3xl whitespace-pre-line text-ink-700">{t.message}</p> : null}
+              {t.screenshotUrl ? (
+                <a href={t.screenshotUrl} target="_blank" rel="noopener noreferrer" className="link mt-4 inline-block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={t.screenshotUrl} alt={`Screenshot from ${t.name}`} loading="lazy" className="mb-2 max-h-64 max-w-full rounded-xl border border-ink-200" />
+                  Open screenshot
+                </a>
+              ) : null}
               <div className="mt-5 flex flex-wrap gap-2">
+                {askShot ? (
+                  <a href={askShot} target="_blank" rel="noopener noreferrer" className="btn btn-quiet btn-sm">
+                    <Icon name="upload" className="h-4.5 w-4.5" />
+                    Ask for screenshot
+                  </a>
+                ) : null}
                 {wa ? (
                   <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
                     <PlatformMark name="whatsapp" className="h-4.5 w-4.5" />
