@@ -98,7 +98,7 @@ export const NEW_YEAR_BROADCAST_CONTENT: BroadcastContent = {
   headline: "{name}, here's to a safe 2027.",
   intro: "",
   message:
-    "Thank you for trusting MetaShield with your account. We're grateful to have you with us as 2027 begins.\n\nBefore your first post of the year, take a few minutes to check that your account is safe. Our free health check shows you what to fix, so a hacker doesn't find it first.\n\nPlease also save our official number for calls and WhatsApp: **0707\u00a0765\u00a03808**. We will never ask for your password or login codes.\n\nWe wish you a safe and successful year.\n\n**The MetaShield team**",
+    "Thank you for trusting MetaShield with your account. We're grateful to have you with us as 2027 begins.\n\nBefore your first post of the year, take a few minutes to check that your account is safe. Our free health check shows you what to fix, so a hacker doesn't find it first.\n\nWe wish you a safe and successful year.\n\n**The MetaShield team**",
   showComparison: false,
   showIncluded: false,
   showPackages: false,
