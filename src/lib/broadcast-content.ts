@@ -91,23 +91,23 @@ export const AUTOPAY_BROADCAST_CONTENT: BroadcastContent = {
 };
 
 // Ready-made email: New Year greeting to every registered client.
-export const NEW_YEAR_SUBJECT = "Happy New Year from MetaShield 🎉";
+export const NEW_YEAR_SUBJECT = "Before you post in 2027, do this first";
 
 export const NEW_YEAR_BROADCAST_CONTENT: BroadcastContent = {
   label: "Happy New Year 2027",
-  headline: "{name}, happy New Year from all of us at MetaShield.",
+  headline: "{name}, here's to a safe 2027.",
   intro: "",
   message:
-    "Thank you for trusting us with something you've worked hard to build. Your page holds your customers, your memories and, for many of you, your income. We don't take that lightly.\n\n**Start 2027 with a safer account. It takes about 10 minutes:**\n\n1. Change your Instagram and Facebook passwords to ones you don't use anywhere else.\n\n2. Turn on two-factor authentication.\n\n3. Make sure the email and phone number on your account are ones you can still open.\n\n4. Remove any device or app you don't recognise.\n\n**Please save our official number: 0707 765 3808.** It's now our only number for calls and WhatsApp. We will never ask for your password or login codes, so if anyone does, it isn't us.\n\nWe wish you a year of growth, good customers and no account problems.\n\n**The MetaShield team**",
+    "Thank you for trusting MetaShield with your account. We're grateful to have you with us as 2027 begins.\n\nBefore your first post of the year, take a few minutes to check that your account is safe. Our free health check shows you what to fix, so a hacker doesn't find it first.\n\nPlease also save our official number for calls and WhatsApp: **0707\u00a0765\u00a03808**. We will never ask for your password or login codes.\n\nWe wish you a safe and successful year.\n\n**The MetaShield team**",
   showComparison: false,
   showIncluded: false,
   showPackages: false,
   freeMonthTags: false,
   lightLook: true,
-  buttonText: "Check my account for free",
+  buttonText: "Check my account",
   buttonLink: "health_check",
   customLink: "",
-  ps: "Know someone who runs their business on Instagram? Forward this to them. It could save their page.",
+  ps: "",
 };
 
 export const BROADCAST_LINKS: { value: BroadcastLink; label: string; path: string }[] = [
