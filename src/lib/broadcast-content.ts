@@ -16,6 +16,7 @@ export type BroadcastContent = {
   showPackages: boolean; // the packages and prices
   freeMonthTags: boolean; // "2 weeks free" tags on the monthly packages
   lightLook: boolean; // light card + Instagram colours (like the app-opener page)
+  newYear?: boolean; // New Year banner and light blue button, in place of the usual top
   buttonText: string;
   buttonLink: BroadcastLink;
   customLink: string; // used when buttonLink is "custom"
@@ -90,6 +91,27 @@ export const AUTOPAY_BROADCAST_CONTENT: BroadcastContent = {
   ps: "Rather pay another way, or have a question? Message us on WhatsApp: 0707 765 3808.",
 };
 
+// Ready-made email: New Year greeting to every registered client.
+export const NEW_YEAR_SUBJECT = "Before you post in 2027, do this first";
+
+export const NEW_YEAR_BROADCAST_CONTENT: BroadcastContent = {
+  label: "Happy New Year",
+  headline: "{name}, here's to a safe year ahead.",
+  intro: "",
+  message:
+    "Thank you for trusting MetaShield with your account. We're grateful to have you with us as 2027 begins.\n\nBefore your first post of the year, take a few minutes to check that your account is safe. Our free health check shows you what to fix, so a hacker doesn't find it first.\n\nWe wish you a safe and successful year.\n\n**The MetaShield team**",
+  showComparison: false,
+  showIncluded: false,
+  showPackages: false,
+  freeMonthTags: false,
+  lightLook: true,
+  newYear: true,
+  buttonText: "Check my account",
+  buttonLink: "health_check",
+  customLink: "",
+  ps: "",
+};
+
 export const BROADCAST_LINKS: { value: BroadcastLink; label: string; path: string }[] = [
   { value: "packages", label: "Packages page", path: "/pricing#packages" },
   { value: "billing", label: "Their Packages page (signed in)", path: "/portal/billing" },
@@ -135,6 +157,7 @@ export function parseBroadcastContent(input: unknown): BroadcastContent {
     showPackages: typeof o.showPackages === "boolean" ? o.showPackages : d.showPackages,
     freeMonthTags: false, // free trial removed: never show "free" tags
     lightLook: typeof o.lightLook === "boolean" ? o.lightLook : d.lightLook,
+    ...(o.newYear === true ? { newYear: true } : {}),
     buttonText: text(o.buttonText, BROADCAST_LIMITS.buttonText, d.buttonText).trim(),
     // A custom link that isn't a proper web address falls back to the packages page.
     buttonLink: link === "custom" && !customLink ? "packages" : link,

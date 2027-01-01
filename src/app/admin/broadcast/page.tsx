@@ -15,6 +15,8 @@ import {
   AUTOPAY_SUBJECT,
   FREE_MONTH_BROADCAST_CONTENT,
   FREE_MONTH_SUBJECT,
+  NEW_YEAR_BROADCAST_CONTENT,
+  NEW_YEAR_SUBJECT,
   type BroadcastContent,
   type BroadcastLink,
 } from "@/lib/broadcast-content";
@@ -174,6 +176,14 @@ export default function AdminBroadcastPage() {
     setContent(FREE_MONTH_BROADCAST_CONTENT);
     subjectTouched.current = true;
     setSubject(FREE_MONTH_SUBJECT);
+  }
+
+  function loadNewYearEmail() {
+    setContent(NEW_YEAR_BROADCAST_CONTENT);
+    subjectTouched.current = true;
+    setSubject(NEW_YEAR_SUBJECT);
+    setClients("all");
+    setLeads(false); // it thanks people for being with us
   }
 
   function loadAutopayEmail() {
@@ -560,6 +570,13 @@ export default function AdminBroadcastPage() {
               <span className="text-xs font-semibold text-risk-low">Ready-made:</span>
               <button
                 type="button"
+                onClick={loadNewYearEmail}
+                className="rounded-full bg-brand-400 px-3.5 py-1.5 text-xs font-bold text-on-brand shadow-sm hover:bg-brand-300"
+              >
+                Use the New Year email
+              </button>
+              <button
+                type="button"
                 onClick={loadFreeMonthEmail}
                 className="rounded-full bg-brand-400 px-3.5 py-1.5 text-xs font-bold text-on-brand shadow-sm hover:bg-brand-300"
               >
@@ -622,6 +639,7 @@ export default function AdminBroadcastPage() {
                   <Toggle checked={content.showComparison} onChange={(v) => edit("showComparison", v)} label="₦0 recovery fee boxes" />
                   <Toggle checked={content.showIncluded} onChange={(v) => edit("showIncluded", v)} label="What's included list" />
                   <Toggle checked={content.showPackages} onChange={(v) => edit("showPackages", v)} label="Package prices" />
+                  <Toggle checked={!!content.newYear} onChange={(v) => edit("newYear", v)} label="New Year design" />
                   <Toggle checked={content.lightLook} onChange={(v) => edit("lightLook", v)} label="Light design (Instagram colours)" />
                 </div>
               </div>
