@@ -1494,19 +1494,19 @@ function newYearHeader(label: string, headline: string) {
   return `<tr>
           <td bgcolor="#0c1c2f" style="background-color:#0c1c2f;border-radius:16px 16px 0 0;text-align:center;">
             <div style="padding:22px 24px 18px;background-color:#06152a;border-radius:16px 16px 0 0;color:#ffffff;font-size:19px;font-weight:700;letter-spacing:-0.3px;">MetaShield</div>
-            <img src="${PORTAL_URL}/email/new-year-2027.gif" width="600" alt="2027" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#f5c451;font-size:64px;font-weight:800;text-align:center;"/>
+            <img src="${PORTAL_URL}/email/new-year-2027.gif" width="600" alt="2027" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#62b6f7;font-size:64px;font-weight:800;text-align:center;"/>
             <div style="padding:10px 28px 36px;">
-              ${label ? `<div style="color:#f5c451;font-size:16px;font-weight:700;">${label}</div>` : ""}
+              ${label ? `<div style="color:#62b6f7;font-size:16px;font-weight:700;">${label}</div>` : ""}
               <h1 style="margin:8px 0 0;color:#ffffff;font-size:30px;font-weight:800;line-height:1.2;">${headline}</h1>
             </div>
           </td>
         </tr>`;
 }
 
-function goldButton(text: string, href: string) {
+function skyButton(text: string, href: string) {
   return `
     <table cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 22px;">
-      <tr><td align="center" bgcolor="#f5c451" style="background-color:#f5c451;border-radius:999px;">
+      <tr><td align="center" bgcolor="#62b6f7" style="background-color:#62b6f7;border-radius:999px;">
         <a href="${href}" style="display:block;padding:17px 24px;color:#0c1c2f;font-size:17px;font-weight:800;text-decoration:none;">${text}</a>
       </td></tr>
     </table>`;
@@ -1603,7 +1603,7 @@ export function broadcastEmail(opts: {
     </table>`
         : ""
     }
-    ${c.buttonText ? (c.newYear ? goldButton(escapeHtml(c.buttonText), href) : c.lightLook ? instagramButton(escapeHtml(c.buttonText), href) : bigButton(escapeHtml(c.buttonText), href)) : ""}
+    ${c.buttonText ? (c.newYear ? skyButton(escapeHtml(c.buttonText), href) : c.lightLook ? instagramButton(escapeHtml(c.buttonText), href) : bigButton(escapeHtml(c.buttonText), href)) : ""}
     ${c.ps ? `<p style="margin:0 0 16px;color:${TEXT_DARK};font-size:14px;line-height:1.7;"><strong>P.S.</strong> ${escapeHtml(fillName(c.ps, opts.name))}</p>` : ""}
     ${
       aboutPackages

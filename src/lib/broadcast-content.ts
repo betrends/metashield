@@ -16,7 +16,7 @@ export type BroadcastContent = {
   showPackages: boolean; // the packages and prices
   freeMonthTags: boolean; // "2 weeks free" tags on the monthly packages
   lightLook: boolean; // light card + Instagram colours (like the app-opener page)
-  newYear?: boolean; // New Year banner and gold button, in place of the usual top
+  newYear?: boolean; // New Year banner and light blue button, in place of the usual top
   buttonText: string;
   buttonLink: BroadcastLink;
   customLink: string; // used when buttonLink is "custom"
